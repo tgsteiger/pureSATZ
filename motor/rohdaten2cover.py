@@ -8,10 +8,11 @@ Druckerei sie nennt (tredition, epubli, BoD, KDP …) und ob in cm, mm oder Zoll
 
 Läuft bei jedem Bau der Druckdateien von selbst (final, komplett, Menü f, sh build.sh covers; nur prüfen: Menü co):
   neue Rohdaten (anderer Text als beim letzten Mal) → Werte oben eintragen, für die Seitenzahl des Buchblocks
-  gleicher Text, gleiche Seitenzahl                 → passt ({neu-berechnet}: ja)
-  gleicher Text, andere Seitenzahl, keine/unlesbare Rohdaten → Werte bleiben, {neu-berechnet}: nein, ⚠ im Menü
-Kopfzeilen, die es selbst setzt: {neu-berechnet}, {berechnet-fuer-seiten}, {berechnet-am} (mit Prüfsumme des Textes).
-Alte Dateien mit {neu-berechnen} werden dabei umgestellt.
+  gleicher Text, gleiche Seitenzahl                 → passt
+  gleicher Text, {berechnet-fuer-seiten} leer       → Rohdaten nochmals übernehmen (3.8: Zahl löschen = neu rechnen)
+  gleicher Text, andere Seitenzahl, keine/unlesbare Rohdaten → Werte bleiben, ⚠ im Menü
+Kopfzeilen, die es selbst setzt: {berechnet-fuer-seiten}, {berechnet-am} (mit Prüfsumme des Textes) und darüber den Hinweis.
+Alte Zeilen {neu-berechnet} / {neu-berechnen} (bis 3.7) fallen dabei weg.
 
 Von Hand:  python3 motor/rohdaten2cover.py druck/<datei>.md [Seiten]   (ohne Seiten: letzter Buchblock)
 """
@@ -37,10 +38,10 @@ WOERTER = [
     ("vorne",   r"vorderseite|front\s*cover|front|buchdeckel|deckel"),
     ("seiten",  r"seitenzahl|seitenanzahl|anzahl\s*seiten|seiten|page\s*count|pages|umfang"),
 ]
-STATUS, ALT = "neu-berechnet", "neu-berechnen"          # bis 2.81: {neu-berechnen} (wird umgestellt)
-KOPF = (STATUS, "berechnet-fuer-seiten", "berechnet-am")
-ERKL_STATUS = ("> {neu-berechnet}, {berechnet-fuer-seiten}, {berechnet-am}: setzt der Motor beim Bau der Druckdateien. "
-               "nein = Seitenzahl geändert oder Rohdaten fehlen → Coverrechner rechnen, Text unten ersetzen.")
+ALT = ("neu-berechnet", "neu-berechnen")                 # bis 3.7 (fällt beim nächsten Bau weg)
+KOPF = ("berechnet-fuer-seiten", "berechnet-am")
+ERKL_STATUS = ("> Neu rechnen lassen: Zahl bei {berechnet-fuer-seiten} löschen (oder den Coverrechner-Text unten ersetzen). "
+               "Der Motor liest die Rohdaten beim nächsten Bau und trägt alles selbst ein.")
 ERKL_ROH = "> Text aus dem Coverrechner der Druckerei hier einfügen (wie er kommt). Der Motor liest ihn beim Bau selbst."
 
 
@@ -65,6 +66,8 @@ def rohtext(text):
 def lesen(zeilen):
     """Werte in mm (seiten als Zahl, papier als Text) aus den Rohdaten-Zeilen."""
     einheiten = re.findall(r"\d\s*(mm|cm)\b", " ".join(zeilen), re.I)
+    if not einheiten:                                # 3.8: Einheit nur im Tabellenkopf («Maß  cm  Pixel», tredition)
+        einheiten = re.findall(r"(?<![\w,.])(mm|cm)(?![\w])", " ".join(zeilen), re.I)
     standard = max(set(einheiten), key=einheiten.count).lower() if einheiten else "mm"
     w = {}
     teile = [s.strip() for z in zeilen for s in re.split(r"[|\t]", z) if s.strip()]   # | oder Tab (Tabelle, 2.82.9)
@@ -131,31 +134,31 @@ def zahl(x):
 
 
 def kopf(text):
-    """{name: wert} der Zeilen oben (vor den Rohdaten); {neu-berechnen} gilt als {neu-berechnet}."""
+    """{name: wert} der Zeilen oben (vor den Rohdaten)."""
     w, roh = {}, False
     for z in text.split("\n"):
         if z.lstrip().startswith("#"):
             roh = bool(ROHKOPF.match(z.strip()))
         m = None if roh else re.match(r"^\{([a-z-]+)\}:[ \t]*(.*)$", z)
         if m:
-            w.setdefault(STATUS if m.group(1) == ALT else m.group(1), m.group(2).strip())
+            w.setdefault(m.group(1), m.group(2).strip())
     return w
 
 
 def eintragen(text, neu):
-    """«{name}:»-Zeilen oben ersetzen ({neu-berechnen} → {neu-berechnet}), Erklärungen von früher erneuern,
-    fehlende Kopfzeilen unter {berechnet-fuer-seiten} bzw. unter dem Titel einfügen."""
+    """«{name}:»-Zeilen oben ersetzen, alte {neu-berechnet}-Zeilen weglassen (3.8), Erklärungen von früher erneuern,
+    fehlende Kopfzeilen unter dem Titel einfügen; der Hinweis «Neu rechnen lassen …» steht direkt darüber."""
     aus, roh, gesetzt = [], False, set()
     for z in text.split("\n"):
         if z.lstrip().startswith("#"):
             roh = bool(ROHKOPF.match(z.strip()))
         m = None if roh else re.match(r"^\{([a-z-]+)\}:", z)
-        name = m and (STATUS if m.group(1) == ALT else m.group(1))
+        name = m and m.group(1)
+        if name in ALT or (not roh and z.startswith(("> {neu-berechne", "> Neu rechnen lassen:"))):
+            continue                                 # 3.8: Status-Zeile und alter/neuer Hinweis – Hinweis kommt unten neu
         if name in neu and name not in gesetzt:
             z = f"{{{name}}}: {neu[name]}"
             gesetzt.add(name)
-        elif z.startswith(f"> {{{ALT}}}:"):
-            z = ERKL_STATUS
         elif z.startswith("> {berechnet-fuer-seiten}:"):     # steht jetzt in ERKL_STATUS
             continue
         elif z.startswith(">") and ("«Coverwerte übernehmen»" in z or "Der Motor liest diesen Abschnitt nicht" in z):
@@ -163,11 +166,14 @@ def eintragen(text, neu):
         aus.append(z)
     fehlt = [f"{{{k}}}: {neu[k]}" for k in KOPF if k in neu and k not in gesetzt]
     if fehlt:
-        i = next((k for n in ("berechnet-fuer-seiten", STATUS) for k, z in enumerate(aus) if z.startswith(f"{{{n}}}:")), None)
+        i = next((k for k, z in enumerate(aus) if z.startswith("{berechnet-fuer-seiten}:")), None)
         if i is None:
             i = next((k for k, z in enumerate(aus) if z.startswith("# ")), -1)
             fehlt = ([""] if i >= 0 else []) + fehlt
         aus[i + 1:i + 1] = fehlt
+    i = next((k for k, z in enumerate(aus) if re.match(r"^\{(berechnet-fuer-seiten|berechnet-am)\}:", z)), None)
+    if i is not None:                                # Hinweis als erste Zeile über den Kopfzeilen (3.8)
+        aus.insert(i, ERKL_STATUS)
     return "\n".join(aus)
 
 
@@ -218,10 +224,10 @@ def auto(pfad, seiten, seite=None, schreiben=True, jetzt=None):
                                      "und Deckel in mm») oder die Werte von Hand eintragen.")
         elif werte["seiten"] and werte["seiten"] != seiten:
             stufe, msg = "warnung", f"Rohdaten sind für {werte['seiten']} Seiten, der Buchblock hat {seiten} – Coverrechner neu rechnen."
-        elif summe == alt:
+        elif summe == alt and B:                         # 3.8: Zahl gelöscht → Rohdaten nochmals übernehmen
             stufe, msg = (("passt", f"Coverwerte passen ({B} Seiten, berechnet {am.split('#')[0].strip()})") if B == str(seiten) else
                           ("warnung", f"Buchblock jetzt {seiten} Seiten, Rohdaten für {B} – Coverrechner neu rechnen und Text "
-                                      "ersetzen (gleicher Text wie vorher? dann {berechnet-fuer-seiten} von Hand anpassen)."))
+                                      "ersetzen (gleicher Text wie vorher? dann die Zahl bei {berechnet-fuer-seiten} löschen)."))
         else:
             fuer = B if (not alt and B and B != str(seiten) and not werte["seiten"]) else str(seiten)   # alte Datei: Rohdaten gehören zu B
             art = "softcover" if bindung == "softcover" else "hardcover"
@@ -241,7 +247,6 @@ def auto(pfad, seiten, seite=None, schreiben=True, jetzt=None):
                                          "Coverrechner neu rechnen und Text ersetzen.")
             else:
                 stufe, msg = "neu", f"Rohdaten übernommen für {seiten} Seiten: {zeile}" + (f" ({wechsel})" if wechsel else "")
-    neu[STATUS] = "nein" if stufe == "warnung" else "ja"
     neutext = eintragen(text, neu)
     if schreiben and neutext != text:
         sichern(pfad, jetzt)

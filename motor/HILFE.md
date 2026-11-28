@@ -91,7 +91,9 @@ fragt (↵ = Empfehlung), Selbsttest, Hilfe neu, git push, danach alle Bücher d
 Dahinter steht der Stand pro Fassung (N = normal, UC = Fassung UC; bei nur einer Fassung nur das Zeichen):
 **✓** = in Ordnung · **✗** (rot) = Fehler beim Prüfen – dann steht oben «✗ Buch prüfen: Fehler gefunden», `bp` drücken,
 die Meldung nennt Datei und Zeile – oder der Umschlag dieser Fassung passt nicht (oben «⚠ Coverrechner …», `co`) ·
+**●** = neuer Coverrechner-Text liegt schon in der Druckdatei, `k` (oder `f`) übernimmt ihn ·
 **?** = noch nicht geprüft. Nach einer Änderung an den MD-Dateien prüft das Menü beim Anzeigen kurz selbst.
+Nach `bp` öffnet sich eine unstimmige Druckdatei von selbst; passt alles, fragt das Menü «Druckdateien öffnen? [j/N]».
 
 Lange Läufe zeigen einen Balken `Bauen: 2 Läufe  ::::::: ✓ 38 s` (ein `:` pro Sekunde).
 
@@ -992,8 +994,7 @@ Lese-PDF, E-Book, Leseprobe, Korrektur und Mockup bleiben beim `{format}` der Va
 
 | In der Plattform-Datei | Bedeutung |
 |---|---|
-| `neu-berechnet` | setzt der Motor: `ja` = Coverwerte passen zum Buchblock · `nein` = Seitenzahl geändert oder Rohdaten fehlen/nicht lesbar (⚠ im Menü) |
-| `berechnet-fuer-seiten` | setzt der Motor: Seiten des Buchblocks, für die Rücken und Umschlag berechnet sind |
+| `berechnet-fuer-seiten` | setzt der Motor: Seiten des Buchblocks, für die Rücken und Umschlag berechnet sind. **Zahl löschen** = beim nächsten Bau die Rohdaten unten neu übernehmen (ab 3.8; `neu-berechnet` gibt es nicht mehr) |
 | `berechnet-am` | setzt der Motor: Datum und Zeit der Übernahme, dahinter `#` und eine Prüfsumme des Rohdaten-Textes |
 | `plattform` | `epubli`, `bod`, `tredition` oder `kdp` (bestimmt Strichcode-Platz und Füllseite; tredition und kdp wie bod) |
 | `farbmodus` | `rgb` (Standard) oder `cmyk`: Buchblock und Umschlag werden bei `final` und `komplett` mit Ghostscript nach CMYK umgewandelt (z. B. für tredition); im Entwurf bleiben sie RGB (schneller). Jeder Bau rechnet neu aus den Originalbildern, es wird nie mehrfach umgewandelt. Braucht Ghostscript (Linux `sudo apt install ghostscript` · Mac `brew install ghostscript` · Windows: START-Windows, Schritt «Extras», holt den Installer). Lese-PDF, E-Book und Leseprobe bleiben RGB. |
@@ -1046,14 +1047,15 @@ Die Breite des Rückens hängt von Seitenzahl und Papier ab. Die Druckerei rechn
    einfügen (alten Text ersetzen).
 4. Nochmals `f` Buchdruck (oder `sh build.sh covers`): Der Motor liest Rücken, Beschnitt/Einschlag, Gesamtbreite und -höhe (tredition, epubli, BoD,
    KDP …, in cm, mm oder Zoll), rechnet den Deckel, trägt die Werte oben ein und baut den Umschlag damit.
-   Oben stehen dann `{neu-berechnet}: ja`, `{berechnet-fuer-seiten}` und `{berechnet-am}`.
+   Oben stehen dann `{berechnet-fuer-seiten}` und `{berechnet-am}`, darüber der Hinweis «Neu rechnen lassen …».
 
 Das machen auch `final` und `komplett`. Neue Rohdaten erkennt der Motor am geänderten Text. Er übernimmt nichts, wenn
 die Seitenzahl in den Rohdaten (z. B. epubli) nicht zum Buchblock passt, der Deckel nicht zum Buchformat passt oder
 der Text nicht lesbar ist – dann bleiben die Werte oben, und das Menü zeigt «⚠ Coverrechner …» (`co` öffnet die Datei).
 Nicht lesbar? Den Rohdaten-Block einer KI geben («Rücken, Beschnitt/Einschlag und Deckel in mm») oder die Werte von Hand
-eintragen. Gibt der Coverrechner für die neue Seitenzahl genau denselben Text aus, `{berechnet-fuer-seiten}` von Hand
-anpassen. Von Hand prüfen: `python3 motor/rohdaten2cover.py druck/<datei>.md`.
+eintragen. Gibt der Coverrechner für die neue Seitenzahl genau denselben Text aus: die Zahl bei
+`{berechnet-fuer-seiten}` löschen, dann übernimmt der nächste Bau die Rohdaten. Steht die Einheit nur im Tabellenkopf
+(tredition: «Maß cm Pixel»), rechnet der Motor in dieser Einheit. Von Hand prüfen: `python3 motor/rohdaten2cover.py druck/<datei>.md`.
 Die Texte auf dem Umschlag stehen in `<buch>-umschlag.md` (Vorderseite, Buchrücken, Rückseite).
 [→ Plattform-Dateien](#Plattform-Dateien)
 

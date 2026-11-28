@@ -835,8 +835,22 @@ def cover_faellig():
             continue
         k = os.path.basename(p)[6:-4]
         f = teile[4] if len(teile) > 4 else ("uz" if "uz" in (k + d).lower() else "normal")
+        if cover_eingefuegt(p, d, n):                # 3.8: neuer Coverrechner-Text liegt schon drin → ● statt ✗
+            g = "eingefügt"
         out.append((k, d, n, b, g, f))
     return out
+
+
+def cover_eingefuegt(status, d, n):
+    """3.8: Druckdatei seit dem letzten Bau geändert und ihre Rohdaten passen zum Buchblock → der nächste Bau übernimmt sie."""
+    pfad = os.path.join(BASE, d)
+    try:
+        if os.path.getmtime(pfad) <= os.path.getmtime(status):
+            return False
+        import rohdaten2cover
+        return rohdaten2cover.auto(pfad, int(n), schreiben=False)[0] in ("neu", "passt")
+    except Exception:
+        return False
 
 
 def cover_menue(still=False):
@@ -844,6 +858,9 @@ def cover_menue(still=False):
     faellig = cover_faellig()
     if not faellig:
         return None if still else print("  Coverrechner: alles passt (oder noch kein «final» gebaut).")
+    faellig = [x for x in faellig if x[4] != "eingefügt"]       # 3.8: schon eingefügt → nichts zu tun
+    if not faellig:
+        return None if still else print("  Coverrechner: neuer Text eingefügt – k (oder f) übernimmt ihn.")
     for k, d, n, b, g, _ in faellig:
         print(f"  {FETT(k)}: Buchblock {n} Seiten, Werte für {b} – {g}. Öffne {d} …")
         oeffnen(os.path.join(BASE, d))
@@ -1101,8 +1118,10 @@ def bp_marke():
         fassungen = open(os.path.join(BASE, "_druckbilder", "pruefen.txt"), encoding="utf-8").read().split()[1:] or ["normal"]
     except OSError:
         fassungen = ["normal"]
-    warn = {f for _, _, _, _, _, f in cover_faellig()}
-    marke = lambda f: ROT("✗") if stand == "fehler" or f in warn else ("✓" if stand == "ok" else "?")
+    alle = cover_faellig()
+    warn = {f for _, _, _, _, g, f in alle if g != "eingefügt"}
+    neu = {f for _, _, _, _, g, f in alle if g == "eingefügt"}       # 3.8: ● = Coverrechner-Text eingefügt, k übernimmt
+    marke = lambda f: ROT("✗") if stand == "fehler" or f in warn else ("●" if f in neu else "✓" if stand == "ok" else "?")
     if len(fassungen) < 2:
         return "Buch prüfen " + marke(fassungen[0])
     return "Buch prüfen  " + "  ".join(("N " if f == "normal" else "UC ") + marke(f) for f in fassungen)
@@ -1149,7 +1168,10 @@ def zeige():
         print(FETT(f" ⚠ Motor {motor_neu} bereit  → ") + "\033[1m" * FARBIG + "ul" + "\033[0m" * FARBIG
               + FETT(" übernehmen") + GRAU("  (↵)"))
     for k, d, n, b, g, _ in cover_faellig():
-        print(FETT(f" ⚠ Coverrechner {k}: {n} Seiten, eingetragen für {b}") + GRAU(f"  ({g}) → co"))   # co öffnet die Datei
+        if g == "eingefügt":                          # 3.8
+            print(FETT(f" ● Coverrechner {k}: neuer Text eingefügt") + GRAU("  → k übernimmt ihn"))
+        else:
+            print(FETT(f" ⚠ Coverrechner {k}: {n} Seiten, eingetragen für {b}") + GRAU(f"  ({g}) → co"))   # co öffnet die Datei
     if pruef_stand() == "fehler":
         print(ROT(" ✗ Buch prüfen: Fehler gefunden") + GRAU("  → bp"))
     if alte_schreibweise():                            # 3.0.1: Buch noch in der Schreibweise vor 3.0?
@@ -1161,8 +1183,8 @@ def zeige():
                ("Einstellen", [("ge", "Gestaltung …"), ("tr", "Trennstellen …"), ("st", "Stichworte …"),   # links der Buch-
                                ("is", "ISBN …")]),                                                          # ablauf, rechts was
                ("Bauen", [("s", ("schnell  (sync + Lese-PDF)" if os.path.isdir(os.path.join(BASE, ".git"))  # dazugehört
-                                 else "schnell  (Lese-PDF)") + ("  s1/2" if fassungen_zwei() else "")),
-                          ("f", "Buchdruck (Druck + E-Book)" + ("  f1/2" if fassungen_zwei() else "")),
+                                 else "schnell  (Lese-PDF)") + (" s1/2" if fassungen_zwei() else "")),
+                          ("f", "Buchdruck (Druck + E-Book)" + (" f1/2" if fassungen_zwei() else "")),
                           ("k", "komplett (alles)")]
                 + ([("hb", "Hörbuch … (Linux)")] if LINUX else [])),
                ("Prüfen", [("bp", bp), ("co", "Coverrechner prüfen"), ("db", "Druckbericht"), ("ds", "Doppelseiten (Teile rechts?)")]),
@@ -1477,6 +1499,10 @@ def main():
                                 oeffnen(p)
             elif w == "bp":                                 # Buch prüfen: Variablen, Druckdateien, Befehle, Fotos …
                 bauen("pruefen")
+                if any(x[4] != "eingefügt" for x in cover_faellig()):   # 3.8: unstimmige Druckdatei gleich öffnen
+                    cover_menue(still=True)
+                elif druck_dateien() and frage(" Druckdateien öffnen? [j/N]: ").lower() in ("j", "ja", "y"):
+                    druck_oeffnen()
             elif w in ("a", "ä"):
                 seit = time.time()
                 if bauen("aenderungen") == 0:

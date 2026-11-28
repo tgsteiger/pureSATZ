@@ -3,6 +3,16 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.8.0 (November 2026) – Coverrechner einfacher
+- Druckdatei: `{neu-berechnet}` fällt weg (alte Zeilen verschwinden beim nächsten Bau). Oben steht als erste Zeile der
+  Hinweis «Neu rechnen lassen: Zahl bei {berechnet-fuer-seiten} löschen …» – leere Zahl = Rohdaten beim nächsten Bau
+  nochmals übernehmen, auch bei gleichem Text.
+- Coverrechner-Text von tredition nur als Tabelle («Maß cm Pixel», Werte ohne Einheit): wird jetzt in cm gelesen
+  (vorher als mm → «Werte unplausibel»).
+- Menü `bp`: unstimmige Druckdatei öffnet sich von selbst; passt alles, Frage «Druckdateien öffnen? [j/N]».
+- Menü: **●** statt ✗ (bei `bp` und oben), wenn neuer Coverrechner-Text schon eingefügt ist – `k`/`f` übernimmt ihn.
+- Menü: `s1/2` und `f1/2` ein Zeichen weiter links (kleben nicht mehr an der rechten Spalte).
+
 ## 3.7.5 (November 2026) – Zierseiten ohne Kopfzeile
 - `@NEWPAGE` + `@DECORATE-REST` (Zierseite allein auf der Seite): ohne Kopfzeile, ruhiger wie in der Buchtypografie üblich.
 
