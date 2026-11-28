@@ -238,7 +238,8 @@ def main():
         if not os.path.exists(os.path.join(bod, f)):
             fehlt.append(f"ausgabe-test/bod-a5-hardcover/{f} (druck=bod-a5-hardcover)")
     ed_text = open(os.path.join(buch, "druck", "epubli-a5.md"), encoding="utf-8").read()
-    for z in ("{neu-berechnet}: ja", "{ruecken-hardcover}: 13", "{deckel-hardcover}: 157x228", "{berechnet-am}: "):
+    for z in ("{berechnet-fuer-seiten}: ", "> Neu rechnen lassen:", "{ruecken-hardcover}: 13", "{deckel-hardcover}: 157x228",
+              "{berechnet-am}: "):                                          # 3.8.1: ohne {neu-berechnet}
         if z not in ed_text:
             fehlt.append(f"druck/epubli-a5.md nach «covers»: «{z}» (rohdaten2cover)")
     ue = os.path.join(normal, "00-UEBERSICHT.txt")

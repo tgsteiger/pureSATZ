@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.8.1 (November 2026) – Druckdatei: Kopf aufgeräumt
+- Oben in der Druckdatei zuerst `{berechnet-fuer-seiten}`, direkt darunter der dreizeilige Hinweis «Neu rechnen lassen …»,
+  dann `{berechnet-am}`. Ältere Kopfzeilen und Hinweise (auch `{neu-berechnen}` von epubli-Dateien) räumt der Motor beim
+  nächsten Bau so auf. Alle Vorlagen in `vorlage/druck/` haben den neuen Kopf.
+- `sh release.sh`: Fällt der Selbsttest durch, fragt es «Trotzdem hochladen? (↵ = nein)» statt abzubrechen.
+- Tests an den neuen Kopf angepasst (neu: tredition-Tabelle nur mit «cm» im Kopf, Zahl löschen, alter Kopf).
+
 ## 3.8.0 (November 2026) – Coverrechner einfacher
 - Druckdatei: `{neu-berechnet}` fällt weg (alte Zeilen verschwinden beim nächsten Bau). Oben steht als erste Zeile der
   Hinweis «Neu rechnen lassen: Zahl bei {berechnet-fuer-seiten} löschen …» – leere Zahl = Rohdaten beim nächsten Bau

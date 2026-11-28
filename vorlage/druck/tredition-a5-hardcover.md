@@ -1,9 +1,10 @@
 # tredition – A5 Hardcover
 
-{neu-berechnet}: nein
 {berechnet-fuer-seiten}: 
+> Neu rechnen lassen: Zahl bei {berechnet-fuer-seiten} löschen
+> (oder den Coverrechner-Text unten ersetzen).
+> Der Motor liest die Rohdaten beim nächsten Bau und trägt alles selbst ein.
 {berechnet-am}: 
-> {neu-berechnet}, {berechnet-fuer-seiten}, {berechnet-am}: setzt der Motor beim Bau der Druckdateien. nein = Seitenzahl geändert oder Rohdaten fehlen → Coverrechner rechnen, Text unten ersetzen.
 > Nur Technik dieser Plattform. ISBN, Preis und Impressum stehen in der Variablen-Datei unter «## Ausgabe: …».
 > Neue Werte: Text des Coverrechners unten unter «## Coverrechner (Rohdaten)» einfügen.
 > UNGETESTET beim Umschlag – Buchblock 15,8 x 22 cm (A5 + 5 mm Beschnitt) laut tredition

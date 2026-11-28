@@ -1047,7 +1047,7 @@ Die Breite des Rückens hängt von Seitenzahl und Papier ab. Die Druckerei rechn
    einfügen (alten Text ersetzen).
 4. Nochmals `f` Buchdruck (oder `sh build.sh covers`): Der Motor liest Rücken, Beschnitt/Einschlag, Gesamtbreite und -höhe (tredition, epubli, BoD,
    KDP …, in cm, mm oder Zoll), rechnet den Deckel, trägt die Werte oben ein und baut den Umschlag damit.
-   Oben stehen dann `{berechnet-fuer-seiten}` und `{berechnet-am}`, darüber der Hinweis «Neu rechnen lassen …».
+   Oben stehen dann `{berechnet-fuer-seiten}`, darunter der Hinweis «Neu rechnen lassen …», und `{berechnet-am}`.
 
 Das machen auch `final` und `komplett`. Neue Rohdaten erkennt der Motor am geänderten Text. Er übernimmt nichts, wenn
 die Seitenzahl in den Rohdaten (z. B. epubli) nicht zum Buchblock passt, der Deckel nicht zum Buchformat passt oder

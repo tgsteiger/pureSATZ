@@ -88,6 +88,13 @@ def datei(name, text):
     return p
 
 
+def kopf_ok(t):
+    """3.8.1: direkt unter {berechnet-fuer-seiten} steht der dreizeilige Hinweis «Neu rechnen lassen …»."""
+    z = t.split("\n")
+    i = next((k for k, x in enumerate(z) if x.startswith("{berechnet-fuer-seiten}:")), None)
+    return i is not None and z[i + 1:i + 1 + len(R.ERKL_STATUS)] == R.ERKL_STATUS
+
+
 def lauf(name, pfad, n, soll, pruef=None, seite=A5):
     global fehler
     vor = open(pfad, encoding="utf-8").read()
@@ -97,7 +104,7 @@ def lauf(name, pfad, n, soll, pruef=None, seite=A5):
          if z[:1] in "+-" and z[:3] not in ("+++", "---")]
     namen = {m.group(1) for z in d for m in [re.match(r"[+-]\{([a-z-]+)\}", z)] if m}
     gut = stufe == soll and namen <= ERLAUBT and all(re.match(r"[+-](\{|>|$)", z) for z in d)
-    gut = gut and g(nach, "neu-berechnet") == ("nein" if soll == "warnung" else "ja") and g(nach, "neu-berechnen") is None
+    gut = gut and g(nach, "neu-berechnet") is None and g(nach, "neu-berechnen") is None and kopf_ok(nach)   # 3.8.1
     if pruef:
         gut = gut and pruef(nach)
     fehler += not gut
@@ -155,6 +162,17 @@ lauf("25 tredition Tabelle (Tabs, cm, Pixel)", datei("tab", mit(VORL, "Hardcover
      "\tBuchrückenbreite \t0,84 \t100\n\tBeschnittrand \t1,70 \t201\n"
      "\tBreite Vorder-/Rückseite ohne Beschnitt \t15,30 \t1805\n\tGesamtbreite ohne Beschnitt\t31,44\t3710")),
      86, "neu", lambda t: g(t, "ruecken-hardcover") == "8.4" and g(t, "beschnitt-hardcover") == "17")
+lauf("26 tredition Tabelle, Einheit nur im Kopf (Maß cm Pixel)", datei("tab2", mit(VORL,
+     "Maß\tcm\tPixel\n\tGesamtbreite inkl. Beschnitt \t34,88 \t4116\n\tGesamthöhe inkl. Beschnitt \t25,00 \t2950\n"
+     "\tBuchrückenbreite \t0,88 \t104\n\tBeschnittrand \t1,70 \t201\n\tBreite Vorder-/Rückseite ohne Beschnitt \t15,30 \t1805")),
+     92, "neu", lambda t: g(t, "ruecken-hardcover") == "8.8" and g(t, "beschnitt-hardcover") == "17")
+p = datei("loeschen", mit(VORL, TRED_ROH))
+R.auto(p, 68, A5, jetzt=J)
+t = open(p, encoding="utf-8").read()
+open(p, "w", encoding="utf-8").write(re.sub(r"^\{berechnet-fuer-seiten\}:.*$", "{berechnet-fuer-seiten}:", t, flags=re.M))
+lauf("27 Zahl gelöscht, gleicher Text → neu übernehmen", p, 68, "neu", lambda t: g(t, "berechnet-fuer-seiten") == "68")
+p = datei("alt", "# alt\n\n{neu-berechnen}: ja\n{berechnet-fuer-seiten}: 68\n> {neu-berechnen}: ja = …\n" + K + "\n" + TRED_ROH)
+lauf("28 alter Kopf ({neu-berechnen}) wird aufgeräumt", p, 68, "neu", lambda t: "{neu-berechne" not in t)
 p = datei("test", mit(VORL, TRED_ROH))
 vor = open(p, encoding="utf-8").read()
 R.auto(p, 68, A5, schreiben=False)

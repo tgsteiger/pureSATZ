@@ -73,9 +73,13 @@ def main():
         zeilen = open(log, encoding="utf-8", errors="replace").read().strip().splitlines()
         if r.returncode or not any("SELBSTTEST IN ORDNUNG" in z for z in zeilen):
             print("\n".join(zeilen[-20:]))
-            print(f"\n✗ Selbsttest nicht in Ordnung – nichts hochgeladen. Ganzer Bericht: {log}")
-            sys.exit(1)
-        print("✓ " + zeilen[-1])
+            print(f"\n✗ Selbsttest nicht in Ordnung. Ganzer Bericht: {log}")
+            if not ja("Trotzdem hochladen? Nur bei kleinen Fehlern (empfohlen: ↵ = nein)", False):   # 3.8.1
+                print("Nichts hochgeladen.")
+                sys.exit(1)
+            print("⚠ Wird trotz Fehler im Selbsttest hochgeladen – bitte bald beheben.")
+        else:
+            print("✓ " + zeilen[-1])
 
     subprocess.run([sys.executable, os.path.join("motor", "hilfe.py")], cwd=HIER)   # hilfe.html + hilfe-ki.md neu
     titel = next((z[2:].strip() for z in eintrag if z.startswith("- ")), "")

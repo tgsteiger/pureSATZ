@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 3.8.0
+# pureSATZ Hilfe · pureSATZ · Motor 3.8.1
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1075,7 +1075,7 @@ Die Breite des Rückens hängt von Seitenzahl und Papier ab. Die Druckerei rechn
 - Menü `f` Buchdruck, dann `co` (baut nichts) – zeigt die Seitenzahl des Buchblocks und ob die Werte passen.
 - Im Coverrechner der Druckerei eingeben: Format, Bindung, Papier wie bestellt, diese Seitenzahl.
 - Den Text, wie er kommt, in der Plattform-Datei `druck/<datei>.md` zuunterst unter `## Coverrechner (Rohdaten)` einfügen (alten Text ersetzen).
-- Nochmals `f` Buchdruck (oder `sh build.sh covers`): Der Motor liest Rücken, Beschnitt/Einschlag, Gesamtbreite und -höhe (tredition, epubli, BoD, KDP …, in cm, mm oder Zoll), rechnet den Deckel, trägt die Werte oben ein und baut den Umschlag damit. Oben stehen dann `{berechnet-fuer-seiten}` und `{berechnet-am}`, darüber der Hinweis «Neu rechnen lassen …».
+- Nochmals `f` Buchdruck (oder `sh build.sh covers`): Der Motor liest Rücken, Beschnitt/Einschlag, Gesamtbreite und -höhe (tredition, epubli, BoD, KDP …, in cm, mm oder Zoll), rechnet den Deckel, trägt die Werte oben ein und baut den Umschlag damit. Oben stehen dann `{berechnet-fuer-seiten}`, darunter der Hinweis «Neu rechnen lassen …», und `{berechnet-am}`.
 
 Das machen auch `final` und `komplett`. Neue Rohdaten erkennt der Motor am geänderten Text. Er übernimmt nichts, wenn die Seitenzahl in den Rohdaten (z. B. epubli) nicht zum Buchblock passt, der Deckel nicht zum Buchformat passt oder der Text nicht lesbar ist – dann bleiben die Werte oben, und das Menü zeigt «⚠ Coverrechner …» (`co` öffnet die Datei). Nicht lesbar? Den Rohdaten-Block einer KI geben («Rücken, Beschnitt/Einschlag und Deckel in mm») oder die Werte von Hand eintragen. Gibt der Coverrechner für die neue Seitenzahl genau denselben Text aus: die Zahl bei `{berechnet-fuer-seiten}` löschen, dann übernimmt der nächste Bau die Rohdaten. Steht die Einheit nur im Tabellenkopf (tredition: «Maß cm Pixel»), rechnet der Motor in dieser Einheit. Von Hand prüfen: `python3 motor/rohdaten2cover.py druck/<datei>.md`. Die Texte auf dem Umschlag stehen in `<buch>-umschlag.md` (Vorderseite, Buchrücken, Rückseite). → Plattform-Dateien
 

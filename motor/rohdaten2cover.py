@@ -40,8 +40,11 @@ WOERTER = [
 ]
 ALT = ("neu-berechnet", "neu-berechnen")                 # bis 3.7 (fällt beim nächsten Bau weg)
 KOPF = ("berechnet-fuer-seiten", "berechnet-am")
-ERKL_STATUS = ("> Neu rechnen lassen: Zahl bei {berechnet-fuer-seiten} löschen (oder den Coverrechner-Text unten ersetzen). "
-               "Der Motor liest die Rohdaten beim nächsten Bau und trägt alles selbst ein.")
+ERKL_STATUS = ["> Neu rechnen lassen: Zahl bei {berechnet-fuer-seiten} löschen",       # 3.8.1: direkt unter der Zahl
+               "> (oder den Coverrechner-Text unten ersetzen).",
+               "> Der Motor liest die Rohdaten beim nächsten Bau und trägt alles selbst ein."]
+ERKL_ALT = ("> {neu-berechne", "> Neu rechnen lassen:", "> (oder den Coverrechner-Text unten ersetzen)",
+            "> Der Motor liest die Rohdaten beim nächsten Bau")
 ERKL_ROH = "> Text aus dem Coverrechner der Druckerei hier einfügen (wie er kommt). Der Motor liest ihn beim Bau selbst."
 
 
@@ -147,14 +150,14 @@ def kopf(text):
 
 def eintragen(text, neu):
     """«{name}:»-Zeilen oben ersetzen, alte {neu-berechnet}-Zeilen weglassen (3.8), Erklärungen von früher erneuern,
-    fehlende Kopfzeilen unter dem Titel einfügen; der Hinweis «Neu rechnen lassen …» steht direkt darüber."""
+    fehlende Kopfzeilen unter dem Titel einfügen; der Hinweis «Neu rechnen lassen …» steht direkt unter {berechnet-fuer-seiten}."""
     aus, roh, gesetzt = [], False, set()
     for z in text.split("\n"):
         if z.lstrip().startswith("#"):
             roh = bool(ROHKOPF.match(z.strip()))
         m = None if roh else re.match(r"^\{([a-z-]+)\}:", z)
         name = m and m.group(1)
-        if name in ALT or (not roh and z.startswith(("> {neu-berechne", "> Neu rechnen lassen:"))):
+        if name in ALT or (not roh and z.startswith(ERKL_ALT)):
             continue                                 # 3.8: Status-Zeile und alter/neuer Hinweis – Hinweis kommt unten neu
         if name in neu and name not in gesetzt:
             z = f"{{{name}}}: {neu[name]}"
@@ -162,7 +165,9 @@ def eintragen(text, neu):
         elif z.startswith("> {berechnet-fuer-seiten}:"):     # steht jetzt in ERKL_STATUS
             continue
         elif z.startswith(">") and ("«Coverwerte übernehmen»" in z or "Der Motor liest diesen Abschnitt nicht" in z):
-            z = ERKL_ROH if roh else "> Neue Werte: Text des Coverrechners unten unter «## Coverrechner (Rohdaten)» einfügen."
+            if not roh:                              # alter Hinweis «Claude sagen …» – steht jetzt im Hinweis oben
+                continue
+            z = ERKL_ROH
         aus.append(z)
     fehlt = [f"{{{k}}}: {neu[k]}" for k in KOPF if k in neu and k not in gesetzt]
     if fehlt:
@@ -171,9 +176,9 @@ def eintragen(text, neu):
             i = next((k for k, z in enumerate(aus) if z.startswith("# ")), -1)
             fehlt = ([""] if i >= 0 else []) + fehlt
         aus[i + 1:i + 1] = fehlt
-    i = next((k for k, z in enumerate(aus) if re.match(r"^\{(berechnet-fuer-seiten|berechnet-am)\}:", z)), None)
-    if i is not None:                                # Hinweis als erste Zeile über den Kopfzeilen (3.8)
-        aus.insert(i, ERKL_STATUS)
+    i = next((k for k, z in enumerate(aus) if z.startswith("{berechnet-fuer-seiten}:")), None)
+    if i is not None:                                # 3.8.1: Hinweis direkt unter {berechnet-fuer-seiten}
+        aus[i + 1:i + 1] = ERKL_STATUS
     return "\n".join(aus)
 
 

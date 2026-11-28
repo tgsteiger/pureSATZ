@@ -110,7 +110,9 @@ Oder in der Variablen-Datei: `{initial}: ja | titel`, `{initial-stufen}: 2 3`, `
 
 `f` final baut die Druckdateien und öffnet danach den **Druckbericht** (`ausgabe-…/00-Druckbericht.pdf`, jedes Mal
 neu, wieder öffnen mit `db`): Seitenbilanz, Umschlag, Coverrechner, ISBN, CMYK und Warnungen. `co` prüft den Umschlag,
-ohne zu bauen, und sagt, welche Seitenzahl im Coverrechner der Druckerei einzugeben ist.
+ohne zu bauen, und sagt, welche Seitenzahl im Coverrechner der Druckerei einzugeben ist. Neu rechnen lassen: in der
+Druckdatei die Zahl bei `{berechnet-fuer-seiten}` löschen. `bp` öffnet eine unstimmige Druckdatei von selbst; **●** im
+Menü = neuer Coverrechner-Text liegt schon drin, `k` übernimmt ihn.
 
 ## Weitere Aufrufe
 

@@ -42,7 +42,7 @@ AUSGABEN (Variablen-Datei)
 
 DRUCK (nur wenn es den Ordner druck/ gibt)
 - Eine Plattform-Datei pro Druckerei und Format, z. B. druck/epubli-a5.md, druck/bod-a5-hardcover.md. Nur Technik, keine Texte.
-- Erlaubte Namen: neu-berechnet, berechnet-fuer-seiten, berechnet-am (diese drei setzt der Motor), plattform, format (nur wenn anders als das Grundformat), bindung,
+- Erlaubte Namen: berechnet-fuer-seiten, berechnet-am (setzt der Motor; Zahl löschen = Rohdaten neu übernehmen, ab 3.8), plattform, format (nur wenn anders als das Grundformat), bindung,
   projekt, farbmodus (rgb|cmyk; cmyk braucht Ghostscript), ruecken-hardcover, ruecken-softcover, beschnitt-buchblock, beschnitt-hardcover, beschnitt-softcover,
   deckel-hardcover, papier, extra-seiten, isbn-position, isbn-groesse, isbn-bild, isbn-rahmen, versatz-vertikal,
   versatz-horizontal. Masse in mm, z. B. «{deckel-hardcover}: 153x216».
