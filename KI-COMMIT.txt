@@ -1,0 +1,1 @@
+Menü: neues Terminal öffnet zuerst kitty (Linux und Mac), sonst wie bisher

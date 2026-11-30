@@ -1256,8 +1256,9 @@ def terminal(ordner=BASE):
     if WIN:
         return subprocess.Popen(["cmd"], cwd=ordner, creationflags=subprocess.CREATE_NEW_CONSOLE)
     if MAC:
-        return subprocess.Popen(["open", "-a", "Terminal", ordner])
-    for t in ("x-terminal-emulator", "gnome-terminal", "konsole", "xfce4-terminal", "xterm"):
+        app = "kitty" if os.path.isdir("/Applications/kitty.app") else "Terminal"
+        return subprocess.Popen(["open", "-a", app, ordner])
+    for t in ("kitty", "x-terminal-emulator", "gnome-terminal", "konsole", "xfce4-terminal", "xterm"):
         if shutil.which(t):
             return subprocess.Popen([t], cwd=ordner, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print("  Kein Terminal gefunden – Rechtsklick in den Buchordner → «Im Terminal öffnen».")
