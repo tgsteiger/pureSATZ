@@ -6,6 +6,7 @@ Leseprobe:  Umschlag, Titelei bis zum Inhaltsverzeichnis, dann Seiten oder Kapit
                         leseprobe: 3              (Anzahl Kapitel)  oder  leseprobe: Der Unfall  (bis und mit Kapitel)
                         beides leer: die 4 Seiten nach dem Inhaltsverzeichnis
                         leseprobe-text: …         (Text der Schlussseite, Variablen erlaubt; sonst Titel, ISBN, Website)
+                        leseprobe-anhang: flyer.pdf, …  (PDFs nach der Schlussseite, an die Buchseite angepasst; nur PDF-Leseprobe)
 Korrektur:  jede Seite in Originalgrösse auf A4, links Zeilennummern (pro Seite), rechts Platz für Notizen.
 """
 import io
@@ -156,8 +157,24 @@ def schlussseite(breite, hoehe, titel, zeilen, schrift_titel, schrift_text, farb
     return PdfReader(io.BytesIO(puffer.getvalue())).pages[0]
 
 
-def leseprobe(quelle, ziel, bis, schluss, mit_rueckseite=True, seiten=None):
-    """quelle: Lese-PDF; schluss: fertige Schlussseite (PageObject).
+def anhang_seiten(dateien, breite, hoehe):
+    """Seiten aus PDF-Dateien, je auf die Buchseite (breite × hoehe) eingepasst und mittig – für {leseprobe-anhang}."""
+    out = []
+    for d in dateien:
+        r = PdfReader(io.BytesIO(open(d, "rb").read()))
+        for s in r.pages:
+            box = s.cropbox
+            sw, sh = float(box.width), float(box.height)
+            m = min(breite / sw, hoehe / sh)
+            blatt = PageObject.create_blank_page(width=breite, height=hoehe)
+            blatt.merge_transformed_page(s, Transformation().translate(-float(box.left), -float(box.bottom))
+                                         .scale(m, m).translate((breite - sw * m) / 2, (hoehe - sh * m) / 2))
+            out.append(blatt)
+    return out
+
+
+def leseprobe(quelle, ziel, bis, schluss, mit_rueckseite=True, seiten=None, anhang=()):
+    """quelle: Lese-PDF; schluss: fertige Schlussseite (PageObject); anhang: Seiten danach (anhang_seiten).
     seiten: Liste gedruckter Seitenzahlen (sonst bis = Kapitel). Gibt (seiten im PDF, Beschreibung)."""
     r = PdfReader(io.BytesIO(open(quelle, "rb").read()))   # Datei nicht offen halten (Windows)
     w = PdfWriter()
@@ -183,6 +200,8 @@ def leseprobe(quelle, ziel, bis, schluss, mit_rueckseite=True, seiten=None):
             _ohne_interne_links(w.pages[-1])
         beschreibung = f"Buch bis Seite {ende}"
     w.add_page(schluss)
+    for s in anhang:
+        w.add_page(s)
     if mit_rueckseite and ende < len(r.pages) - 1:
         w.add_page(r.pages[-1])
     meta = dict(r.metadata or {})

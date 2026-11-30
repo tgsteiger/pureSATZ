@@ -1,1 +1,2 @@
 Menü: neues Terminal öffnet zuerst kitty (Linux und Mac), sonst wie bisher
+Leseprobe: neue Variable {leseprobe-anhang} – PDF-Seiten (z. B. Flyer) nach «Ende der Leseprobe», an die Buchseite angepasst

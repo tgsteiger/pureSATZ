@@ -974,9 +974,19 @@ def fassung(art, final):
             schluss = fassungen.schlussseite(float(box.width), float(box.height), "Ende der Leseprobe", zeilen,
                                              bk.schrift("titel"), bk.schrift("text"), bk.DEEP, bk.INK, link)
             hinten = any(z.strip() == "@BACK-COVER" for z in open(os.path.join(BASE, bk.TEXT), encoding="utf-8"))
+            dateien = []                          # {leseprobe-anhang}: PDFs nach «Ende der Leseprobe» (Komma = mehrere)
+            for d in (var("leseprobe-anhang") or "").split(","):
+                if d.strip():
+                    p = os.path.join(BASE, os.path.expanduser(d.strip()))
+                    if not os.path.isfile(p):
+                        raise SystemExit(f"Leseprobe: Anhang «{d.strip()}» nicht gefunden (Variable «leseprobe-anhang»).")
+                    dateien.append(p)
+            anhang = fassungen.anhang_seiten(dateien, float(box.width), float(box.height))
             ziel = stamm + "_Leseprobe.pdf"
             n, was = fassungen.leseprobe(tmp, ziel, lp[a][1] if lp[a][0] == "kapitel" else None, schluss, hinten,
-                                         seiten=lp[a][1] if lp[a][0] == "seiten" else None)
+                                         seiten=lp[a][1] if lp[a][0] == "seiten" else None, anhang=anhang)
+            if anhang:
+                was += f", Anhang {len(anhang)} Seite{'n' if len(anhang) > 1 else ''}"
             print(f"Leseprobe · {name(a)}: {os.path.relpath(ziel, BASE)} ({n} Seiten, {was})")
         else:
             ziel = stamm + "_Korrektur.pdf"
