@@ -926,10 +926,28 @@ def zwischendatei(a, art):
     return os.path.join(ordner, f"_tmp_{art}.pdf"), os.path.join(ordner, g["datei"])
 
 
+def leseprobe_wechsel():
+    """{leseprobe-wechsel}: 2027-01-17 + {leseprobe-wechsel-leer}: vernissage, … → («2027-01-17», [Variablen]) oder (None, []).
+    Dann entsteht zusätzlich «…_Leseprobe-ab-2027-01-17» (PDF + E-Book), in der diese Variablen leer sind."""
+    import re
+    v = bk.alle_variablen()
+    tag = (v.get("leseprobe-wechsel") or "").strip()
+    if not tag:
+        return None, []
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", tag):
+        raise SystemExit(f"Leseprobe: «leseprobe-wechsel: {tag}» – bitte als JJJJ-MM-TT, z. B. 2027-01-17.")
+    leer = [x.strip() for x in (v.get("leseprobe-wechsel-leer") or "").split(",") if x.strip()]
+    if not leer:
+        raise SystemExit("Leseprobe: «leseprobe-wechsel» braucht «leseprobe-wechsel-leer» (welche Variablen ab dann leer sind).")
+    return tag, leer
+
+
 def fassung(art, final):
     """Leseprobe oder Korrekturfassung: Lese-PDF in eine Zwischendatei bauen, dann umformen."""
     import fassungen
     env = dict(os.environ, BUCH_FINAL="1" if final else "0", BUCH_BOOKLET="")
+    wechsel, wechsel_leer = leseprobe_wechsel() if art == "leseprobe" else (None, [])
+    zweite = {"BUCH_LESEPROBE_ZUSATZ": f"-ab-{wechsel}", "BUCH_LESEPROBE_LEER": ",".join(wechsel_leer)} if wechsel else None
     schritte = [(f"{art.capitalize()} · {name(a)}", "build.py", a, {"BUCH_ZIEL": zwischendatei(a, art)[0]})
                 for a in ausgaben()]
     # Leseprobe: Seiten (leseprobe-seiten), sonst Kapitel (leseprobe), sonst 4 Seiten nach dem Inhalt
@@ -948,6 +966,9 @@ def fassung(art, final):
             lp[a] = ("seiten", fassungen.seiten_lesen(seiten)) if seiten else (("kapitel", kap) if kap else ("seiten", None))
         schritte += [(f"Leseprobe E-Book · {name(a)}", "build-epub.py", a, {"BUCH_LESEPROBE": lp[a][1]})
                      for a in ausgaben() if lp[a][0] == "kapitel"]          # Kapitel: E-Book gleich mitbauen
+        if zweite:
+            schritte += [(f"Leseprobe ab {wechsel} E-Book · {name(a)}", "build-epub.py", a, dict(zweite, BUCH_LESEPROBE=lp[a][1]))
+                         for a in ausgaben() if lp[a][0] == "kapitel"]
     parallel(schritte, env)
     if art == "leseprobe":
         epub = []
@@ -961,6 +982,9 @@ def fassung(art, final):
                 titel = fassungen.kapitel_der_seiten(tmp, lp[a][1])
                 epub.append((f"Leseprobe E-Book · {name(a)}", "build-epub.py", a,
                              {"BUCH_LESEPROBE": "seiten", "BUCH_LESEPROBE_KAPITEL": "\n".join(titel)}))
+                if zweite:
+                    epub.append((f"Leseprobe ab {wechsel} E-Book · {name(a)}", "build-epub.py", a,
+                                 dict(zweite, BUCH_LESEPROBE="seiten", BUCH_LESEPROBE_KAPITEL="\n".join(titel))))
         if epub:
             parallel(epub, env)
     print()
@@ -982,12 +1006,23 @@ def fassung(art, final):
                         raise SystemExit(f"Leseprobe: Anhang «{d.strip()}» nicht gefunden (Variable «leseprobe-anhang»).")
                     dateien.append(p)
             anhang = fassungen.anhang_seiten(dateien, float(box.width), float(box.height))
-            ziel = stamm + "_Leseprobe.pdf"
-            n, was = fassungen.leseprobe(tmp, ziel, lp[a][1] if lp[a][0] == "kapitel" else None, schluss, hinten,
-                                         seiten=lp[a][1] if lp[a][0] == "seiten" else None, anhang=anhang)
-            if anhang:
-                was += f", Anhang {len(anhang)} Seite{'n' if len(anhang) > 1 else ''}"
-            print(f"Leseprobe · {name(a)}: {os.path.relpath(ziel, BASE)} ({n} Seiten, {was})")
+            ziele = [(stamm + "_Leseprobe.pdf", schluss, "")]
+            if wechsel:                           # zweite Leseprobe: gleiche Seiten, Schlussseite ohne die «leer»-Variablen
+                z2, l2 = fassungen.leseprobe_angaben(bk, a, leer=wechsel_leer)
+                ziele.append((stamm + f"_Leseprobe-ab-{wechsel}.pdf", fassungen.schlussseite(
+                    float(box.width), float(box.height), "Ende der Leseprobe", z2,
+                    bk.schrift("titel"), bk.schrift("text"), bk.DEEP, bk.INK, l2), f" · ab {wechsel}"))
+            schlank = (var("leseprobe-schlank") or "ja").strip().lower() not in ("nein", "no", "0", "aus")
+            for ziel, s_seite, ab in ziele:
+                n, was = fassungen.leseprobe(tmp, ziel, lp[a][1] if lp[a][0] == "kapitel" else None, s_seite, hinten,
+                                             seiten=lp[a][1] if lp[a][0] == "seiten" else None, anhang=anhang)
+                if anhang:
+                    was += f", Anhang {len(anhang)} Seite{'n' if len(anhang) > 1 else ''}"
+                if schlank:                       # {leseprobe-schlank}: ja (Standard) = fürs Web verkleinern
+                    vorher, nachher = fassungen.schlank(ziel, ghostscript())
+                    if nachher < vorher:
+                        was += f", schlank {vorher / 1048576:.1f} → {nachher / 1048576:.1f} MB"
+                print(f"Leseprobe{ab} · {name(a)}: {os.path.relpath(ziel, BASE)} ({n} Seiten, {was})")
         else:
             ziel = stamm + "_Korrektur.pdf"
             n = fassungen.korrektur(tmp, ziel, f"{bk.V('titel', fassung=a)} · {name(a)}", schrift=bk.schrift("titel_normal"))

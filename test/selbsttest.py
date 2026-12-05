@@ -119,6 +119,7 @@ def main():
     v = open(vd, encoding="utf-8").read()
     with open(vd, "w", encoding="utf-8") as f:
         neu = (v.replace("{leseprobe-seiten}:\n", "{leseprobe-seiten}: 5,7-8\n{leseprobe-seiten-uz}: 6\n", 1)
+               .replace("{leseprobe-wechsel}:\n{leseprobe-wechsel-leer}:\n", "{leseprobe-wechsel}: 2030-01-01\n{leseprobe-wechsel-leer}: autor\n", 1)
                .replace("{foto-format}:\n", "{foto-format}: 3:2\n", 1)
                .replace("{md-history-behalten}: 200\n", "{md-history-behalten}: 3\n", 1)
                .replace("{ebook-epub2}: nein\n", "{ebook-epub2}: ja\n", 1))
@@ -153,6 +154,7 @@ def main():
     normal, zweite = os.path.join(buch, "ausgabe-normal"), os.path.join(buch, "ausgabe-directors-cut")
     erwartet = [os.path.join(normal, n) for n in (
         "Testbuch.pdf", "Testbuch.epub", "Testbuch_Leseprobe.pdf", "Testbuch_Leseprobe.epub", "Testbuch_Korrektur.pdf",
+        "Testbuch_Leseprobe-ab-2030-01-01.pdf", "Testbuch_Leseprobe-ab-2030-01-01.epub",
         "shop-angaben.txt", "TESTBUCH_Buchblock.pdf", "TESTBUCH_Umschlag_Hardcover.pdf", "TESTBUCH_Umschlag_Hardcover.jpg",
         "TESTBUCH_Umschlag_Softcover.pdf", "TESTBUCH_Umschlag_Softcover.jpg", "TESTBUCH_Probedruck_booklet.pdf", "Testbuch_Mockup.jpg", "Testbuch_Vorderseite.jpg",
         "Testbuch_Cover-vorne.jpg", "Testbuch_Cover-hinten.jpg", "Testbuch_Inhalt.pdf", "Testbuch_Cover-vorne_900px.jpg")]
@@ -169,6 +171,12 @@ def main():
     try:
         from pypdf import PdfReader
         lp = os.path.join(buch, "ausgabe-normal", "Testbuch_Leseprobe.pdf")
+        lp2 = os.path.join(buch, "ausgabe-normal", "Testbuch_Leseprobe-ab-2030-01-01.pdf")   # 3.8.2: zweite Leseprobe
+        if os.path.exists(lp) and os.path.exists(lp2):
+            t1 = "".join(p.extract_text() or "" for p in PdfReader(lp).pages)
+            t2 = "".join(p.extract_text() or "" for p in PdfReader(lp2).pages)
+            if "Das ganze Buch" not in t1 or "Das ganze Buch" in t2:
+                fehlt.append("Leseprobe-ab: Zeile mit {autor} sollte nur in der ersten Leseprobe stehen")
         if os.path.exists(lp) and "Breite Tabelle" not in "".join(p.extract_text() or "" for p in
                                                                    PdfReader(os.path.join(buch, "ausgabe-normal", "Testbuch.pdf")).pages):
             fehlt.append("Tabelle «breit» fehlt im PDF")

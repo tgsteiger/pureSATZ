@@ -87,11 +87,16 @@
 > oder einzelne Seiten angeben: 17,18-22, 74, 88-92, 95
 {leseprobe-text}: Das ganze Buch «{titel}» von {autor}<br/>ISBN {isbn}<br/>{website}
 {leseprobe-anhang}:
+{leseprobe-wechsel}:
+{leseprobe-wechsel-leer}:
+{leseprobe-schlank}: ja
 > «sh build.sh leseprobe» macht eine Leseprobe: Umschlag, Titelei bis zum Inhaltsverzeichnis, dann die gewählten Seiten, Schlussseite, Rückseite. Auch als E-Book (…_Leseprobe.epub).
 > {leseprobe-seiten}: gedruckte Seitenzahlen, z. B. 14,16,17-20,22 ({leseprobe-seiten-uz}: eigene für die zweite Ausgabe)
 > {leseprobe}: Anzahl Kapitel (eine Zahl), Titel des letzten Kapitels oder Seiten (mit Komma oder Strich, z. B. 17,18-22). Beides leer = die 4 Seiten nach dem Inhaltsverzeichnis. Einmalig andere Seiten: sh build.sh leseprobe uz 18,20,23
 > {leseprobe-text}: Text der Schlussseite. Variablen erlaubt, <br/> = neue Zeile, eine Zeile mit leerer Variable fällt weg. Der QR-Code führt zu {shop-link} (sonst zur Website).
 > {leseprobe-anhang}: PDF-Dateien nach der Schlussseite (z. B. Flyer, Einladung), Komma = mehrere, Pfad ab Buchordner. Werden an die Buchseite angepasst. Nur PDF-Leseprobe, nicht E-Book. Leer = keine.
+> {leseprobe-wechsel} + {leseprobe-wechsel-leer}: zweite Leseprobe ab einem Tag, z. B. 2027-01-17 und vernissage, vernissage-anmeldung → zusätzlich …_Leseprobe-ab-2027-01-17.pdf/.epub, in der diese Variablen leer sind (ihre Zeilen auf der Schlussseite fallen weg). Leer = nur eine Leseprobe.
+> {leseprobe-schlank}: ja = PDF-Leseprobe fürs Web verkleinern (Bilder 150 dpi, braucht Ghostscript) · nein = in voller Auflösung.
 
 # TECHNIK
 

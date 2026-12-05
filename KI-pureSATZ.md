@@ -1,6 +1,6 @@
 # KI-pureSATZ – Wiedereinstieg für Claude (ab pureSATZ 3.5)
 
-Stand: 26.11.2026 · Motor 3.6.7 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
+Stand: 05.12.2026 · Motor 3.8.2 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
 Regeln für die Zusammenarbeit (Sprache, «go», Befehle): `pureWORLD/CLAUDE-WIEDEREINSTIEGE.md` (privat).
 Buchinhalt: `buecher/<Buch>/KI-<Buch>.md` (z. B. KI-Leben123.md). Grosser Umbau: `claude-modernisierung-puresatz.md`.
 Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
@@ -81,6 +81,11 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
 - `@DECORATE-ABOVE-BOTTOM-N` braucht N mm Platz; Doppelseite: auf beiden Seiten denselben, kleineren Wert.
 - Umflossene Bilder: Klasse `UmflossenesBild` (eigene wrap/split), immer mit Seitenbild prüfen (pdftoppm).
 - update.py behält nur den letzten `motor-alt-…`; Starter (build.sh usw.) erneuert update ausser Dateien mit `# eigen`.
+
+## Leseprobe (3.8.2)
+- `fassungen.leseprobe_angaben(bk, a, leer=[…])` leert Variablen nur für die Schlussseite (E-Book: Env `BUCH_LESEPROBE_LEER`,
+  Dateiname `BUCH_LESEPROBE_ZUSATZ`). `bauen.leseprobe_wechsel()` liest `leseprobe-wechsel`/`-leer`. `fassungen.schlank()` = gs /ebook.
+- Cloud hat kein Ghostscript: schlank wird dort übersprungen (nur auf Thomas' Geräten prüfbar).
 
 ## Offen / Ideen
 - Fassung hinten für weitere Befehle: geprüft 21.11. – Bild, Logo, QR, Abstand haben keinen Text; TIMELINE, DRAFT, NOTE, BLOCK nicht sinnvoll.

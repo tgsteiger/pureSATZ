@@ -705,7 +705,7 @@ diesen Zeilen der Buch-MD:
 | Ausgabe: … | `druck-datei`, `isbn`, `preis`, `impressum-herstellung`, `impressum-kontakt`, `impressum-logo`, `erstellen` (nur E-Book) |
 | E-Book | `ebook-epub2` (ja = zusätzlich EPUB 2), `ebook-rueckseite` (bild / text / nein), `ebook-barrierefreiheit`, `farbe-akzent-ebook`, `ebook-id` bzw. `buch-id` (feste Kennung des E-Books; leer = Website/Titel) |
 | Shop | `shop-beschreibung`, `shop-schlagwoerter`, `shop-kategorie`, `shop-link`, `sprache` (Standard `de`, steht in den Shop-Angaben) |
-| Leseprobe | `leseprobe`, `leseprobe-seiten`, `leseprobe-seiten-uz`, `leseprobe-text` |
+| Leseprobe | `leseprobe`, `leseprobe-seiten`, `leseprobe-seiten-uz`, `leseprobe-text`, `leseprobe-anhang`, `leseprobe-wechsel` + `leseprobe-wechsel-leer` (zweite Leseprobe ab Datum), `leseprobe-schlank` (ja · nein) |
 | Technik | `kurz-normal` / `-uz` (Kürzel vorne an den Druckdateien, z. B. L123), `datei-normal` / `-uz` (Name der Lese-PDFs und E-Books), `ordner-normal` / `-uz` (Ausgabeordner) |
 | Weiteres | `stichworte`, `stichworte-gruppen` (zusammen · fortlaufend), `bilderverzeichnis`, `tabellenverzeichnis` (ja · nein), `trennstellen` (Welt\|anschauung), `silbentrennung` (ja · nein · Zahl: automatisch mit pyphen, Standard ab 10 Buchstaben; Menü `tr`), `logo`, `logo-light`, `initial` (ja · titel · nein), `initial-farbe` (akzent · haupt · text · ueberschrift), `fett-anfang-farbe` (leer · haupt · akzent: Fett ganz am Absatzanfang farbig, z. B. «**Tantra.** Seit …»), `fett-anfang-stil` (leer · kapitaelchen), `decorate-stil` (zitat = kursiv, Standard · blau · aufrecht), `qr-farbe` (leer = schwarz · haupt = blau; Gold zu schwach, mit dem Handy prüfen), `fett-anfang-zeichen` (leer · logo = Logo · ein Zeichen wie ◆ · bild.png), `initial-stufen` (2 · 3 · 4), `initial-stil` (normal · rand · feld), `initial-zeilen` (0 · 1 · 2 · 3 · 4), `initial-schrift` (fett · cinzel · uncial · fraktur · datei.ttf), `kapitaelchen` (ja · nein), `absatz-einzug` (ja · nein), `liste-blocksatz` (nein · ja: Listen im Blocksatz), `seitenausgleich` (nein = Standard wie im Buchsatz: letzte Seite vor Teil/Mittel-Block oben, Rest unten frei · ja = freien Platz auf Abstände verteilen und Seite zentrieren; einzelne Seite mittig immer mit `@PAGE-CENTER`), `absatz-mitnehmen` (nein · ja: steht vor einem Seitenwechsel nur ein einzeiliger Absatz allein auf der Seite, geht der Absatz davor mit; wirkt mit `f`/`k`), `kopfzeile` (ohne-autor · autor · wechselnd), `foto-format`, `md-history-behalten`, `bildschirm-dunkler`, `mockup-hintergrund` |
 | Sicherung | `sicherung-lokal`, `sicherung-cloud`, `sicherung-behalten` |
@@ -917,9 +917,20 @@ z. B. `14,16,17-20,22`; für die Fassung UC eigene mit `leseprobe-seiten-uz:`). 
 `leseprobe: 17,18-22, 74, 88-92`; eine Zahl allein = Anzahl Kapitel). Einmalig andere Seiten ohne die Variablen zu
 ändern: `sh build.sh leseprobe 18,20,23` (mit `normal` oder `uz` nur diese Fassung). Ohne Seiten gilt `leseprobe:`
 (Anzahl Kapitel oder Titel des letzten Kapitels), ist auch das leer: **die 4 Seiten nach dem Inhaltsverzeichnis**.
-Die E-Book-Leseprobe nimmt die Kapitel, in denen die gewählten Seiten liegen. Text der Schlussseite: `leseprobe-text:`. **Korrekturfassung** (`…_Korrektur.pdf`): jede
+Die E-Book-Leseprobe nimmt die Kapitel, in denen die gewählten Seiten liegen. Text der Schlussseite: `leseprobe-text:`.
+**Zweite Leseprobe ab einem Tag** (z. B. nach einer Vernissage): `leseprobe-wechsel: 2027-01-17` und
+`leseprobe-wechsel-leer: vernissage, vernissage-anmeldung` → zusätzlich `…_Leseprobe-ab-2027-01-17.pdf`/`.epub`, darin sind
+diese Variablen leer und ihre Zeilen auf der Schlussseite fallen weg. **Schlank:** Die PDF-Leseprobe wird fürs Web
+verkleinert (Bilder 150 dpi, braucht Ghostscript); `leseprobe-schlank: nein` = volle Auflösung. **Korrekturfassung** (`…_Korrektur.pdf`): jede
 Seite in Originalgrösse auf A4, links Zeilennummern, rechts Linien für Notizen – zum Ausdrucken und
 Korrigieren («S. 12, Z. 5»). Im Entwurf mit offenen Stellen, mit `korrektur final` ohne.
+
+**Gute Leseprobe wählen (Tipp):** Nicht einfach die ersten Kapitel nehmen, sondern einen Spannungsbogen mit offenem Ende:
+Vorwort, ein kurzer Einstieg, das packendste Kapitel und der Anfang eines Wendepunkts, der mitten in der Frage aufhört.
+Höhepunkte, Auflösung und Schlusskapitel bleiben im Buch – rund 10 % des Textes genügen. Springt die Leseprobe,
+die **Teil-Seiten** (z. B. «TEIL 2 …») mitnehmen: Sie wirken als ruhige Zwischenseiten und zeigen den Aufbau des Buches
+(Beispiel: `leseprobe: 9,10,11,16,17-19,28,29`). Zuerst ansehen mit `sh build.sh leseprobe normal 9,10,11,16,17-19,28,29`,
+dann die Seiten in die Variablen übernehmen (für UZ eigene mit `leseprobe-seiten-uz:`).
 
 **Sicherung:** `sh sicherung.sh` legt `<name>_JJJJMMTTHHMMSS.zip` an den Orten ab, die unter `# TECHNIK`
 bei `sicherung-lokal:` und `sicherung-cloud:` stehen (Leerschläge im Pfad sind kein Problem); `sh sicherung.sh lokal` oder `cloud` nur dorthin. `sicherung-behalten: 10` = nur die 10 neuesten ZIPs bleiben.

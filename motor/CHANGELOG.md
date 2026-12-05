@@ -3,6 +3,16 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.8.2 (Dezember 2026) – Leseprobe: zweite Fassung ab Datum, schlank fürs Web
+- `{leseprobe-wechsel}: 2027-01-17` + `{leseprobe-wechsel-leer}: vernissage, vernissage-anmeldung`: `sh build.sh leseprobe`
+  baut zusätzlich `…_Leseprobe-ab-2027-01-17.pdf` und `.epub` – gleiche Seiten, auf der Schlussseite sind die genannten
+  Variablen leer (ihre Zeilen fallen weg). Beide gleichzeitig hochladen (bis/ab), die Webseite wechselt von selbst.
+- `{leseprobe-schlank}: ja` (Standard): PDF-Leseprobe nach dem Bau mit Ghostscript fürs Web verkleinert (Bilder 150 dpi,
+  wie Nemo «PDF verkleinern» Stufe Bildschirm; Links bleiben). Ohne Ghostscript oder ohne Gewinn bleibt sie, wie sie ist.
+  `nein` = volle Auflösung.
+- Hilfe: Tipp «Gute Leseprobe wählen» (Spannungsbogen mit offenem Ende, Teil-Seiten als Zwischenseiten).
+- Selbsttest prüft die zweite Leseprobe (Zeile mit leerer Variable nur in der ersten).
+
 ## 3.8.1 (November 2026) – Druckdatei: Kopf aufgeräumt
 - Oben in der Druckdatei zuerst `{berechnet-fuer-seiten}`, direkt darunter der dreizeilige Hinweis «Neu rechnen lassen …»,
   dann `{berechnet-am}`. Ältere Kopfzeilen und Hinweise (auch `{neu-berechnen}` von epubli-Dateien) räumt der Motor beim

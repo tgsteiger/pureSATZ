@@ -7,6 +7,9 @@ Leseprobe:  Umschlag, Titelei bis zum Inhaltsverzeichnis, dann Seiten oder Kapit
                         beides leer: die 4 Seiten nach dem Inhaltsverzeichnis
                         leseprobe-text: …         (Text der Schlussseite, Variablen erlaubt; sonst Titel, ISBN, Website)
                         leseprobe-anhang: flyer.pdf, …  (PDFs nach der Schlussseite, an die Buchseite angepasst; nur PDF-Leseprobe)
+                        leseprobe-wechsel: 2027-01-17 + leseprobe-wechsel-leer: vernissage, …  (zweite Leseprobe
+                                                  «…_Leseprobe-ab-2027-01-17», diese Variablen leer → Zeilen fallen weg)
+                        leseprobe-schlank: nein   (Standard ja: PDF fürs Web verkleinern, Bilder 150 dpi, mit Ghostscript)
 Korrektur:  jede Seite in Originalgrösse auf A4, links Zeilennummern (pro Seite), rechts Platz für Notizen.
 """
 import io
@@ -113,10 +116,21 @@ def _ohne_interne_links(seite):
     seite[NameObject("/Annots")] = bleiben
 
 
-def leseprobe_angaben(bk, fassung):
-    """(Zeilen der Schlussseite, Link für den QR-Code) aus den Variablen «leseprobe-text» und «shop-link»."""
+LESEPROBE_ZUSATZ = ("uz", "normal", "ebook", "druck", "bildschirm")   # Endungen wie «vernissage-uz»
+
+
+def leseprobe_angaben(bk, fassung, leer=None):
+    """(Zeilen der Schlussseite, Link für den QR-Code) aus den Variablen «leseprobe-text» und «shop-link».
+    leer: Variablen, die hier leer gelten (zweite Leseprobe ab {leseprobe-wechsel}); ohne = aus BUCH_LESEPROBE_LEER (E-Book)."""
+    import re
     import manuskript as M
-    var = M.Ausgabe(bk.alle_variablen(), fassung, "druck")          # «druck»: {isbn} = ISBN des Buchs
+    if leer is None:
+        leer = [x.strip() for x in os.environ.get("BUCH_LESEPROBE_LEER", "").split(",") if x.strip()]
+    v = bk.alle_variablen()
+    if leer:
+        muster = [re.escape(n) + r"(-(" + "|".join(LESEPROBE_ZUSATZ) + r"))*" for n in leer]
+        v = {k: ("" if any(re.fullmatch(m, k) for m in muster) else w) for k, w in v.items()}
+    var = M.Ausgabe(v, fassung, "druck")          # «druck»: {isbn} = ISBN des Buchs
     text = var("leseprobe-text") or "Das ganze Buch «{titel}» von {autor}<br/>ISBN {isbn}<br/>{website}"
     zeilen = [z for z in (var.ersetze(t) for t in text.replace("<br/>", "\n").split("\n")) if z]
     link = (var("shop-link") or var("website")).strip()
@@ -210,6 +224,32 @@ def leseprobe(quelle, ziel, bis, schluss, mit_rueckseite=True, seiten=None, anha
     with open(ziel, "wb") as f:
         w.write(f)
     return len(w.pages), beschreibung
+
+
+def schlank(pfad, gs=None):
+    """PDF fürs Web verkleinern: Ghostscript /ebook (Bilder 150 dpi), wie Nemo «PDF verkleinern» Stufe Bildschirm.
+    Links bleiben. Gibt (Bytes vorher, Bytes nachher) – gleich, wenn kein Ghostscript da ist oder nichts gewonnen wäre."""
+    import shutil
+    import subprocess
+    vorher = os.path.getsize(pfad)
+    gs = gs or shutil.which("gs") or shutil.which("gswin64c") or shutil.which("gswin32c")
+    if not gs:
+        return vorher, vorher
+    tmp = pfad + ".schlank.pdf"
+    try:
+        subprocess.run([gs, "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.5",
+                        "-dPDFSETTINGS=/ebook", "-dDetectDuplicateImages=true", f"-sOutputFile={tmp}", pfad],
+                       check=True, capture_output=True)
+        nachher = os.path.getsize(tmp)
+        if 0 < nachher < vorher:
+            os.replace(tmp, pfad)
+            return vorher, nachher
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    return vorher, vorher
 
 
 # --- Korrekturfassung ------------------------------------------------------------------

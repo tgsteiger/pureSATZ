@@ -39,8 +39,9 @@ BASE = bk.BASE
 OUT_DIR = os.path.join(BASE, bk.ausgabe()["ordner"])
 os.makedirs(OUT_DIR, exist_ok=True)
 LESEPROBE = os.environ.get("BUCH_LESEPROBE", "").strip()     # Leseprobe: Anzahl Kapitel oder Titel des letzten
-EPUB = os.path.join(OUT_DIR, bk.ausgabe()["datei"] + ("_Leseprobe" if LESEPROBE else "") + ".epub")
-TMP = os.path.join(OUT_DIR, "_epub_tmp" + ("_leseprobe" if LESEPROBE else ""))
+LP_ZUSATZ = os.environ.get("BUCH_LESEPROBE_ZUSATZ", "").strip() if LESEPROBE else ""   # zweite Leseprobe: «-ab-2027-01-17»
+EPUB = os.path.join(OUT_DIR, bk.ausgabe()["datei"] + ("_Leseprobe" + LP_ZUSATZ if LESEPROBE else "") + ".epub")
+TMP = os.path.join(OUT_DIR, "_epub_tmp" + ("_leseprobe" + LP_ZUSATZ if LESEPROBE else ""))
 shutil.rmtree(TMP, ignore_errors=True)
 os.makedirs(os.path.join(TMP, "img"))
 
