@@ -1008,7 +1008,7 @@ Lese-PDF, E-Book, Leseprobe, Korrektur und Mockup bleiben beim `{format}` der Va
 | `berechnet-fuer-seiten` | setzt der Motor: Seiten des Buchblocks, für die Rücken und Umschlag berechnet sind. **Zahl löschen** = beim nächsten Bau die Rohdaten unten neu übernehmen (ab 3.8; `neu-berechnet` gibt es nicht mehr) |
 | `berechnet-am` | setzt der Motor: Datum und Zeit der Übernahme, dahinter `#` und eine Prüfsumme des Rohdaten-Textes |
 | `plattform` | `epubli`, `bod`, `tredition` oder `kdp` (bestimmt Strichcode-Platz und Füllseite; tredition und kdp wie bod) |
-| `farbmodus` | `rgb` (Standard) oder `cmyk`: Buchblock und Umschlag werden bei `final` und `komplett` mit Ghostscript nach CMYK umgewandelt (z. B. für tredition); im Entwurf bleiben sie RGB (schneller). Jeder Bau rechnet neu aus den Originalbildern, es wird nie mehrfach umgewandelt. Braucht Ghostscript (Linux `sudo apt install ghostscript` · Mac `brew install ghostscript` · Windows: START-Windows, Schritt «Extras», holt den Installer). Lese-PDF, E-Book und Leseprobe bleiben RGB. |
+| `farbmodus` | `rgb` (Standard) oder `cmyk`: Buchblock und Umschlag werden bei `final` und `komplett` mit Ghostscript nach CMYK umgewandelt (z. B. für tredition); im Entwurf bleiben sie RGB (schneller). Jeder Bau rechnet neu aus den Originalbildern, es wird nie mehrfach umgewandelt. Braucht Ghostscript (Linux `sudo apt install ghostscript` · Mac `brew install ghostscript` oder `sudo port install ghostscript` · Windows: START-Windows, Schritt «Extras», holt den Installer). Lese-PDF, E-Book und Leseprobe bleiben RGB. |
 | `format` | nur, wenn das Druckformat vom Grundformat abweicht; auch eigenes Mass `148 x 210` (Ränder und Schrift vom nächstliegenden Format) |
 | `bindung`, `projekt`, `papier`, `extra-seiten` | `hardcover`/`softcover`/`beide` · `veroeffentlichen`/`privatdruck` · Papier zur Info · leere Notizseiten am Schluss |
 | `ruecken-hardcover`, `ruecken-softcover` | Rücken in mm laut Coverrechner der Plattform |
@@ -1244,14 +1244,15 @@ Windows (ab 3.9).
   ohne mpv öffnet sich der Standard-Player.
 - Für die Fremdwörter (`hb` → `u`, freiwillig): hunspell mit Wörterbüchern – Linux
   `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac
-  `brew install hunspell` (Wörterbücher .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
+  `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES`
+  (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
 - Einmalig etwa 30 Minuten zum Einrichten.
 
 ## Hörbuch: Einrichten (einmalig)
 
 1. portal.azure.com → Konto anlegen → «Speech-Dienst» (Speech service) erstellen: Tarif **F0**, Region z. B.
    `switzerlandnorth`. Unter «Schlüssel und Endpunkt» **Schlüssel 1** kopieren.
-2. ffmpeg und mpv: Linux `sudo apt install ffmpeg mpv` · Mac `brew install ffmpeg mpv` ·
+2. ffmpeg und mpv: Linux `sudo apt install ffmpeg mpv` · Mac `brew install ffmpeg mpv` oder mit MacPorts `sudo port install ffmpeg mpv` (Intel-Mac: MacPorts, Homebrew baut dort nichts mehr) ·
    Windows `winget install Gyan.FFmpeg` (mpv freiwillig: `winget install shinchiro.mpv`), danach Terminal neu öffnen.
 3. Im Menü `hb` → `s`: Schlüssel einfügen (Rechtsklick → Einfügen, es erscheint nichts), Region bestätigen.
    Er kommt nur in `~/.config/pureSATZ/azure.conf` (auf jedem Computer einmal) – nie in eine Datei im Buch und nie

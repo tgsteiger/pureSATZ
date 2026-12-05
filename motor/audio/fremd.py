@@ -25,14 +25,16 @@ DATEN = os.environ.get("AUDIO_DIR") or os.getcwd()
 PORT = 8766
 # Sprache: Wörterbücher (erstes vorhandenes), Name, Farbe
 SPRACHEN = {"fr": (("fr_CH", "fr_FR", "fr"), "französisch", "#2f6fb5"),
-            "en": (("en_GB", "en_US", "en"), "englisch", "#2e8b57"),
+            "en": (("en_GB", "en_GB-ise", "en_GB-ize", "en_US", "en"), "englisch", "#2e8b57"),
             "es": (("es_ES", "es"), "spanisch", "#c0392b"),
             "it": (("it_IT", "it_CH", "it"), "italienisch", "#8e44ad")}
 DEUTSCH = ("de_CH", "de_CH_frami", "de_DE", "de_DE_frami", "de_AT", "de")
-ORTE = ("/usr/share/hunspell", "/usr/share/myspell", "/usr/share/myspell/dicts", "/Library/Spelling",
+ORTE = ("/usr/share/hunspell", "/opt/local/share/hunspell", "/usr/share/myspell", "/usr/share/myspell/dicts", "/Library/Spelling",
         os.path.expanduser("~/Library/Spelling"))
 WORT = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*")
-INSTALL = ("brew install hunspell  (Wörterbücher .dic/.aff nach ~/Library/Spelling)" if sys.platform == "darwin" else
+INSTALL = (("brew install hunspell  (Wörterbücher .dic/.aff nach ~/Library/Spelling)" if shutil.which("brew") else
+            "sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES  (fr, it: .dic/.aff nach "
+            "~/Library/Spelling)") if sys.platform == "darwin" else
            "hunspell + Wörterbücher – unter Windows vorerst nicht vorgesehen" if os.name == "nt" else
            "sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb")
 

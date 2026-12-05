@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.1 (Dezember 2026) – Mac: MacPorts
+- Mac: pureSATZ findet Programme aus Homebrew und MacPorts (`/opt/local/bin`) auch dann, wenn die Shell-Einstellung
+  fehlt (Menü, Bau, Hörbuch) – z. B. ffmpeg, mpv, hunspell, Ghostscript, qpdf. Homebrew zuerst, sonst MacPorts.
+- Hinweise auf dem Mac: `brew install …`, wenn Homebrew da ist, sonst `sudo port install …` (Intel-Macs: Homebrew baut
+  dort keine fertigen Pakete mehr).
+- Fremdwörter (`hb` → `u`): Wörterbücher auch in `/opt/local/share/hunspell` (MacPorts) und englisch `en_GB-ise`/`-ize`.
+
 ## 3.9.0 (Dezember 2026) – Hörbuch auch auf Mac und Windows
 - Hörbuch (`hb`) läuft jetzt auf Linux, Mac und Windows – die Sperre «nur Linux» ist weg (Menü und `hoerbuch.py`).
 - `md2txt.py` und `textvor.py` ersetzen `md2txt.sh` (bash + awk) und `text-vorbereiten.sh` (GNU sed): gleiche Regeln,

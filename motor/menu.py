@@ -25,6 +25,10 @@ except ImportError:
 MOTOR = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.dirname(MOTOR)
 WIN, MAC = sys.platform == "win32", sys.platform == "darwin"
+if sys.platform == "darwin":                                   # Mac: Homebrew, sonst MacPorts – auch ohne Shell-Einstellung
+    os.environ["PATH"] = os.pathsep.join([d for d in ("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin")
+                                          if os.path.isdir(d) and d not in os.environ.get("PATH", "").split(os.pathsep)]
+                                         + [os.environ.get("PATH", "")])
 FARBIG = not WIN and sys.stdout.isatty()                           # Farben/fett nur im echten Terminal (Linux/Mac)
 FETT = (lambda t: f"\033[1;38;5;178m{t}\033[0m") if FARBIG else (lambda t: t)   # Bereich / Titel: fett, Gold
 HELL = (lambda t: f"\033[1;97m{t}\033[0m") if FARBIG else (lambda t: t)          # Buchname: fett, weiss

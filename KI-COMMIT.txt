@@ -1,1 +1,1 @@
-pureSATZ 3.9.0: Hörbuch auch auf Mac und Windows – md2txt.py + textvor.py statt bash/awk/sed (Ausgabe gleich), Azure-Schlüssel in ~/.config/pureSATZ/azure.conf, Hinweise brew/winget, hb.bat, paket.py für Python 3.10
+pureSATZ 3.9.1: Mac findet MacPorts-Programme (/opt/local/bin) auch ohne Shell-Einstellung; Hinweise sudo port install; Fremdwörter-Wörterbücher aus MacPorts

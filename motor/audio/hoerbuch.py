@@ -47,6 +47,10 @@ BASE = os.path.dirname(MOTOR)
 DATEN = os.path.join(BASE, "audio")
 sys.path.insert(0, MOTOR)
 sys.path.insert(0, DIR)
+if sys.platform == "darwin":                                   # Mac: Homebrew, sonst MacPorts – auch ohne Shell-Einstellung
+    os.environ["PATH"] = os.pathsep.join([d for d in ("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin")
+                                          if os.path.isdir(d) and d not in os.environ.get("PATH", "").split(os.pathsep)]
+                                         + [os.environ.get("PATH", "")])
 os.environ.setdefault("PYTHONUTF8", "1")                    # Windows: Umlaute zwischen den Skripten (Ausgabe, Dateien)
 KONF = os.path.join(os.path.expanduser("~"), ".config", "pureSATZ", "azure.conf")   # Azure-Schlüssel, alle Systeme
 SCHLUESSEL = ("AZURE_SPEECH_KEY", "AZURE_SPEECH_KEY_S0", "AZURE_SPEECH_REGION")
@@ -55,7 +59,7 @@ SCHLUESSEL = ("AZURE_SPEECH_KEY", "AZURE_SPEECH_KEY_S0", "AZURE_SPEECH_REGION")
 def install(*prog):
     """Installationsbefehl je System (Hinweise in pruefen)."""
     if sys.platform == "darwin":
-        return "brew install " + " ".join(prog)
+        return ("brew install " if shutil.which("brew") else "sudo port install ") + " ".join(prog)   # Homebrew, sonst MacPorts
     if os.name == "nt":
         ids = {"ffmpeg": "Gyan.FFmpeg", "mpv": "shinchiro.mpv"}
         return "  ·  ".join("winget install " + ids.get(p, p) for p in prog)

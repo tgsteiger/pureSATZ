@@ -42,6 +42,11 @@ import subprocess
 import sys
 import time
 from datetime import datetime
+
+if sys.platform == "darwin":                                   # Mac: Homebrew, sonst MacPorts – auch ohne Shell-Einstellung
+    os.environ["PATH"] = os.pathsep.join([d for d in ("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin")
+                                          if os.path.isdir(d) and d not in os.environ.get("PATH", "").split(os.pathsep)]
+                                         + [os.environ.get("PATH", "")])
 try:                                            # Windows: «sh build.sh» in Meldungen als «.\build.bat»
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "."))
     import plattform
@@ -747,7 +752,7 @@ def farbmodus_druck(test=None):
             continue
         gs = gs or ghostscript()
         if not gs:
-            befehl = {"darwin": "brew install ghostscript   (ohne Homebrew: sudo port install ghostscript)",
+            befehl = {"darwin": ("brew" if shutil.which("brew") else "sudo port") + " install ghostscript",
                       "win32": "winget install ArtifexSoftware.GhostScript"}.get(sys.platform, "sudo apt install ghostscript")
             print("> Hinweis: {farbmodus}: cmyk braucht Ghostscript – nicht gefunden, Druckdateien bleiben RGB.\n"
                   f"$ {befehl}")
