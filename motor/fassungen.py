@@ -142,6 +142,37 @@ def leseprobe_angaben(bk, fassung, leer=None):
     return zeilen, link
 
 
+ADRESSE = None
+
+
+def adressen(text):
+    """Web-Adressen in einer Zeile: [(start, ende, url)] – z. B. «dersinn.ch/vernissage», «www.…», «https://…» (3.8.3)."""
+    import re
+    global ADRESSE
+    if ADRESSE is None:
+        ADRESSE = re.compile(r"(?:https?://|www\.)[^\s«»<>\"]+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\."
+                             r"(?:ch|de|at|li|com|org|net|eu|info|io|swiss|bio)\b(?:/[^\s«»<>\"]*)?", re.I)
+    treffer = []
+    for m in ADRESSE.finditer(text):
+        a, e = m.start(), m.end()
+        while e > a and text[e - 1] in ".,;:!?)»":     # Satzzeichen am Ende gehören nicht zur Adresse
+            e -= 1
+        roh = text[a:e]
+        if "@" in text[max(0, a - 1):a + 1]:          # E-Mail-Adressen nicht als Webseite
+            continue
+        treffer.append((a, e, roh if roh.lower().startswith(("http://", "https://")) else "https://" + roh))
+    return treffer
+
+
+def links_html(text, esc):
+    """Zeile fürs E-Book: Adressen als <a href> (esc = HTML-Escape der Aufrufenden)."""
+    aus, pos = "", 0
+    for a, e, url in adressen(text):
+        aus += esc(text[pos:a]) + f'<a href="{esc(url)}">{esc(text[a:e])}</a>'
+        pos = e
+    return aus + esc(text[pos:])
+
+
 def schlussseite(breite, hoehe, titel, zeilen, schrift_titel, schrift_text, farbe_titel, farbe_text, link=""):
     """Eine Seite «Ende der Leseprobe» als PDF-Seite, mit QR-Code zum Shop (link)."""
     puffer = io.BytesIO()
@@ -151,8 +182,14 @@ def schlussseite(breite, hoehe, titel, zeilen, schrift_titel, schrift_text, farb
     c.drawCentredString(breite / 2, y, titel)
     y -= 14 * mm
     c.setFillColor(farbe_text); c.setFont(schrift_text, 10.5)
+    from reportlab.pdfbase.pdfmetrics import stringWidth
     for z in zeilen:
-        c.drawCentredString(breite / 2, y, z); y -= 6 * mm
+        c.drawCentredString(breite / 2, y, z)
+        x = breite / 2 - stringWidth(z, schrift_text, 10.5) / 2      # Adressen in der Zeile klickbar (3.8.3)
+        for a, e, url in adressen(z):
+            x0 = x + stringWidth(z[:a], schrift_text, 10.5)
+            c.linkURL(url, (x0, y - 2.5, x0 + stringWidth(z[a:e], schrift_text, 10.5), y + 9), relative=0)
+        y -= 6 * mm
     if link:
         from reportlab.graphics.barcode.qr import QrCodeWidget
         from reportlab.graphics.shapes import Drawing

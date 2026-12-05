@@ -517,7 +517,7 @@ if LESEPROBE:                             # Schlussseite wie im PDF, mit Link st
     zeilen_lp, link_lp = fassungen.leseprobe_angaben(bk, bk.FASSUNG)
     neue_datei("leseprobe-ende.xhtml", "Ende der Leseprobe")
     aktuell["html"].append('<section class="titel"><h2 id="lp">Ende der Leseprobe</h2>'
-                           + "".join(f'<p class="mitte">{esc(z)}</p>' for z in zeilen_lp)
+                           + "".join(f'<p class="mitte">{fassungen.links_html(z, esc)}</p>' for z in zeilen_lp)
                            + (f'<p class="mitte"><a href="{esc(link_lp)}">{esc(link_lp)}</a></p>' if link_lp else "")
                            + "</section>")
     nav.append((1, "Ende der Leseprobe", "leseprobe-ende.xhtml"))

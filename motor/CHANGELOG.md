@@ -3,6 +3,11 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.8.3 (Dezember 2026) – Leseprobe: Adressen auf der Schlussseite klickbar
+- Web-Adressen in `{leseprobe-text}` (z. B. `dersinn.ch/vernissage`, `www.…`, `https://…`) sind im PDF anklickbar (Link genau
+  über dem Text, Aussehen unverändert) und im E-Book echte Links. E-Mail-Adressen und ISBN bleiben Text.
+  (`fassungen.adressen()`, `fassungen.links_html()`)
+
 ## 3.8.2 (Dezember 2026) – Leseprobe: zweite Fassung ab Datum, schlank fürs Web
 - `{leseprobe-wechsel}: 2027-01-17` + `{leseprobe-wechsel-leer}: vernissage, vernissage-anmeldung`: `sh build.sh leseprobe`
   baut zusätzlich `…_Leseprobe-ab-2027-01-17.pdf` und `.epub` – gleiche Seiten, auf der Schlussseite sind die genannten
