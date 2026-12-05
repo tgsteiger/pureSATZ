@@ -25,7 +25,6 @@ except ImportError:
 MOTOR = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.dirname(MOTOR)
 WIN, MAC = sys.platform == "win32", sys.platform == "darwin"
-LINUX = sys.platform.startswith("linux")                       # Hörbuch (hb) vorerst nur unter Linux
 FARBIG = not WIN and sys.stdout.isatty()                           # Farben/fett nur im echten Terminal (Linux/Mac)
 FETT = (lambda t: f"\033[1;38;5;178m{t}\033[0m") if FARBIG else (lambda t: t)   # Bereich / Titel: fett, Gold
 HELL = (lambda t: f"\033[1;97m{t}\033[0m") if FARBIG else (lambda t: t)          # Buchname: fett, weiss
@@ -586,7 +585,7 @@ def einordnen(extra=None):
 
 
 def hoerbuch_menue():
-    """hb: Hörbuch mit Azure (motor/audio/hoerbuch.py, nur Linux). Einstellungen, Wörter, Probetexte in audio/."""
+    """hb: Hörbuch mit Azure (motor/audio/hoerbuch.py, Linux, Mac, Windows). Einstellungen, Wörter, Probetexte in audio/."""
     sys.path.insert(0, os.path.join(MOTOR, "audio"))
     import hoerbuch as H
     audio = os.path.join(BASE, "audio")
@@ -642,8 +641,8 @@ def hoerbuch_schritt(H, audio, hb):
         return None if t_.lower() in ("z", "q") else (t_ if not t_ or t_.endswith("%") else t_ + "%")
     def abspielen(muster, seit):
         d = [p for p in neu(muster) if os.path.getmtime(p) >= seit - 1]
-        if d and shutil.which("mpv"):
-            subprocess.Popen(["mpv", "--force-window=yes", d[-1]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if d:
+            H.oeffnen(d[-1], abspielen=True)          # mpv, sonst Standard-Player
     if k == "p":
         print(" Probe: liest audio/probe.txt vor und spielt sie ab (neue Datei probe-….mp3).")
         print(f" Stimme – Enter = {name} (eingestellt) · {andere} = {fav[andere]} · l = alle Stimmen zeigen · z = zurück")
@@ -741,7 +740,7 @@ def hoerbuch_schritt(H, audio, hb):
         H.schluessel()                                # im Menü sofort gültig (os.environ)
     elif k == "$":
         terminal(audio)
-        print("  Terminal im Ordner audio/ – dort:  sh hb.sh   (zeigt alle Befehle)")
+        print("  Terminal im Ordner audio/ – dort:  " + ("hb.bat" if WIN else "sh hb.sh") + "   (zeigt alle Befehle)")
     elif k == "o":
         oeffnen(audio)
     elif k == "h":
@@ -1186,7 +1185,7 @@ def zeige():
                                  else "schnell  (Lese-PDF)") + (" s1/2" if fassungen_zwei() else "")),
                           ("f", "Buchdruck (Druck + E-Book)" + (" f1/2" if fassungen_zwei() else "")),
                           ("k", "komplett (alles)")]
-                + ([("hb", "Hörbuch … (Linux)")] if LINUX else [])),
+                + [("hb", "Hörbuch …")]),
                ("Prüfen", [("bp", bp), ("co", "Coverrechner prüfen"), ("db", "Druckbericht"), ("ds", "Doppelseiten (Teile rechts?)")]),
                ("Ansehen", [("p", "PDF öffnen …"), ("o", "Ordner öffnen …"),
                             ("sm", "Stand merken"), ("a", "änderungen (a|ä)"), ("zh", "Stand zurückholen …")]),
@@ -1511,7 +1510,7 @@ def main():
                            if os.path.getmtime(p) >= seit - 1]
                     for p in neu:
                         oeffnen(p)
-            elif w == "hb" and LINUX:
+            elif w == "hb":
                 hoerbuch_menue()
             elif w == "sy":
                 skript("sync")

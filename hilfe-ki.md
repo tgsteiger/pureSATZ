@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 3.8.3
+# pureSATZ Hilfe · pureSATZ · Motor 3.9.0
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -204,7 +204,7 @@ Als Text (zum Suchen):
   s  schnell  (Lese-PDF)  s1/2        ── Prüfen ───────────────────────
   f  Buchdruck (Druck + E-Book) f1/2  bp Buch prüfen  N ✓  UC ✓
   k  komplett (+ Leseprobe, Korr.)    co Coverrechner prüfen
-  hb Hörbuch … (Linux)                db Druckbericht
+  hb Hörbuch …                        db Druckbericht
  ── Ansehen ───────────────────────   ── Weitergeben ──────────────────
   p  PDF öffnen …                     c  check / gegenlesen …
   o  Ordner öffnen …                  lp Leseprobe    ko Korrektur
@@ -248,7 +248,7 @@ Untermenüs («…» = nur was es gibt):
 `g` Geschichten | `e` schreiben … (Liste mit Kürzel) · `n` neue Geschichte (fragt nach dem Titel, öffnet sie) · `b` fehlende ins Buch · `a` alle in 1 Datei · `ü` Übersicht (auch `u`) · `s` Sammel-PDF
 `t` Tabellen | `e` bearbeiten … (Liste mit Kürzel) · `n` neue Tabelle (öffnet die CSV, `@#name` kommt in den Block «## Noch einordnen» im Buch) · `o` Ordner
 `c` check / gegenlesen | `n` Liste neu (personen-seiten.txt) · `c` check-PDF für eine Person (öffnet sich danach) · `t` Textdatei
-`hb` Hörbuch (Linux) | `p` Probe hören · `w` Wörter hören · `t` Texte aus dem Buch · `v` vertonen · `k` Kapitel vertonen … · `e` Wörter/Probe/Einstellungen öffnen · `s` Azure-Schlüssel · `$` Terminal in audio/ · `o` Ordner · `h` Hilfe · `c` prüfen – siehe Hörbuch: Das Menü
+`hb` Hörbuch | `p` Probe hören · `w` Wörter hören · `t` Texte aus dem Buch · `v` vertonen · `k` Kapitel vertonen … · `e` Wörter/Probe/Einstellungen öffnen · `s` Azure-Schlüssel · `$` Terminal in audio/ · `o` Ordner · `h` Hilfe · `c` prüfen – siehe Hörbuch: Das Menü
 `f` Buchdruck | Druckdateien für die Druckerei (wie `sh build.sh buchdruck`); danach öffnet sich der Druckbericht (`db`): Seitenbilanz, Umschlag, Coverrechner, ISBN, CMYK, Warnungen – jedes Mal neu, `ausgabe-…/00-Druckbericht.pdf` (`{druckbericht}: nein` in den Variablen = nicht öffnen)
 `co` Coverrechner prüfen | baut nichts (wie `sh build.sh co`): pro Fassung Buchblock-Seiten vom letzten Druck-Bau, eingetragene Werte, ob die Rohdaten passen, und was zu tun ist; ist etwas fällig, öffnet sich die Druckdatei
 `um` Umstellen auf 3.0 | erscheint oben als «⚠ Alte Schreibweise (vor 3.0) → um», wenn ein Buch noch die Schreibweise vor 3.0 hat: zeigt die Änderungen, fragt, sichert nach md-history und stellt um. Das Buch sieht danach gleich aus. Andere Computer zuerst mit `ss` auf 3.0 bringen – ein älterer Motor kennt die neuen Namen nicht
@@ -1170,7 +1170,7 @@ Das E-Book ist für alle Shops dasselbe – nur der Druck ist plattformabhängig
 - EPUB 2: pureSATZ baut EPUB 3, das tolino, KDP, Apple, BoD und XinXii annehmen. Verlangt ein Shop oder Prüfprogramm EPUB 2 (z. B. epubli: «EPUB-Version zu hoch»), in der Variablen-Datei `ebook-epub2: ja` setzen – dann entsteht zusätzlich `<datei>_EPUB2.epub` («epub2-light»: gleicher Inhalt, mit den Angaben zur Barrierefreiheit). Von Hand aus einem fertigen E-Book: `python3 motor/epub2.py ausgabe-normal/<datei>.epub`.
 - Vorder- und Rückseite im E-Book: Erste Seite ist immer das Cover vorne. Als letzte Seite kommt die Rückseite (`ebook-rueckseite`, Standard `bild`): das Bild der Rückseite ohne Strichcode, Slogan, Klappentext und Zitate stehen als Beschreibung für Vorleseprogramme dabei. `text` = dieselben Texte als Seite «Über dieses Buch» (gut lesbar auf kleinen Geräten), `nein` = keine Rückseite. Gilt auch für EPUB 2 und die Leseprobe. Die Texte kommen aus `# Rückseite` der Umschlag-Datei. Das Lese-PDF hat Vorder- und Rückseite schon immer.
 
-# Hörbuch (Linux, Testphase)
+# Hörbuch (Linux, Mac, Windows)
 
 ## Hörbuch: Ablauf
 
@@ -1199,22 +1199,22 @@ Nach einer Änderung im Buch einfach Schritt 2 wiederholen: Nur Geänderte werde
 
 ## Hörbuch: Was es braucht
 
-Aus dem Buch ein Hörbuch machen: eine MP3 pro Kapitel, vorgelesen von einer KI-Stimme von Microsoft Azure. Getestet mit «Leben 1.0, 2.0, 3.0» und der Stimme Ollie (spricht Deutsch sehr angenehm). Vorerst nur Linux.
+Aus dem Buch ein Hörbuch machen: eine MP3 pro Kapitel, vorgelesen von einer KI-Stimme von Microsoft Azure. Getestet mit «Leben 1.0, 2.0, 3.0» und der Stimme Ollie (spricht Deutsch sehr angenehm). Läuft auf Linux, Mac und Windows (ab 3.9).
 
 - Ein kostenloses Azure-Konto (Tarif F0: 0,5 Mio. Zeichen pro Monat gratis – ein Buch hat etwa 80'000; darüber blockiert Azure, es entstehen keine Kosten).
-- ffmpeg (Pflicht) und mpv (zum Anhören), das Azure-Paket für Python – `hb` → `c` prüft alles.
-- Für die Fremdwörter (`hb` → `u`, freiwillig): hunspell mit Wörterbüchern – `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb`.
+- ffmpeg (Pflicht), das Azure-Paket für Python – `hb` → `c` prüft alles. mpv (zum Anhören) ist freiwillig – ohne mpv öffnet sich der Standard-Player.
+- Für die Fremdwörter (`hb` → `u`, freiwillig): hunspell mit Wörterbüchern – Linux `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac `brew install hunspell` (Wörterbücher .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
 - Einmalig etwa 30 Minuten zum Einrichten.
 
 ## Hörbuch: Einrichten (einmalig)
 
 - portal.azure.com → Konto anlegen → «Speech-Dienst» (Speech service) erstellen: Tarif F0, Region z. B. `switzerlandnorth`. Unter «Schlüssel und Endpunkt» Schlüssel 1 kopieren.
-- `sudo apt install ffmpeg mpv`
-- Im Buchordner `sh menu.sh` → `hb` → `s`: Schlüssel einfügen (Rechtsklick → Einfügen, es erscheint nichts), Region bestätigen. Er kommt nur in `~/.bashrc` (Sicherung `~/.bashrc.bak`) – nie in eine Datei im Buch und nie zu GitHub.
+- ffmpeg und mpv: Linux `sudo apt install ffmpeg mpv` · Mac `brew install ffmpeg mpv` · Windows `winget install Gyan.FFmpeg` (mpv freiwillig: `winget install shinchiro.mpv`), danach Terminal neu öffnen.
+- Im Menü `hb` → `s`: Schlüssel einfügen (Rechtsklick → Einfügen, es erscheint nichts), Region bestätigen. Er kommt nur in `~/.config/pureSATZ/azure.conf` (auf jedem Computer einmal) – nie in eine Datei im Buch und nie zu GitHub. Ein alter Schlüssel in `~/.bashrc` (bis 3.8) gilt weiter, bis du einen neuen eingibst.
 - `hb` → `c` prüft alles und installiert das Azure-Paket.
 - Für den Verkauf (später): eine zweite Speech-Ressource mit Tarif S0 anlegen, deren Schlüssel mit `hb` → `s` → `2` eingeben. Umschalten mit `hb` → `x` (siehe «Azure gratis oder bezahlt»).
 
-Beim ersten `hb` entsteht der Ordner `audio/` mit `audio.conf`, `aussprache-ollie.txt`, `probe.txt` und `hb.sh`. Danach zum Ausprobieren: `hb` → `p` (Probe) und `hb` → `w` (Wörter).
+Beim ersten `hb` entsteht der Ordner `audio/` mit `audio.conf`, `aussprache-ollie.txt`, `probe.txt`, `hb.sh` und `hb.bat`. Danach zum Ausprobieren: `hb` → `p` (Probe) und `hb` → `w` (Wörter).
 
 ## Hörbuch: Das Menü hb
 
@@ -1245,7 +1245,7 @@ Taste | Was passiert
 `f` | Paket zum Weitergeben → `audio/verkauf/<Buch>-Hoerbuch_<Zeit>.zip` (siehe «Hörbuch: Weitergeben»)
 `r` | Hörprobe → `audio/verkauf/hoerprobe.mp3`, spielt gleich ab. `v` = Vergleich: dieselbe Stelle als 96, 128 und 192 kbit
 `e` | öffnet `aussprache-<stimme>.txt`, `probe.txt` oder `audio.conf` im Editor
-`s` | Azure-Schlüssel und Region eingeben (→ `~/.bashrc`, gilt sofort): `1` = F0 gratis, `2` = S0 bezahlt
+`s` | Azure-Schlüssel und Region eingeben (→ `~/.config/pureSATZ/azure.conf`, gilt sofort): `1` = F0 gratis, `2` = S0 bezahlt
 `x` | Azure umschalten: F0 gratis ↔ S0 bezahlt. Was gilt, ist gold – oben in der Kopfzeile und in dieser Zeile; dazu in jeder Lauf-Linie
 `$` | Terminal im Ordner `audio/` – dort `sh hb.sh` zeigt alle Befehle
 `o` · `h` · `c` | Ordner `audio/` öffnen · diese Hilfe · Azure-Paket, Schlüssel, ffmpeg prüfen
@@ -1352,7 +1352,7 @@ Nur Multilingual-Stimmen (z. B. Ollie, Florian, Seraphina) können `{fr: …}` �
 
 ## Hörbuch: Befehle zum Kopieren
 
-Ohne Menü: `hb` → `$` öffnet ein Terminal im Ordner `audio/` (oder Rechtsklick auf `audio/` → «Im Terminal öffnen»). Alle Zeilen gelten dort. `sh hb.sh` allein zeigt die Übersicht.
+Ohne Menü: `hb` → `$` öffnet ein Terminal im Ordner `audio/` (oder Rechtsklick auf `audio/` → «Im Terminal öffnen»). Alle Zeilen gelten dort. `sh hb.sh` allein zeigt die Übersicht. Windows: `hb.bat` statt `sh hb.sh`; ohne mpv die MP3 doppelklicken.
 
 Alles in einem
 
@@ -1422,7 +1422,7 @@ Vorgelesen: Widmung, Kernsatz, Text, Geschichten (`@@`), Zitate, Tabellen Zeile 
 ## Hörbuch: Was im Ordner audio liegt
 
 - `audio.conf`, `aussprache-<stimme>.txt`, `probe.txt` (und eigene `probe-….txt`) – deine Einstellungen, Wörter und Probetexte (kommen zu GitHub, bleiben bei Updates).
-- `hb.sh` – Starter für das Terminal: `sh hb.sh` zeigt alle Befehle.
+- `hb.sh` – Starter für das Terminal: `sh hb.sh` zeigt alle Befehle (Windows: `hb.bat`).
 - `probe-….mp3`, `aussprache-….mp3` – die letzten Proben (nicht zu GitHub).
 - `txt-md/` – die Texte pro Kapitel (`t` ersetzt nur geänderte; ihr Datum zeigt `v`, was neu muss).
 - `mp3-md-azure-<stimme>-t<tempo>-k<kbit>/` (z. B. `…-ollie-t-8-k128`) mit `einstellungen.txt`: jeder Lauf wird unten angehängt – Zeit, Aufruf, Einstellungen und die ganze Aussprache-Liste.
@@ -1452,7 +1452,7 @@ Qualität: Mit `MP3_KBIT="192"` liefert Azure verlustfrei (WAV 48 kHz), pureSATZ
 Der Klang ist gleich. F0 = gratis, 0,5 Mio. Zeichen pro Monat, zum Testen. S0 = bezahlt (rund 15 USD pro Mio. Zeichen, ein Buch mit 80'000 Zeichen also etwa 1–2 Franken), für die Verkaufsfassung.
 
 - Im Azure-Portal eine zweite Speech-Ressource mit Tarif S0 anlegen (gleiche Region), Schlüssel 1 kopieren.
-- `hb` → `s` → `2`: als S0-Schlüssel eingeben (kommt als `AZURE_SPEECH_KEY_S0` in `~/.bashrc`).
+- `hb` → `s` → `2`: als S0-Schlüssel eingeben (kommt als `AZURE_SPEECH_KEY_S0` in `~/.config/pureSATZ/azure.conf`).
 - `hb` → `x`: umschalten. Oben im Menü steht `F0` oder `S0`, ebenso in jeder Lauf-Linie und in `einstellungen.txt`.
 
 Bei S0 zeigen `v` und `a` vor dem Vertonen die Höchstkosten fürs ganze Buch und fragen `[J/n]`. Nach dem Verkaufslauf mit `x` zurück auf F0 – so kostet das Probieren nichts.
@@ -1467,7 +1467,8 @@ Bei S0 zeigen `v` und `a` vor dem Vertonen die Höchstkosten fürs ganze Buch un
 
 Meldung | Was tun
 «S0 eingestellt, aber kein S0-Schlüssel» | `hb` → `s` → `2` (Schlüssel eingeben) oder `hb` → `x` zurück auf F0
-«AZURE_SPEECH_KEY fehlt» | `hb` → `s` (Schlüssel eingeben). Danach gilt er sofort, auch in offenen Menüs und Terminals. Prüfen: `grep -c AZURE_SPEECH ~/.bashrc` (2 = gut, mit S0-Schlüssel 3)
+«AZURE_SPEECH_KEY fehlt» | `hb` → `s` (Schlüssel eingeben). Danach gilt er sofort, auch in offenen Menüs und Terminals. Prüfen: `hb` → `c`
+Hörprobe spielt nicht ab | mpv fehlt – die MP3 im Ordner `audio/` doppelklicken, oder mpv installieren (siehe «Einrichten»)
 «Azure-Paket fehlt» | `hb` → `c` – installiert es in die `.venv` des Buchs
 «Fehler» bei einem Kapitel | nochmals `v` – fertige Kapitel werden übersprungen
 Kapitel klingt noch alt | zuerst `t` (Texte), dann `v`. Nur Aussprache geändert? Dann dieses Kapitel mit `k`

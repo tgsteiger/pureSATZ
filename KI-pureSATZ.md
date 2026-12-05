@@ -1,6 +1,6 @@
 # KI-pureSATZ – Wiedereinstieg für Claude (ab pureSATZ 3.5)
 
-Stand: 05.12.2026 · Motor 3.8.2 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
+Stand: 05.12.2026 · Motor 3.9.0 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
 Regeln für die Zusammenarbeit (Sprache, «go», Befehle): `pureWORLD/CLAUDE-WIEDEREINSTIEGE.md` (privat).
 Buchinhalt: `buecher/<Buch>/KI-<Buch>.md` (z. B. KI-Leben123.md). Grosser Umbau: `claude-modernisierung-puresatz.md`.
 Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
@@ -14,7 +14,8 @@ Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
   entsteht aus der Hilfe). Hallo-Buch macht pureSATZ selbst (`sh hallo.sh`).
 - Module in `motor/`: bauen.py (Ablauf, Befehle von build.sh) · manuskript.py (liest MD; `befehl()` zerlegt jeden
   @-Befehl, `zeilen()` liefert Text je Fassung) · build.py (PDF) · build-epub.py · build-broschuere.py · menu.py ·
-  hilfe.py + HILFE.md (Hilfe) · update.py · staende.py · fassungen.py (Leseprobe, Korrektur) · audio/ (Hörbuch: hoerbuch.hoer_md() liest über zeilen(), md2txt.sh teilt in Kapitel).
+  hilfe.py + HILFE.md (Hilfe) · update.py · staende.py · fassungen.py (Leseprobe, Korrektur) · audio/ (Hörbuch, Linux/Mac/Windows ab 3.9: hoerbuch.hoer_md() liest über zeilen(), md2txt.py teilt in Kapitel,
+  textvor.py bereitet zum Vorlesen auf – beide 1:1 aus den alten .sh; Azure-Schlüssel in ~/.config/pureSATZ/azure.conf).
 
 ## Schreibweise 3.5 (Kurzfassung, ganz: hilfe.html → «Befehle (@)»)
 - `@[FASSUNG-]NAME[-GRÖSSE][-ORT[-HÖHE]][-STIL][-FASSUNG] Text` · Bereiche `@NAME` … `@END` · Zahlen in mm.
@@ -35,7 +36,7 @@ Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
 4. Hilfe/Webseite: `python3 motor/hilfe.py` · `python3 docs/landingpage.py ohne-bilder`.
 5. VERSION + CHANGELOG nachführen.
 - Cloud: pyphen und Ghostscript fehlen → Handbuch-PDF bricht ab (nur E-Book vergleichen), Silbentrennung anders.
-  Hörtexte: `hoerbuch.hoer_md()` + md2txt.sh über eine Kopie des Buchs, alt/neu vergleichen – jede geänderte Datei
+  Hörtexte: `hoerbuch.hoer_md()` + `md2txt.umwandeln()` über eine Kopie des Buchs, alt/neu vergleichen – jede geänderte Datei
   wird neu vertont (Azure-Kosten!).
 - Menü testen mit Eingaben: `printf 'co\n\nj\n' | python3 motor/menu.py`.
 

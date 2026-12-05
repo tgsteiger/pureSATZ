@@ -1,5 +1,1 @@
-Menü: neues Terminal öffnet zuerst kitty (Linux und Mac), sonst wie bisher
-Leseprobe: neue Variable {leseprobe-anhang} – PDF-Seiten (z. B. Flyer) nach «Ende der Leseprobe», an die Buchseite angepasst
-Hilfe: Tipp «Gute Leseprobe wählen» – Spannungsbogen mit offenem Ende, Teil-Seiten als Zwischenseiten bei Sprüngen
-pureSATZ 3.8.2: Leseprobe – zweite Fassung ab Datum ({leseprobe-wechsel} + {leseprobe-wechsel-leer}) und schlank fürs Web ({leseprobe-schlank}, Ghostscript 150 dpi); Selbsttest prüft die zweite Leseprobe
-pureSATZ 3.8.3: Adressen auf der Leseprobe-Schlussseite klickbar (PDF + E-Book)
+pureSATZ 3.9.0: Hörbuch auch auf Mac und Windows – md2txt.py + textvor.py statt bash/awk/sed (Ausgabe gleich), Azure-Schlüssel in ~/.config/pureSATZ/azure.conf, Hinweise brew/winget, hb.bat, paket.py für Python 3.10

@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""textvor.py – bereitet einen Text zum Vorlesen auf, gleich für alle Stimmen (pureSATZ, Hörbuch, alle Systeme).
+1:1-Nachbau von text-vorbereiten.sh (bis 3.8): Absätze je eine Zeile mit Satzpunkt, Aussprache-Regeln
+(«Original = Aussprache», ganze Wörter, gross/klein egal), Jahreszahlen ausgeschrieben, « – » → «, ».
+Im Code:  import textvor; textvor.vorbereiten(datei, daten, aussprache_datei)
+Von Hand: AUDIO_DIR=… [AUSSPRACHE_DATEI=…] python3 textvor.py datei.txt
+"""
+import os
+import re
+import sys
+
+ENC = dict(encoding="utf-8", errors="surrogateescape")
+SATZENDE = re.compile(r"[.!?:;…\"»«)]$")
+JAHRE = [(r"\b(1[1-9])00\b", r"\1 hundert"), (r"\b(1[1-9])0([1-9])\b", r"\1 hundert \2"),
+         (r"\b(1[1-9])([1-9][0-9])\b", r"\1 hundert \2"), (r"\b2000\b", "zweitausend"),
+         (r"\b200([1-9])\b", r"zweitausend \1"), (r"\b20([1-9][0-9])\b", r"zweitausend \1")]
+KLASSEN = {"alpha": r"^\W\d_", "digit": r"\d", "alnum": r"^\W_", "space": r"\s", "upper": "A-ZÄÖÜ",
+           "lower": "a-zäöüß", "punct": r"!-/:-@\[-`{-~", "blank": r" \t"}
+
+
+def konf(daten):
+    """audio.conf: NAME="wert" (wie hoerbuch.konf)."""
+    conf = {}
+    p = os.path.join(daten, "audio.conf")
+    if os.path.exists(p):
+        for z in open(p, encoding="utf-8"):
+            m = re.match(r'^([A-Z0-9_]+)="([^"]*)"', z.strip())
+            if m:
+                conf[m.group(1)] = m.group(2)
+    return conf
+
+
+def bre(s):
+    """Original aus der Aussprache-Liste (GNU-sed-Grundregex) → Python-Regex."""
+    out, i = [], 0
+    while i < len(s):
+        ch = s[i]
+        if ch == "\\" and i + 1 < len(s):
+            n = s[i + 1]; i += 2
+            if n in "(){}|+?":
+                out.append(n)
+            elif n.isdigit():
+                out.append("\\" + n)
+            elif n == "n":
+                out.append("\n")
+            elif n in "wWsSbB":
+                out.append("\\" + n)
+            elif n == "<":
+                out.append(r"\b(?=\w)")
+            elif n == ">":
+                out.append(r"\b(?<=\w)")
+            else:
+                out.append(re.escape(n))
+            continue
+        if ch == "[":                                            # Klammerausdruck bis zum schliessenden ]
+            j = i + 1
+            if j < len(s) and s[j] == "^":
+                j += 1
+            if j < len(s) and s[j] == "]":
+                j += 1
+            while j < len(s) and s[j] != "]":
+                j = s.index(":]", j) + 2 if s.startswith("[:", j) and ":]" in s[j:] else j + 1
+            if j >= len(s):                                     # kein Ende: wörtlich
+                out.append(re.escape(ch)); i += 1; continue
+            innen = s[i + 1:j]
+            neg = innen.startswith("^")
+            innen = innen[1:] if neg else innen
+            teile = re.split(r"(\[:[a-z]+:\])", innen)
+            py = "".join(KLASSEN.get(t[2:-2], "") if t.startswith("[:") else
+                         t.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]") for t in teile)
+            out.append("[" + ("^" if neg else "") + py + "]")
+            i = j + 1; continue
+        if ch == "." :
+            out.append(".")
+        elif ch == "*" and out:
+            out.append("*")
+        else:
+            out.append(re.escape(ch))
+        i += 1
+    return "".join(out)
+
+
+def ersatz(s):
+    """Aussprache aus der Liste (sed-Ersatz: & = Fundstelle, \\1 = Gruppe) → Funktion für re.sub."""
+    teile, i = [], 0
+    while i < len(s):
+        ch = s[i]
+        if ch == "\\" and i + 1 < len(s):
+            n = s[i + 1]; i += 2
+            teile.append(int(n) if n.isdigit() else ("\n" if n == "n" else n))
+            continue
+        teile.append(0 if ch == "&" else ch)
+        i += 1
+    return lambda m: "".join(m.group(t) or "" if isinstance(t, int) else t for t in teile)
+
+
+def regeln_lesen(pfad):
+    """Wie sed -nE '/^[^#].*=/ s/^ *(.*[^ ]) *= *(.*[^ ]) *$/…/p' – (Regex, Ersatz) je Zeile."""
+    regeln = []
+    for z in open(pfad, **ENC).read().splitlines():
+        if not re.match(r"[^#].*=", z):
+            continue
+        m = re.fullmatch(r" *(.*[^ ]) *= *(.*[^ ]) *", z)
+        if m:
+            try:
+                regeln.append((re.compile(r"\b" + bre(m.group(1)) + r"\b", re.I), ersatz(m.group(2))))
+            except re.error:
+                pass
+    return regeln
+
+
+def absaetze(text):
+    """sed '/^ *#/d' | awk 'BEGIN{RS=""} …': Absätze je eine Zeile, Satzpunkt am Ende."""
+    strom = "".join(z + "\n" for z in text.split("\n")[:-1] if not re.match(r" *#", z))
+    letzte = text.split("\n")[-1]
+    if letzte and not re.match(r" *#", letzte):
+        strom += letzte
+    aus = []
+    for r in re.split(r"\n\n+", strom.lstrip("\n")):
+        r = r[:-1] if r.endswith("\n") else r
+        if not r:
+            continue
+        r = r.replace("\n", " ")
+        aus.append(r if SATZENDE.search(r) else r + ".")
+    return aus
+
+
+def vorbereiten(datei, daten=None, aussprache_datei=None):
+    """Text der Datei, fertig zum Vorlesen (Zeilen mit \\n, wie früher die Ausgabe von text-vorbereiten.sh)."""
+    daten = daten or os.environ.get("AUDIO_DIR") or os.path.dirname(os.path.abspath(__file__))
+    name = aussprache_datei or konf(daten).get("AUSSPRACHE", "")
+    regeln_pfad = os.path.join(daten, name)
+    if not os.path.exists(regeln_pfad):
+        open(regeln_pfad, "a").close()                          # wie touch
+    regeln = regeln_lesen(regeln_pfad)
+    jahr = not re.search(r"^# *jahreszahlen *: *aus", open(regeln_pfad, **ENC).read(), re.I | re.M)
+    zeilen = []
+    for z in absaetze(open(datei, **ENC).read()):
+        for rx, fn in regeln:
+            z = rx.sub(fn, z)
+        if jahr:
+            for rx, e in JAHRE:
+                z = re.sub(rx, e, z)
+        zeilen.append(re.sub(r" [–—] ", ", ", z))
+    return "".join(z + "\n" for z in zeilen)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit("Aufruf: python3 textvor.py datei.txt")
+    sys.stdout.reconfigure(encoding="utf-8", errors="surrogateescape")
+    sys.stdout.write(vorbereiten(sys.argv[1], None, os.environ.get("AUSSPRACHE_DATEI")))

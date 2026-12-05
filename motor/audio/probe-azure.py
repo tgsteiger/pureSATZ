@@ -27,6 +27,8 @@ def sprachen(text, haupt, rate, stimme=""):
     return "".join(aus)
 
 DIR = os.path.dirname(os.path.abspath(__file__))              # Skripte (motor/audio)
+sys.path.insert(0, DIR)
+import textvor                                                 # Text zum Vorlesen (früher text-vorbereiten.sh)
 DATEN = os.environ.get("AUDIO_DIR") or DIR                     # Buch: audio/
 
 # Probetext, falls audio/probe.txt fehlt (eigene Texte gehören in audio/probe.txt – bleiben bei Updates)
@@ -101,7 +103,7 @@ sprache = conf.get("AZURE_SPRACHE", "")
 import azure.cognitiveservices.speech as speechsdk
 key = os.environ.get("AZURE_SPEECH_KEY")
 if not key:
-    print("AZURE_SPEECH_KEY fehlt (export in ~/.bashrc?)"); sys.exit(1)
+    print("AZURE_SPEECH_KEY fehlt – eingeben: Menü hb → s  (sh hb.sh schluessel)"); sys.exit(1)
 speech_config = speechsdk.SpeechConfig(
     subscription=key, region=os.environ.get("AZURE_SPEECH_REGION", "switzerlandnorth"))
 speech_config.set_speech_synthesis_output_format(
@@ -134,10 +136,7 @@ for stimme in auswahl:
             with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as t:
                 t.write(TEXT + "\n")
             pfad = t.name
-        zeilen = subprocess.run(["bash", os.path.join(DIR, "text-vorbereiten.sh"), pfad],
-                                capture_output=True, text=True, check=True,
-                                env=dict(os.environ, AUSSPRACHE_DATEI=os.environ.get("PROBE_REGELN") or aus,   # fremd.py: ohne Regeln
-                                         AUDIO_DIR=DATEN)).stdout.splitlines()
+        zeilen = textvor.vorbereiten(pfad, DATEN, os.environ.get("PROBE_REGELN") or aus).splitlines()   # fremd.py: ohne Regeln
         text = ('<break time="%s"/>' % conf.get("AZURE_PAUSE", "1200ms")).join(escape(z.strip()) for z in zeilen if z.strip())
         if not text:
             print(f"Nichts zu hören: {quelle} ist leer (oder alles mit # auskommentiert)."); continue

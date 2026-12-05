@@ -3,6 +3,17 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.0 (Dezember 2026) – Hörbuch auch auf Mac und Windows
+- Hörbuch (`hb`) läuft jetzt auf Linux, Mac und Windows – die Sperre «nur Linux» ist weg (Menü und `hoerbuch.py`).
+- `md2txt.py` und `textvor.py` ersetzen `md2txt.sh` (bash + awk) und `text-vorbereiten.sh` (GNU sed): gleiche Regeln,
+  gleiche Ausgabe – mit «Leben 1.0, 2.0, 3.0» (alle Kapitel, Tiefe 1–4, Tabellen kurz) und Testtexten Byte für Byte
+  verglichen. Die alten `.sh` rufen nur noch die Python-Fassung auf. Bestehende MP3 bleiben gültig (Texte unverändert).
+- Azure-Schlüssel neu in `~/.config/pureSATZ/azure.conf` (alle Systeme, nur für dich lesbar). Ein Schlüssel in
+  `~/.bashrc` (bis 3.8) gilt weiter, bis ein neuer eingegeben wird; azure.conf geht vor.
+- Hinweise je System (`hb` → `c`): apt · brew · winget. Hörprobe und Fremdwörter-Seite öffnen mit mpv, sonst mit dem
+  Standard-Programm (xdg-open, open, Windows). `audio/hb.bat` für Windows. Zwischendateien im Temp-Ordner statt `/tmp`.
+- `paket.py` läuft wieder mit Python 3.10/3.11 (f-String mit `\` brach dort ab).
+
 ## 3.8.3 (Dezember 2026) – Leseprobe: Adressen auf der Schlussseite klickbar
 - Web-Adressen in `{leseprobe-text}` (z. B. `dersinn.ch/vernissage`, `www.…`, `https://…`) sind im PDF anklickbar (Link genau
   über dem Text, Aussehen unverändert) und im E-Book echte Links. E-Mail-Adressen und ISBN bleiben Text.

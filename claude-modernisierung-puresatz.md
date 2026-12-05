@@ -42,7 +42,7 @@ done
 ```
 - **pruefen.sh** `<name>`: aufbau, dann parallel Selbsttest, `sh build.sh final` je Buch und das Testbuch, danach
   `test/vergleich.py <referenz> <neu>` je Buch. Referenz = letzter geprüfter Stand (nicht ein zu alter!).
-- Hörtexte: `hoerbuch.hoer_md(md, var)` (wie `texte()`) durch `motor/audio/md2txt.sh` (Umgebung MD, ZIEL, PLATZHALTER) → txt alt/neu vergleichen.
+- Hörtexte: `hoerbuch.hoer_md(md, var)` (wie `texte()`) durch `md2txt.umwandeln()` (motor/audio/md2txt.py; von Hand wie früher mit MD, ZIEL, PLATZHALTER) → txt alt/neu vergleichen.
 - Menübild: Menü in einem Pseudo-Terminal laufen lassen, ANSI-Farben in ein PNG zeichnen (für motor/bilder/menu.png).
 
 ### G0 Testbuch zuerst

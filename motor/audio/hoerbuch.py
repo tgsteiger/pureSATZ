@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-hoerbuch.py – Hörbuch mit einer Azure-Stimme (pureSATZ ab 2.68, vertonen ab 2.69.8, nur Linux, Testphase).
-Im Menü: hb. Im Ordner audio/ des Buchs:  sh hb.sh <befehl>   (ohne Befehl: diese Übersicht)
+hoerbuch.py – Hörbuch mit einer Azure-Stimme (pureSATZ ab 2.68, vertonen ab 2.69.8, Linux, Mac, Windows ab 3.9).
+Im Menü: hb. Im Ordner audio/ des Buchs:  sh hb.sh <befehl>  (Windows: hb.bat <befehl>; ohne Befehl: diese Übersicht)
 """
 KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
 
@@ -26,10 +26,10 @@ KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
     sh hb.sh hoerprobe 0201 2         Kapitel 02.01, 2 Minuten
     sh hb.sh hoerprobe vergleich      dieselbe Stelle als 96, 128 und 192 kbit – zum Entscheiden
   Sonst
-    sh hb.sh schluessel               Azure-Schlüssel eingeben (→ ~/.bashrc), F0 gratis oder S0 bezahlt
+    sh hb.sh schluessel               Azure-Schlüssel eingeben (→ ~/.config/pureSATZ/azure.conf), F0 oder S0
     sh hb.sh stufe                    Azure umschalten: F0 gratis ↔ S0 bezahlt (AZURE_STUFE in audio.conf)
     sh hb.sh pruefen                  Azure-Paket, Schlüssel, ffmpeg prüfen
-  Anhören und nachsehen
+  Anhören und nachsehen (Windows: hb.bat statt sh hb.sh; ohne mpv: Datei doppelklicken)
     mpv probe-ollie-t-8.mp3                       (Name steht nach jedem Lauf da)
     mpv mp3-md-azure-ollie-t-8-k128/02.01*        ein Kapitel
     tail -30 mp3-md-azure-ollie-t-8-k128/einstellungen.txt   letzter Lauf
@@ -46,6 +46,35 @@ MOTOR = os.path.dirname(DIR)
 BASE = os.path.dirname(MOTOR)
 DATEN = os.path.join(BASE, "audio")
 sys.path.insert(0, MOTOR)
+sys.path.insert(0, DIR)
+os.environ.setdefault("PYTHONUTF8", "1")                    # Windows: Umlaute zwischen den Skripten (Ausgabe, Dateien)
+KONF = os.path.join(os.path.expanduser("~"), ".config", "pureSATZ", "azure.conf")   # Azure-Schlüssel, alle Systeme
+SCHLUESSEL = ("AZURE_SPEECH_KEY", "AZURE_SPEECH_KEY_S0", "AZURE_SPEECH_REGION")
+
+
+def install(*prog):
+    """Installationsbefehl je System (Hinweise in pruefen)."""
+    if sys.platform == "darwin":
+        return "brew install " + " ".join(prog)
+    if os.name == "nt":
+        ids = {"ffmpeg": "Gyan.FFmpeg", "mpv": "shinchiro.mpv"}
+        return "  ·  ".join("winget install " + ids.get(p, p) for p in prog)
+    return "sudo apt install " + " ".join(prog)
+
+
+def oeffnen(pfad, abspielen=False):
+    """Datei öffnen wie mit Doppelklick; Ton mit mpv, falls da (abspielen=True)."""
+    if abspielen and shutil.which("mpv"):
+        cmd = ["mpv", "--force-window=yes", pfad]
+    elif os.name == "nt":
+        os.startfile(pfad); return
+    elif sys.platform == "darwin":
+        cmd = ["open", pfad]
+    elif shutil.which("xdg-open"):
+        cmd = ["xdg-open", pfad]
+    else:
+        return
+    subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def anlegen():
@@ -82,7 +111,7 @@ def umgebung(var):
 
 def hoer_md(md, var):
     """Text fürs Hörbuch mit demselben Leser wie PDF und E-Book (manuskript.zeilen): normale Fassung, Variablen
-    eingesetzt, Fassung vorne/hinten aufgelöst; Bereiche als gewöhnliche Zeilen. md2txt.sh teilt ihn in Kapitel."""
+    eingesetzt, Fassung vorne/hinten aufgelöst; Bereiche als gewöhnliche Zeilen. md2txt.py teilt ihn in Kapitel."""
     import manuskript as M
     a = M.Ausgabe(var, "normal", "hoerbuch")
     out = []
@@ -106,7 +135,7 @@ def texte():
     Nur geänderte Texte werden ersetzt – so erkennt «vertonen» sie am Datum (Text neuer als MP3)."""
     import filecmp
     import tempfile
-    import manuskript as M
+    import md2txt
     md, var = buch()
     tmp = os.path.join(DATEN, "_buch-hoerbuch.md")
     with open(tmp, "w", encoding="utf-8") as f:
@@ -116,11 +145,10 @@ def texte():
     neu = tempfile.mkdtemp(prefix="_txt-neu-", dir=DATEN)    # zuerst hierhin, dann vergleichen
     try:
         platz = ";".join(f"{k}={v}" for k, v in var.items() if v and ";" not in v and "\\" not in v)
-        p = subprocess.run(["bash", os.path.join(DIR, "md2txt.sh")], cwd=DATEN, capture_output=True, text=True,
-                           env=dict(os.environ, MD=tmp, ZIEL=neu, PLATZHALTER=platz, VERSION="normal"))
-        print("".join(z + "\n" for z in p.stdout.splitlines() if not z.startswith("Fertig:")) + p.stderr, end="")
-        if p.returncode:
-            return p.returncode
+        rc, meldung = md2txt.umwandeln(tmp, neu, platzhalter=platz)     # Kapitel-Texte (früher md2txt.sh)
+        print("".join(z + "\n" for z in meldung if not z.startswith("Fertig:")), end="")
+        if rc:
+            return rc
         for schl, datei in (("AZURE_ANSAGE", "00.00.00_Ansage.txt"), ("AZURE_ABSPANN", "99.00.00_Abspann.txt")):
             ansage = konf().get(schl, "")                  # Ansage am Anfang, Abspann am Schluss (leer = keiner)
             for k, v in var.items():
@@ -166,9 +194,8 @@ def konf():
 
 
 def schluessel(stufe_wahl=None):
-    """Azure-Schlüssel und Region abfragen und in ~/.bashrc eintragen (alte Zeilen ersetzt, Sicherung .bashrc.bak)."""
+    """Azure-Schlüssel und Region abfragen und in ~/.config/pureSATZ/azure.conf eintragen (gilt auf allen Systemen)."""
     import getpass
-    rc = os.path.expanduser("~/.bashrc")
     welcher = {"F0": "1", "S0": "2"}.get(stufe_wahl, "")
     if not welcher:
         print("Welcher Schlüssel?  1 = F0 gratis (zum Testen)  ·  2 = S0 bezahlt (für den Verkauf)")
@@ -193,16 +220,18 @@ def schluessel(stufe_wahl=None):
         reg = input(f"  Region [Enter = {reg}]: ").strip() or reg
     except EOFError:
         pass
-    zeilen = open(rc, encoding="utf-8").read().splitlines() if os.path.exists(rc) else []
-    if zeilen:
-        shutil.copy(rc, rc + ".bak")
-    zeilen = [z for z in zeilen if not z.strip().startswith((f"export {name}=", "export AZURE_SPEECH_REGION="))]
-    zeilen += [f"export {name}='{k}'", f"export AZURE_SPEECH_REGION='{reg}'"]
-    with open(rc, "w", encoding="utf-8") as f:
+    os.makedirs(os.path.dirname(KONF), exist_ok=True)
+    zeilen = open(KONF, encoding="utf-8").read().splitlines() if os.path.exists(KONF) else \
+        ["# Azure-Schlüssel für das pureSATZ-Hörbuch (hb → s). Nie ins Buch oder zu GitHub geben."]
+    zeilen = [z for z in zeilen if not z.strip().startswith((f"{name}=", "AZURE_SPEECH_REGION="))]
+    zeilen += [f"{name}={k}", f"AZURE_SPEECH_REGION={reg}"]
+    with open(KONF, "w", encoding="utf-8") as f:
         f.write("\n".join(zeilen) + "\n")
+    if os.name != "nt":
+        os.chmod(KONF, 0o600)                                # nur für dich lesbar
     os.environ[name], os.environ["AZURE_SPEECH_REGION"] = k, reg
-    print(f"OK  {name} …{k[-4:]} · Region {reg} in ~/.bashrc (Sicherung ~/.bashrc.bak). Gilt ab sofort im Menü")
-    print("    und in jedem neuen Terminal. Nie in eine Datei im Buch oder zu GitHub geben.")
+    print(f"OK  {name} …{k[-4:]} · Region {reg} in ~/.config/pureSATZ/azure.conf. Gilt ab sofort, auf diesem Gerät.")
+    print("    Nie in eine Datei im Buch oder zu GitHub geben.")
     return True
 
 
@@ -225,7 +254,8 @@ def pruefen():
             print(f"OK  {prog}")
         else:
             ok = ok and prog == "mpv"                       # mpv nur zum Anhören
-            print(f"Fehlt: {prog} – installieren mit:  sudo apt install {prog}")
+            print(f"Fehlt: {prog}" + (" (nur zum Anhören – sonst öffnet sich der Standard-Player)" if prog == "mpv" else "")
+                  + f" – installieren mit:  {install(prog)}")
     try:                                                    # Wörterbücher nur für Fremdwörter (hb → u), kein Muss
         sys.path.insert(0, DIR)
         import fremd
@@ -287,7 +317,7 @@ def stufe_jetzt():
 
 def stufe(rest):
     """AZURE_STUFE in audio.conf umschalten (F0 ↔ S0) oder setzen (stufe s0)."""
-    bashrc_schluessel()                                     # auch im Menü-Prozess: ist der S0-Schlüssel da?
+    schluessel_laden()                                      # auch im Menü-Prozess: ist der S0-Schlüssel da?
     neu = rest[0].upper() if rest and rest[0].upper() in ("F0", "S0") else ("F0" if stufe_jetzt() == "S0" else "S0")
     p = os.path.join(DATEN, "audio.conf")
     zeilen = open(p, encoding="utf-8").read().splitlines()
@@ -331,7 +361,7 @@ def kosten_frage():
 
 
 def komplett(rest):
-    """Ganzer Ablauf; hält beim ersten Fehler an. Am Schluss die Hörprobe abspielen (mpv, falls da)."""
+    """Ganzer Ablauf; hält beim ersten Fehler an. Am Schluss die Hörprobe abspielen (mpv, sonst Standard-Player)."""
     try:
         import azure.cognitiveservices.speech  # noqa: F401
     except ImportError:
@@ -352,29 +382,31 @@ def komplett(rest):
             print(f"Abgebrochen bei «{name[4:]}» – Meldung oben. Danach wieder:  sh hb.sh komplett")
             return rc
     probe = os.path.join(DATEN, "verkauf", "hoerprobe.mp3")
-    if shutil.which("mpv") and os.path.exists(probe) and sys.stdin.isatty():
-        print("Hörprobe läuft (mpv-Fenster)")
-        subprocess.Popen(["mpv", "--force-window=yes", probe], stdin=subprocess.DEVNULL,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if os.path.exists(probe) and sys.stdin.isatty():
+        print("Hörprobe läuft" + (" (mpv-Fenster)" if shutil.which("mpv") else ""))
+        oeffnen(probe, abspielen=True)
     return 0
 
 
-def bashrc_schluessel():
-    """Schlüssel aus ~/.bashrc holen, falls Menü oder Terminal vor dem Eintragen gestartet wurden (sonst «fehlt»)."""
-    rc = os.path.expanduser("~/.bashrc")
-    if not os.path.exists(rc):
-        return
-    for z in open(rc, encoding="utf-8", errors="replace"):            # die letzte Zeile gilt (wie in der Shell)
-        m = re.match(r"\s*export\s+(AZURE_SPEECH_(?:KEY|KEY_S0|REGION))=['\"]?([^'\"\s]+)", z)
-        if m:
-            os.environ[m.group(1)] = m.group(2)
+def schluessel_laden():
+    """Azure-Schlüssel holen: azure.conf (hb → s) gilt; was dort fehlt: Umgebung, dann alte ~/.bashrc (bis 3.8).
+    So stimmt der Schlüssel auch, wenn Menü oder Terminal vor dem Eintragen gestartet wurden."""
+    werte = {}
+    def lies(datei, vorne):                                 # die letzte Zeile gilt (wie in der Shell)
+        if os.path.exists(datei):
+            for z in open(datei, encoding="utf-8", errors="replace"):
+                m = re.match(vorne + r"(AZURE_SPEECH_(?:KEY|KEY_S0|REGION))\s*=\s*['\"]?([^'\"\s]+)", z)
+                if m:
+                    werte[m.group(1)] = m.group(2)
+    lies(os.path.expanduser("~/.bashrc"), r"\s*export\s+")
+    werte.update({n: os.environ[n] for n in SCHLUESSEL if os.environ.get(n)})
+    lies(KONF, r"\s*")
+    os.environ.update(werte)
 
 
 def main():
-    if not sys.platform.startswith("linux"):
-        sys.exit("Das Hörbuch gibt es vorerst nur unter Linux.")
     anlegen()
-    bashrc_schluessel()
+    schluessel_laden()
     a = sys.argv[1:] or ["hilfe"]
     befehl, rest = a[0], a[1:]
     if befehl in ("hilfe", "-h", "--help"):

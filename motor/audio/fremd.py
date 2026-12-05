@@ -32,7 +32,9 @@ DEUTSCH = ("de_CH", "de_CH_frami", "de_DE", "de_DE_frami", "de_AT", "de")
 ORTE = ("/usr/share/hunspell", "/usr/share/myspell", "/usr/share/myspell/dicts", "/Library/Spelling",
         os.path.expanduser("~/Library/Spelling"))
 WORT = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*")
-INSTALL = "sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb"
+INSTALL = ("brew install hunspell  (Wörterbücher .dic/.aff nach ~/Library/Spelling)" if sys.platform == "darwin" else
+           "hunspell + Wörterbücher – unter Windows vorerst nicht vorgesehen" if os.name == "nt" else
+           "sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb")
 
 
 def konf():
@@ -363,8 +365,9 @@ def main():
     ziel = os.path.join(DATEN, "fremdwoerter.html")
     open(ziel, "w", encoding="utf-8").write(bauen(server=False))
     print(f"Prüfseite: {os.path.relpath(ziel)}   (mit Speichern und ▶ hören: sh hb.sh fremd server · Menü hb → u)")
-    if "--nicht-oeffnen" not in a and shutil.which("xdg-open"):
-        subprocess.Popen(["xdg-open", ziel], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if "--nicht-oeffnen" not in a:
+        import hoerbuch
+        hoerbuch.oeffnen(ziel)                                  # xdg-open / open / Windows
     return 0
 
 

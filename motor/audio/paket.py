@@ -114,7 +114,7 @@ def paket(arg=None):
         print(f"Paket aus {os.path.basename(src)}/ – {n} Kapitel, MP3 {kbit} kbit Mono" + (", mit Cover" if bild else ", ohne Cover"))
         for i, f in enumerate(mp3s, 1):
             t = titel(f)
-            name = f"{i:02d} {re.sub(r'[/:*?<>|\"]', '', t)}.mp3"
+            name = "%02d %s.mp3" % (i, re.sub(r'[/:*?<>|"]', "", t))        # ohne \ im f-String (Python 3.10/3.11)
             ffmpeg("-i", f, *bild_args(klein, 1), "-ac", "1", "-ar", "44100", "-b:a", f"{kbit}k", "-id3v2_version", "3",
                    "-metadata", f"title={t}", "-metadata", f"track={i}/{n}", "-metadata", f"album={a['album']}",
                    "-metadata", f"artist={a['artist']}", "-metadata", f"album_artist={a['artist']}",

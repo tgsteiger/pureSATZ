@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Hörbuch: liest mit einer Azure-Stimme vor (pureSATZ, nur Linux, Testphase). Meist über hoerbuch.py / Menü «hb».
+# Hörbuch: liest mit einer Azure-Stimme vor (pureSATZ, Linux, Mac, Windows). Meist über hoerbuch.py / Menü «hb».
 # Aufruf: python3 txt2mp3-azure.py [pdf|md]                 vertonen: was fehlt oder geändert ist (Text neuer als MP3)
 #         python3 txt2mp3-azure.py [pdf|md] liste           Kapitel mit Kürzel und Zeichen anzeigen
 #         python3 txt2mp3-azure.py [pdf|md] 050208,0406     nur diese (Kürzel), immer neu
@@ -9,8 +9,8 @@
 # Ausgabe pro Stimme, Tempo und kbit: audio/mp3-<md|pdf>-azure-<stimme>-t<tempo>-k<kbit>/  (z. B. mp3-md-azure-ollie-t-8-k192)
 # Jeder Lauf wird in einstellungen.txt angehängt (Zeit, Aufruf, Einstellungen, Aussprache-Liste).
 # Ganzes Buch (ohne Auswahl): ZIP mit Textordner, Aussprache-Liste und audio.conf in audio/
-# Braucht: AZURE_SPEECH_KEY und AZURE_SPEECH_REGION (z.B. in ~/.bashrc)
-import os, sys, glob, re, json, subprocess, zipfile, datetime
+# Braucht: AZURE_SPEECH_KEY und AZURE_SPEECH_REGION (hoerbuch.py holt sie aus ~/.config/pureSATZ/azure.conf)
+import os, sys, glob, re, json, subprocess, zipfile, datetime, tempfile, shutil
 from xml.sax.saxutils import escape
 
 SPRACHEN = {"fr": "fr-FR", "en": "en-GB", "es": "es-ES", "it": "it-IT", "de": "de-DE"}
@@ -171,7 +171,7 @@ if not todo:
 import azure.cognitiveservices.speech as speechsdk
 key = os.environ.get("AZURE_SPEECH_KEY")
 if not key:
-    print("AZURE_SPEECH_KEY fehlt (export in ~/.bashrc?)"); sys.exit(1)
+    print("AZURE_SPEECH_KEY fehlt – eingeben: Menü hb → s  (sh hb.sh schluessel)"); sys.exit(1)
 region = os.environ.get("AZURE_SPEECH_REGION", "switzerlandnorth")
 
 os.makedirs(mp3_dir, exist_ok=True)
@@ -273,13 +273,14 @@ def dauer(datei):
                        capture_output=True, text=True)
     return float(r.stdout.strip() or 0)
 
+sys.path.insert(0, DIR)
+import textvor                                  # Text zum Vorlesen (früher text-vorbereiten.sh)
+tmp_dir = tempfile.mkdtemp(prefix="tts-azure-")  # Zwischenstücke (früher /tmp/tts-azure-…)
 erzeugt = []
 for t in todo:
     name = os.path.splitext(os.path.basename(t))[0]
     mp3 = mp3_von(t)
-    text = subprocess.run(["bash", os.path.join(DIR, "text-vorbereiten.sh"), t],
-                          capture_output=True, text=True, check=True,
-                          env=dict(os.environ, AUSSPRACHE_DATEI=aussprache, AUDIO_DIR=DATEN)).stdout
+    text = textvor.vorbereiten(t, DATEN, aussprache)
     absaetze = [z.strip() for z in text.splitlines() if z.strip()]
     if not absaetze:
         continue
@@ -288,7 +289,7 @@ for t in todo:
     teile, zeiten, start = [], [], 0.0
     try:
         for i, st in enumerate(stuecke(absaetze)):
-            tmp = "/tmp/tts-azure-%03d.%s" % (i, "wav" if hoch else "mp3")
+            tmp = os.path.join(tmp_dir, "tts-azure-%03d.%s" % (i, "wav" if hoch else "mp3"))
             zeiten += [(round(start + s, 3), w) for s, w in sprechen(st, tmp, titel=(i == 0 and bool(titelpause)))]
             start += dauer(tmp)
             teile.append(tmp)
@@ -296,14 +297,15 @@ for t in todo:
         print("  Fehler:", e)
         continue
 
-    with open("/tmp/tts-azure-liste.txt", "w") as f:
+    liste = os.path.join(tmp_dir, "tts-azure-liste.txt")
+    with open(liste, "w", encoding="utf-8") as f:
         for p in teile:
-            f.write("file '%s'\n" % p)
+            f.write("file '%s'\n" % p.replace("\\", "/"))     # Windows: / statt \ (ffmpeg)
     nr = alle_dateien.index(t) + 1 if t in alle_dateien else 0      # Tracknummer: Reihenfolge im Textordner
     bild = ["-i", cover, "-map", "0:a", "-map", "1:v", "-c:v", "mjpeg", "-disposition:v", "attached_pic",
             "-metadata:s:v", "comment=Cover (front)"] if cover else []
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error",
-                    "-f", "concat", "-safe", "0", "-i", "/tmp/tts-azure-liste.txt", *bild,
+                    "-f", "concat", "-safe", "0", "-i", liste, *bild,
                     *(["-ar", "44100", "-af", "loudnorm=I=-19:TP=-3:LRA=11"] if hoch else []),
                     "-b:a", "%dk" % kbit, "-id3v2_version", "3",
                     "-metadata", "title=" + name,
@@ -316,6 +318,7 @@ for t in todo:
     json.dump(zeiten, open(mp3[:-4] + ".zeiten.json", "w", encoding="utf-8"), ensure_ascii=False)   # Leuchtstift (hb → u)
     stand[name] = abdruck(t)                    # welche Regeln jetzt drin sind (für den nächsten Vergleich)
     json.dump(stand, open(regeln_pfad, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+shutil.rmtree(tmp_dir, ignore_errors=True)
 print("Fertig: %d neue Datei(en) in %s" % (len(erzeugt), ziel))
 for n in erzeugt[:10]:
     print("  mpv %s/%s" % (ziel, n.replace(" ", "\\ ")))
