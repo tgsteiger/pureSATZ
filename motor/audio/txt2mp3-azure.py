@@ -49,6 +49,7 @@ sprache   = conf.get("AZURE_SPRACHE", "de-CH")
 rate      = conf.get("AZURE_RATE", "-15%")
 pause     = conf.get("AZURE_PAUSE", "600ms")
 titelpause = conf.get("AZURE_TITELPAUSE", "")
+listenpause = conf.get("AZURE_LISTENPAUSE", "1500ms")   # 3.9.4: Pause bei · und Zeilenumbruch (⏸ aus textvor)
 kbit      = int(conf.get("MP3_KBIT", "128") or 128)
 album     = conf.get("ALBUM") or os.environ.get("HB_TITEL", "")          # leer = {titel} des Buchs (hoerbuch.py)
 artist    = conf.get("ARTIST") or os.environ.get("HB_AUTOR", "")         # leer = {autor}
@@ -238,6 +239,7 @@ def ssml(absaetze, titel=False):
     if titel:                                       # erster Absatz = Kapitelname, längere Pause davor und danach
         tp = '<break time="%s"/>' % titelpause
         inhalt = tp + teile[0] + tp + inhalt
+    inhalt = re.sub(r"\s*⏸\s*", '<break time="%s"/>' % listenpause, inhalt)
     inhalt = sprachen(inhalt, sprache, rate, stimme)   # <lang><prosody>…, {fr: …} als eigener Teil
     return ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="de-DE">'
             '<voice name="%s">%s</voice></speak>' % (stimme, inhalt))

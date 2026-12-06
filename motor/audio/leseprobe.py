@@ -91,7 +91,8 @@ def abspann_mp3(conf, tmp):
         print("  (kein Azure-Schlüssel – ohne Abspann)")
         return None
     txt = os.path.join(tmp, "_hoerprobe-abspann.txt")
-    open(txt, "w", encoding="utf-8").write(text + "\n")
+    saetze = re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ«])", text)       # jeder Satz eine Zeile = Absatzpause dazwischen
+    open(txt, "w", encoding="utf-8").write("\n\n".join(saetze) + "\n")
     vorher = set(glob.glob(os.path.join(DATEN, "_hoerprobe-abspann-*.mp3")))
     r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "probe-azure.py"), txt],
                        cwd=DATEN, capture_output=True, text=True)
@@ -142,6 +143,9 @@ def main():
     if len(teile) < 2:
         sys.exit("In der Leseprobe keine vertonten Kapitel gefunden – stimmen Texte und MP3 (hb → t, v)?")
     a, bild = P.angaben(conf), P.cover(conf)
+    eigenes = os.path.join(DATEN, conf.get("HOERPROBE_COVER") or "cover-hoerprobe.jpg")   # eigenes Bild «HÖRPROBE»
+    if os.path.exists(eigenes):
+        bild = eigenes
     kbit = conf.get("PAKET_KBIT", "128")
     os.makedirs(P.ZIEL, exist_ok=True)
     name = f"{os.path.basename(BASE)}-Hoerprobe"

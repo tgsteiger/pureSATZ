@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.4 (Dezember 2026) – Hörprobe mit eigenem Bild
+- `hb leseprobe`: liegt `audio/cover-hoerprobe.jpg` da (oder `HOERPROBE_COVER` in `audio.conf`), bekommt die Hörprobe
+  dieses Bild statt des Hörbuch-Covers (z. B. «HÖRPROBE» statt «HÖRBUCH»).
+- Hörbuch: Bei `·` und bei Zeilenumbrüchen ohne Satzzeichen macht die Stimme eine feste Pause – `AZURE_LISTENPAUSE` in
+  `audio.conf` (Standard 1500ms, z. B. 3000ms), z. B. «Leben 1.0 der Suchende · Leben 2.0 im Aussen».
+- Abspann der Hörprobe: jeder Satz mit Absatzpause, im Tempo AZURE_RATE wie das Buch.
+
 ## 3.9.3 (Dezember 2026) – Hörprobe aus der Leseprobe
 - Neu `sh hb.sh leseprobe` (Menü `hb` → `l`): Hörprobe mit genau den Stellen der Leseprobe (`{leseprobe}`) – aus den
   fertigen Kapitel-MP3s, ohne neu zu vertonen. Jedes Kapitel der Leseprobe-PDF wird mit den Wortzeiten (`….zeiten.json`)

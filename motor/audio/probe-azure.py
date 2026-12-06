@@ -140,6 +140,7 @@ for stimme in auswahl:
         text = ('<break time="%s"/>' % conf.get("AZURE_PAUSE", "1200ms")).join(escape(z.strip()) for z in zeilen if z.strip())
         if not text:
             print(f"Nichts zu hören: {quelle} ist leer (oder alles mit # auskommentiert)."); continue
+    text = re.sub(r"\s*⏸\s*", '<break time="%s"/>' % conf.get("AZURE_LISTENPAUSE", "1500ms"), text)   # 3.9.4
     inhalt = sprachen(text, sprache, rate, stimme)      # <lang><prosody>…, {fr: …} als eigener Teil
     ssml = ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="de-DE">'
             f'<voice name="{stimme}">{inhalt}</voice></speak>')

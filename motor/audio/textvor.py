@@ -120,7 +120,7 @@ def absaetze(text):
         r = r[:-1] if r.endswith("\n") else r
         if not r:
             continue
-        r = re.sub(r"(?<![.!?:;,…»«“\"')\]])[ \\]*\n", ". ", r)   # 3.9.3: Zeilenumbruch ohne Satzzeichen = Satzende (Pause)
+        r = re.sub(r"(?<![.!?:;,…»«“\"')\]])[ \\]*\n", ". ⏸ ", r)   # 3.9.3: Zeilenumbruch ohne Satzzeichen = Satzende + Listenpause (⏸, 3.9.4)
         r = r.replace("\n", " ")
         aus.append(r if SATZENDE.search(r) else r + ".")
     return aus
@@ -142,7 +142,7 @@ def vorbereiten(datei, daten=None, aussprache_datei=None):
         if jahr:
             for rx, e in JAHRE:
                 z = re.sub(rx, e, z)
-        z = re.sub(r" · ", ". ", z)                              # 3.9.3: «Leben 1.0 · Leben 2.0» mit Pause dazwischen
+        z = re.sub(r" · ", ". ⏸ ", z)                            # 3.9.3: «Leben 1.0 · Leben 2.0» – ⏸ = AZURE_LISTENPAUSE (3.9.4)
         zeilen.append(re.sub(r" [–—] ", ", ", z))
     return "".join(z + "\n" for z in zeilen)
 

@@ -1,1 +1,1 @@
-pureSATZ 3.9.3: sh hb.sh leseprobe (hb → l) – Hörprobe aus genau den Leseprobe-Seiten, MP3 + M4B mit Kapiteln, Abspann HOERPROBE_ABSPANN; Pausen bei · und Zeilenumbruch im Hörbuch-Text
+pureSATZ 3.9.4: Hörprobe mit eigenem Bild (audio/cover-hoerprobe.jpg); feste Pause bei · und Zeilenumbruch (AZURE_LISTENPAUSE); Abspann mit Satzpausen
