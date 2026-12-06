@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.2 (Dezember 2026) – Abgleich: alte Kopien und gelöschte Dateien
+- `sh sync.sh` merkt sich pro Computer, in welchem Ordner ein Buch liegt (`~/.config/pureSATZ/sync-ordner.txt`). Läuft der
+  Abgleich in einer Kopie desselben Buchs (z. B. «Leben123-alt»), fragt er zuerst «Ab jetzt DIESEN Ordner abgleichen?
+  [j/N]» (↵ = nein, nichts passiert) – sonst lädt die alte Kopie ihren Stand hoch und überschreibt neuere Texte.
+- Konflikt «hier gelöscht, dort geändert» (oder umgekehrt) bricht nicht mehr mit «unmerged files» ab: die eigene
+  Fassung bleibt (gelöscht bzw. geändert), die andere liegt wie bisher als `…_KONFLIKT-anderer-Computer_….` daneben.
+
 ## 3.9.1 (Dezember 2026) – Mac: MacPorts
 - Mac: pureSATZ findet Programme aus Homebrew und MacPorts (`/opt/local/bin`) auch dann, wenn die Shell-Einstellung
   fehlt (Menü, Bau, Hörbuch) – z. B. ffmpeg, mpv, hunspell, Ghostscript, qpdf. Homebrew zuerst, sonst MacPorts.

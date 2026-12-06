@@ -44,6 +44,38 @@ def geaendert():
     return [z[3:] for z in git("status", "--porcelain").stdout.splitlines() if z.strip()]
 
 
+def ordner_pruefen():
+    """3.9.2: Gleiches Buch zweimal auf diesem Computer (z. B. alte Kopie «…-alt»)? Dann zuerst fragen –
+    sonst lädt die Kopie ihren alten Stand hoch und überschreibt neuere Texte (Leben123, 06.12.2026)."""
+    url = git("remote", "get-url", "origin", pruefen=False).stdout.strip()
+    if not url:
+        return
+    datei = os.path.join(os.path.expanduser("~"), ".config", "pureSATZ", "sync-ordner.txt")
+    liste = {}
+    if os.path.exists(datei):
+        for z in open(datei, encoding="utf-8"):
+            if "\t" in z:
+                u, o = z.rstrip("\n").split("\t", 1)
+                liste[u] = o
+    hier = os.path.realpath(BASE)
+    alt = liste.get(url)
+    if alt and alt != hier and os.path.isdir(os.path.join(alt, ".git")):
+        print(f"ACHTUNG: Dieses Buch gibt es auf diesem Computer schon:\n  {alt}\n"
+              f"Dieser Ordner ist wohl eine Kopie:\n  {hier}\n"
+              "Eine alte Kopie lädt beim Abgleich ihren alten Stand hoch und überschreibt neuere Texte.")
+        try:
+            a = input("Ab jetzt DIESEN Ordner abgleichen statt des anderen? [j/N] ").strip().lower()
+        except EOFError:
+            a = ""
+        if a not in ("j", "ja", "y", "yes"):
+            sys.exit("Nichts abgeglichen. Die alte Kopie löschen oder im richtigen Ordner sh sync.sh.")
+    if alt != hier:
+        liste[url] = hier
+        os.makedirs(os.path.dirname(datei), exist_ok=True)
+        with open(datei, "w", encoding="utf-8") as h:
+            h.writelines(f"{u}\t{o}\n" for u, o in sorted(liste.items()))
+
+
 def main():
     name = os.path.basename(BASE)
     if not shutil.which("git"):
@@ -53,6 +85,8 @@ def main():
                  f"  git init -b main\n  gh repo create {name.lower()} --private --source . --push")
     if not git("remote", pruefen=False).stdout.strip():
         sys.exit(f"Kein GitHub-Ziel eingetragen. Einmalig:  gh repo create {name.lower()} --private --source . --push")
+
+    ordner_pruefen()
 
     # 1. Eigene Änderungen festhalten
     eigene = geaendert()
@@ -69,8 +103,11 @@ def main():
     vorher = git("rev-parse", "HEAD").stdout.strip()
     r = git("pull", "--no-rebase", "--no-edit", pruefen=False)
     if r.returncode:
-        konflikt = [z[3:] for z in git("status", "--porcelain").stdout.splitlines() if z[:2] in ("UU", "AA")]
-        if not konflikt:
+        status = git("status", "--porcelain").stdout.splitlines()
+        konflikt = [z[3:] for z in status if z[:2] in ("UU", "AA", "DU")]
+        hier_weg = {z[3:] for z in status if z[:2] == "DU"}                 # DU = hier gelöscht, dort geändert
+        dort_weg = [z[3:] for z in status if z[:2] == "UD"]                 # UD = dort gelöscht, hier geändert
+        if not konflikt and not dort_weg:
             git("merge", "--abort", pruefen=False)
             sys.exit("Holen von GitHub ging nicht (Internet? Anmeldung: gh auth login):\n" + (r.stdout + r.stderr).strip())
         # Dieselbe Stelle auf zwei Computern geändert: eigene Version behalten, die andere daneben legen
@@ -81,13 +118,22 @@ def main():
             andere = f"{stamm}_KONFLIKT-anderer-Computer_{zeit}{endung}"
             with open(os.path.join(BASE, andere), "wb") as h:
                 h.write(subprocess.run(["git", "show", f":3:{f}"], cwd=BASE, capture_output=True).stdout)
-            git("checkout", "--ours", "--", f)
-            git("add", "--", f, andere)
+            if f in hier_weg:                       # hier gelöscht: bleibt gelöscht, die andere Fassung liegt daneben
+                git("rm", "-q", "-f", "--", f, pruefen=False)
+                git("add", "--", andere)
+            else:
+                git("checkout", "--ours", "--", f)
+                git("add", "--", f, andere)
             daneben.append(andere)
-        git("commit", "--no-edit", "-m", f"Konflikt in {', '.join(konflikt)}: beide Versionen behalten")
+        for f in dort_weg:                          # dort gelöscht, hier geändert: eigene Fassung bleibt
+            git("add", "--", f)
+        git("commit", "--no-edit", "-m", f"Konflikt in {', '.join(konflikt + dort_weg)}: beide Versionen behalten")
         print("ACHTUNG: Dieselbe Stelle wurde auf zwei Computern geändert. Nichts geht verloren:")
         for f, d in zip(konflikt, daneben):
-            print(f"  {f}  = deine Version (dieser Computer)\n  {d}  = Version vom anderen Computer")
+            print(f"  {f}  = deine Version (dieser Computer{', gelöscht' if f in hier_weg else ''})\n"
+                  f"  {d}  = Version vom anderen Computer")
+        for f in dort_weg:
+            print(f"  {f}  = deine Version bleibt (auf dem anderen Computer gelöscht)")
         print("Bitte vergleichen, in die eigene Datei übernehmen, was fehlt, die KONFLIKT-Datei löschen und nochmals sh sync.sh.")
     neu = git("diff", "--name-only", vorher, "HEAD").stdout.split()
     if neu:

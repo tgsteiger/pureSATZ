@@ -1,1 +1,1 @@
-pureSATZ 3.9.1: Mac findet MacPorts-Programme (/opt/local/bin) auch ohne Shell-Einstellung; Hinweise sudo port install; Fremdwörter-Wörterbücher aus MacPorts
+pureSATZ 3.9.2: sync.sh fragt in einer Kopie desselben Buchs zuerst (alte Kopie überschreibt sonst neuere Texte); Konflikt «hier gelöscht, dort geändert» bricht nicht mehr ab
