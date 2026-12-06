@@ -624,7 +624,7 @@ def hoerbuch_schritt(H, audio, hb):
                     ("Hörbuch", [("a", "alles: Texte → vertonen → Paket → Hörprobe"),
                                  ("t", "Texte aus dem Buch (zeigt Geänderte)"), ("v", "vertonen: was fehlt + geändert"),
                                  ("k", "vertonen: Kapitel auswählen …")]),
-                    ("Weitergeben", [("f", "fertiges Paket: ZIP mit M4B"), ("r", "Hörprobe (verkauf/)"),
+                    ("Weitergeben", [("f", "fertiges Paket: Standard + HiFi"), ("r", "Hörprobe (verkauf/)"),
                                      ("l", "Hörprobe = Leseprobe (MP3 + M4B)")]),
                     ("Bearbeiten · Ordner", [("e", "Wörter · Probe · Einstellungen"), ("s", "Azure-Schlüssel eingeben"),
                                              ("x", "Azure: " + " ↔ ".join(gold(t) if t[:2] == st else t
@@ -699,7 +699,7 @@ def hoerbuch_schritt(H, audio, hb):
         if t_ is not None:
             lauf(hb + ["vertonen"] + ([f"tempo={t_}"] if t_ else []))
     elif k == "f":
-        print(" Paket: Kapitel-MP3s (Mono, PAKET_KBIT), M4B mit Kapiteln, Playlist, Cover → audio/verkauf/…zip")
+        print(" Paket: Kapitel-MP3s mit Cover + Playlist, je PAKET_KBIT ein ZIP (vbr = Standard, 192 = HiFi) → audio/verkauf/")
         print(" Vorher: Texte aktuell (t) und alles vertont (v). Die Original-MP3s bleiben unverändert.")
         if frage(" Weiter? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
             lauf(hb + ["paket"])

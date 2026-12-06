@@ -1,1 +1,1 @@
-pureSATZ 3.9.6: Doku und Webseite – Hörbuch läuft auf Linux, Mac und Windows (nicht mehr «nur Linux»)
+pureSATZ 3.9.7: Hörbuch-Paket wie eine LP – ein ZIP pro PAKET_KBIT (vbr = Standard, 192 = HiFi), keine M4B mehr

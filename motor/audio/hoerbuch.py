@@ -21,7 +21,7 @@ KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
     sh hb.sh liste                    Kapitel mit Kürzel
     sh hb.sh 0201,0304                diese Kapitel neu vertonen (04 = ganzer Teil 4, stimme=2, tempo=-5%)
   Weitergeben (→ audio/verkauf/)
-    sh hb.sh paket                    ZIP: Kapitel-MP3s (Mono, PAKET_KBIT), M4B mit Kapiteln, Playlist, Cover, LIESMICH
+    sh hb.sh paket                    ZIP wie eine LP: Kapitel-MP3s mit Cover, Playlist – je PAKET_KBIT eins (vbr = Standard, 192 = HiFi)
     sh hb.sh hoerprobe                Ansage + erste Minuten eines Kapitels (HOERPROBE in audio.conf)
     sh hb.sh hoerprobe 0201 2         Kapitel 02.01, 2 Minuten
     sh hb.sh hoerprobe vergleich      dieselbe Stelle als 96, 128 und 192 kbit – zum Entscheiden

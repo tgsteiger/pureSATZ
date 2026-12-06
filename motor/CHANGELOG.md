@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.7 (Dezember 2026) – Hörbuch-Paket wie eine LP: Standard + HiFi
+- `hb` → `f` (`sh hb.sh paket`): ein ZIP pro Eintrag in `PAKET_KBIT` – neu `"vbr 192"` (Standard für neue Bücher):
+  `…-Hoerbuch-Standard_….zip` (MP3 VBR V5, ca. 70–80 kbit, Handy) und `…-Hoerbuch-HiFi_….zip` (192 kbit, gute Kopfhörer).
+  Gewählt nach einem Blindtest (192 hörbar besser, 128/96/VBR/AAC 64 gleich). Zahl = feste Bitrate wie bisher.
+- Keine M4B mehr im Paket: nummerierte Kapitel-MP3s mit Cover, Titel und Nummer spielen überall (Handy, Computer, Player).
+- Hörprobe aus der Leseprobe (`hb` → `l`): MP3 in der Qualität des ersten Eintrags von PAKET_KBIT (vbr = klein fürs Web).
+
 ## 3.9.6 (Dezember 2026) – Doku: Hörbuch auf allen Systemen
 - INSTALLATION, Webseite (docs) und readme4ki: Hörbuch läuft auf Linux, Mac und Windows – nicht mehr «nur Linux».
 

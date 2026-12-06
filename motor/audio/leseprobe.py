@@ -6,7 +6,7 @@ Aufruf über hoerbuch.py:  sh hb.sh leseprobe          (Menü hb → l)
 Nimmt die fertigen Kapitel-MP3s (keine neuen Azure-Kosten) und die gebaute Leseprobe-PDF (sh build.sh leseprobe):
 jedes Kapitel, das in der Leseprobe vorkommt, wird mit den Wortzeiten (….zeiten.json) genau beim letzten Wort der
 Leseprobe abgeschnitten. Vorne die Ansage, hinten ein kurzer Abspann (HOERPROBE_ABSPANN in audio.conf, Azure, ein Satz).
-Ergebnis in audio/verkauf/: <Buch>-Hoerprobe.mp3 (jeder Player) und <Buch>-Hoerprobe.m4b (mit Kapitelmarken).
+Ergebnis in audio/verkauf/: <Buch>-Hoerprobe.mp3 (jeder Player, Qualität wie Paket «Standard») und <Buch>-Hoerprobe.m4b (mit Kapitelmarken).
 """
 import difflib
 import glob
@@ -146,7 +146,7 @@ def main():
     eigenes = os.path.join(DATEN, conf.get("HOERPROBE_COVER") or "cover-hoerprobe.jpg")   # eigenes Bild «HÖRPROBE»
     if os.path.exists(eigenes):
         bild = eigenes
-    kbit = conf.get("PAKET_KBIT", "128")
+    qual = P.variante((conf.get("PAKET_KBIT", "vbr").split() or ["vbr"])[0])[0]   # 3.9.7: wie das Paket «Standard» (vbr) – klein fürs Web
     os.makedirs(P.ZIEL, exist_ok=True)
     name = f"{os.path.basename(BASE)}-Hoerprobe"
     tmp = tempfile.mkdtemp(prefix="_hoerprobe-", dir=DATEN)
@@ -168,7 +168,7 @@ def main():
         wav = os.path.join(tmp, "_alles.wav")
         P.ffmpeg(*ein, "-filter_complex", ";".join(filt), "-map", "[a]", wav)
         mp3 = os.path.join(P.ZIEL, name + ".mp3")
-        P.ffmpeg("-i", wav, *P.bild_args(bild, 1), "-ac", "1", "-b:a", f"{kbit}k", "-id3v2_version", "3",
+        P.ffmpeg("-i", wav, *P.bild_args(bild, 1), "-ac", "1", *qual, "-id3v2_version", "3",
                  "-metadata", f"title=Hörprobe: {a['album']}", "-metadata", f"album={a['album']}",
                  "-metadata", f"artist={a['artist']}", "-metadata", "genre=Hörbuch",
                  "-metadata", "comment=Gelesen von einer KI-Stimme", mp3)

@@ -3,8 +3,9 @@
 paket.py – Hörbuch weitergeben (pureSATZ ab 2.72): Paket und Hörprobe in audio/verkauf/.
 Aufruf über hoerbuch.py:  sh hb.sh paket [mp3-ordner]  ·  sh hb.sh hoerprobe [vergleich] [kapitel] [minuten]
 
-Paket = ZIP mit Kapitel-MP3s (Mono, PAKET_KBIT, alle Tags + Cover), playlist.m3u, einer M4B mit Kapitelmarken,
-cover.jpg und LIESMICH.txt. Die Original-MP3s bleiben unverändert.
+Paket = ZIP wie eine LP: nummerierte Kapitel-MP3s (Mono, alle Tags + Cover), playlist.m3u, cover.jpg, LIESMICH.txt.
+PAKET_KBIT in audio.conf, mehrere = mehrere ZIPs (3.9.7, nach Hörtest): "vbr 192" → …-Hoerbuch-Standard.zip (MP3 VBR V5,
+ca. 70–80 kbit) + …-Hoerbuch-HiFi.zip (192 kbit). Keine M4B mehr. Die Original-MP3s bleiben unverändert.
 Hörprobe = Ansage + die ersten Minuten eines Kapitels, am Schluss ausgeblendet (HOERPROBE in audio.conf).
 """
 import glob
@@ -85,10 +86,26 @@ def bild_args(bild, nr):
             if bild else ["-map", "0:a"])
 
 
+def variante(k):
+    """«vbr» → (ffmpeg-Qualität, Name, Text) · «192» → feste Bitrate; HiFi ab 192 kbit."""
+    if k.lower() == "vbr":
+        return ["-q:a", "5"], "Standard", "MP3 VBR (variabel, ca. 70–80 kbit)"
+    n = int(re.sub(r"\D", "", k) or 128)
+    return ["-b:a", f"{n}k"], ("HiFi" if n >= 192 else f"{n}k"), f"MP3 {n} kbit"
+
+
 def paket(arg=None):
+    """3.9.7: ein ZIP pro Eintrag in PAKET_KBIT (z. B. "vbr 192" = Standard + HiFi)."""
+    rc = 0
+    for k in (konf().get("PAKET_KBIT", "vbr 192").split() or ["vbr"]):
+        rc = rc or paket_eins(arg, k)
+    return rc
+
+
+def paket_eins(arg, kbit):
     conf, src = konf(), quelle(arg)
     a, bild = angaben(conf), cover(konf())
-    kbit = conf.get("PAKET_KBIT", "128")
+    qual, nameteil, beschrieb = variante(kbit)
     mp3s = sorted(glob.glob(os.path.join(src, "*.mp3")))
     texte = sorted(glob.glob(os.path.join(DATEN, "txt-md", "*.txt")))
     if texte:                                              # nur Kapitel, die es im Buch noch gibt – und alle davon
@@ -111,11 +128,11 @@ def paket(arg=None):
             ffmpeg("-i", bild, "-vf", "scale='min(600,iw)':-2", "-q:v", "3", klein)
         os.makedirs(os.path.join(tmp, "MP3"))
         m3u, kapitel, t0 = ["#EXTM3U"], [], 0
-        print(f"Paket aus {os.path.basename(src)}/ – {n} Kapitel, MP3 {kbit} kbit Mono" + (", mit Cover" if bild else ", ohne Cover"))
+        print(f"Paket «{nameteil}» aus {os.path.basename(src)}/ – {n} Kapitel, {beschrieb}, Mono" + (", mit Cover" if bild else ", ohne Cover"))
         for i, f in enumerate(mp3s, 1):
             t = titel(f)
             name = "%02d %s.mp3" % (i, re.sub(r'[/:*?<>|"]', "", t))        # ohne \ im f-String (Python 3.10/3.11)
-            ffmpeg("-i", f, *bild_args(klein, 1), "-ac", "1", "-ar", "44100", "-b:a", f"{kbit}k", "-id3v2_version", "3",
+            ffmpeg("-i", f, *bild_args(klein, 1), "-ac", "1", "-ar", "44100", *qual, "-id3v2_version", "3",
                    "-metadata", f"title={t}", "-metadata", f"track={i}/{n}", "-metadata", f"album={a['album']}",
                    "-metadata", f"artist={a['artist']}", "-metadata", f"album_artist={a['artist']}",
                    "-metadata", "genre=Hörbuch", "-metadata", f"date={a['jahr']}",
@@ -126,33 +143,18 @@ def paket(arg=None):
             print(f"\r  {i}/{n}", end="", flush=True)
         print()
         open(os.path.join(tmp, "playlist.m3u"), "w", encoding="utf-8").write("\n".join(m3u) + "\n")
-        # M4B: alle Original-MP3s hintereinander, Kapitelmarken aus den Dateinamen, AAC 64 kbit Mono
-        liste = os.path.join(tmp, "_liste.txt")
-        open(liste, "w", encoding="utf-8").write("".join("file '%s'\n" % f.replace("'", "'\\''") for f in mp3s))
-        meta = os.path.join(tmp, "_kapitel.txt")
-        esc = lambda s: re.sub(r"([=;#\\\n])", r"\\\1", s)
-        with open(meta, "w", encoding="utf-8") as m:
-            m.write(f";FFMETADATA1\ntitle={esc(a['album'])}\nartist={esc(a['artist'])}\nalbum={esc(a['album'])}\n"
-                    f"genre=Hörbuch\ndate={a['jahr']}\ncomment=Gelesen von einer KI-Stimme\n")
-            for s, e, t in kapitel:
-                m.write(f"[CHAPTER]\nTIMEBASE=1/1000\nSTART={int(s * 1000)}\nEND={int(e * 1000)}\ntitle={esc(t)}\n")
-        m4b = os.path.join(tmp, f"{a['album']}.m4b".replace("/", "-"))
-        print("  M4B mit Kapitelmarken …")
-        ffmpeg("-f", "concat", "-safe", "0", "-i", liste, "-i", meta, *(["-i", bild] if bild else []),
-               "-map", "0:a", *(["-map", "2:v", "-c:v", "mjpeg", "-disposition:v", "attached_pic"] if bild else []),
-               "-map_metadata", "1", "-map_chapters", "1", "-c:a", "aac", "-b:a", "96k", "-ac", "1", "-f", "mp4", m4b)
         if bild:
             shutil.copy(bild, os.path.join(tmp, "cover.jpg"))
         lang = f"{int(t0 // 3600)} Std. {int(t0 % 3600 // 60)} Min."
         open(os.path.join(tmp, "LIESMICH.txt"), "w", encoding="utf-8").write(
             f"{a['album']} – Hörbuch\nVon {a['artist']} · {a['jahr']} · {n} Kapitel · {lang}\n\n"
-            f"Inhalt\n  {os.path.basename(m4b)}   das ganze Hörbuch in einer Datei, mit Kapiteln (Handy, Hörbuch-App)\n"
-            "  MP3/            jedes Kapitel einzeln, für jeden Player\n"
+            f"Inhalt ({beschrieb})\n"
+            "  MP3/            jedes Kapitel einzeln, nummeriert – für jeden Player, Handy und Computer\n"
             "  playlist.m3u    alle Kapitel in der richtigen Reihenfolge\n\n"
             "Gelesen von einer KI-Stimme.\n"
             f"© {a['jahr']} {a['artist']}. Nur für den eigenen Gebrauch – bitte nicht weitergeben. Danke!\n")
         os.makedirs(ZIEL, exist_ok=True)
-        zipname = os.path.join(ZIEL, f"{os.path.basename(os.path.dirname(DATEN))}-Hoerbuch_{datetime.now():%Y%m%d-%H%M}.zip")
+        zipname = os.path.join(ZIEL, f"{os.path.basename(os.path.dirname(DATEN))}-Hoerbuch-{nameteil}_{datetime.now():%Y%m%d-%H%M}.zip")
         with zipfile.ZipFile(zipname, "w", zipfile.ZIP_STORED) as z:          # MP3/M4B sind schon gepackt
             for p in sorted(glob.glob(os.path.join(tmp, "**"), recursive=True)):
                 if os.path.isfile(p) and not os.path.basename(p).startswith("_"):
