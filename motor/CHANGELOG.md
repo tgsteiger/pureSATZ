@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.5 (Dezember 2026) – Pausen gezielt statt überall
+- Hörbuch: gezielte Pausen nur im Hörbuch – `[pause]` im Ersatz einer Zeile der Aussprache-Liste (Länge `AZURE_EXTRAPAUSE`
+  in `audio.conf`, Standard 2000ms) oder `[pause 3s]`. Beispiel:
+  `Leben 1.0 der Suchende · Leben 2.0 = Leben 1.0 der Suchende. [pause] Leben 2.0`
+- Die allgemeinen Regeln aus 3.9.3/3.9.4 (`·` und Zeilenumbruch = Satzende mit `AZURE_LISTENPAUSE`) sind wieder weg –
+  übrige Kapitel (z. B. Liedlisten) klingen wie vorher.
+
 ## 3.9.4 (Dezember 2026) – Hörprobe mit eigenem Bild
 - `hb leseprobe`: liegt `audio/cover-hoerprobe.jpg` da (oder `HOERPROBE_COVER` in `audio.conf`), bekommt die Hörprobe
   dieses Bild statt des Hörbuch-Covers (z. B. «HÖRPROBE» statt «HÖRBUCH»).

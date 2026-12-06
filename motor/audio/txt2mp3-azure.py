@@ -49,7 +49,7 @@ sprache   = conf.get("AZURE_SPRACHE", "de-CH")
 rate      = conf.get("AZURE_RATE", "-15%")
 pause     = conf.get("AZURE_PAUSE", "600ms")
 titelpause = conf.get("AZURE_TITELPAUSE", "")
-listenpause = conf.get("AZURE_LISTENPAUSE", "1500ms")   # 3.9.4: Pause bei · und Zeilenumbruch (⏸ aus textvor)
+extrapause = conf.get("AZURE_EXTRAPAUSE", "2000ms")   # 3.9.5: [pause] in der Aussprache-Liste = diese Pause, [pause 3s] = eigene
 kbit      = int(conf.get("MP3_KBIT", "128") or 128)
 album     = conf.get("ALBUM") or os.environ.get("HB_TITEL", "")          # leer = {titel} des Buchs (hoerbuch.py)
 artist    = conf.get("ARTIST") or os.environ.get("HB_AUTOR", "")         # leer = {autor}
@@ -239,7 +239,7 @@ def ssml(absaetze, titel=False):
     if titel:                                       # erster Absatz = Kapitelname, längere Pause davor und danach
         tp = '<break time="%s"/>' % titelpause
         inhalt = tp + teile[0] + tp + inhalt
-    inhalt = re.sub(r"\s*⏸\s*", '<break time="%s"/>' % listenpause, inhalt)
+    inhalt = re.sub(r"\s*\[pause(?: (\d+) ?(ms|s))?\]\s*", lambda m: '<break time="%s"/>' % (m.group(1) + m.group(2) if m.group(1) else extrapause), inhalt, flags=re.I)   # 3.9.5: [pause] aus der Aussprache-Liste
     inhalt = sprachen(inhalt, sprache, rate, stimme)   # <lang><prosody>…, {fr: …} als eigener Teil
     return ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="de-DE">'
             '<voice name="%s">%s</voice></speak>' % (stimme, inhalt))

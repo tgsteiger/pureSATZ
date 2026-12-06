@@ -1,1 +1,1 @@
-pureSATZ 3.9.4: Hörprobe mit eigenem Bild (audio/cover-hoerprobe.jpg); feste Pause bei · und Zeilenumbruch (AZURE_LISTENPAUSE); Abspann mit Satzpausen
+pureSATZ 3.9.5: gezielte Pausen [pause] in der Aussprache-Liste (AZURE_EXTRAPAUSE) statt allgemeiner Regel
