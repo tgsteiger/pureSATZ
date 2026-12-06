@@ -901,6 +901,8 @@ Lese-PDF: `…_Mockup.jpg` (Vorder- und Rückseite leicht gedreht, mit Schatten,
 Newsletter, Shop, Social Media) und `…_Vorderseite.jpg` (nur die Vorderseite, gerade). Jederzeit neu aus dem
 vorhandenen PDF: `sh build.sh mockup`. Hintergrund ändern: `mockup-hintergrund: #E9EEF4, #C9D3DF` (oben, unten).
 
+Shop-Bilder (1080 × 1080, ab 3.9.8) entstehen gleich mit: `…_Shop-E-Book.jpg` (Vorderseite auf einem Tablet), `…_Shop-PDF.jpg` (Blatt mit rotem «PDF»), `…_Shop-Hoerbuch.jpg` und `…_Shop-Hoerprobe.jpg` (Foto oben, Porträt im Kreis, Titel, ▶-Knopf). Für das Hörbuch-Bild in den Variablen: `shop-band: stadt.jpg` (Foto oben) und `shop-portrait: ich.jpg` (im Kreis), beide aus `bilder/`; ohne Fotos: Farbverlauf und die Vorderseite im Kreis. Unten steht `shop-website` (sonst `website`), Farbe `shop-farbe` (Standard #33609A).
+
 **Cover-Bilder** entstehen mit dem E-Book (`sh build.sh`, `final`, `nur-ebook`) im Ausgabeordner:
 `…_Cover-vorne.jpg` und `…_Cover-hinten.jpg` – Vorder- und Rückseite gerade, randlos, ohne Schatten,
 hochaufgelöst (lange Seite 2560 Pixel, kurze mindestens 1600, bei A5 etwa 300 dpi). Die Texte des Umschlags

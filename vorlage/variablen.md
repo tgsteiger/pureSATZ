@@ -136,6 +136,10 @@
 {kopfzeile}: ohne-autor
 {bildschirm-dunkler}: nein
 {mockup-hintergrund}: #E9EEF4, #C9D3DF
+{shop-band}:
+{shop-portrait}:
+{shop-website}:
+{shop-farbe}:
 > {stichworte}: Stichwortverzeichnis aus stichworte-<name>.txt: ja | nein
 > {stichworte-gruppen}: zusammen = nie ein einzelnes Wort eines Buchstabens allein oben oder unten auf der Seite · fortlaufend = die Einträge laufen einfach weiter (Standard)
 > {bilderverzeichnis}, {tabellenverzeichnis}: ja = eigene Seite mit allen Fotos bzw. Tabellen und Seitenzahl, vor dem Stichwortverzeichnis (anderer Ort: Zeile @BILDERVERZEICHNIS / @TABELLENVERZEICHNIS)
@@ -152,6 +156,7 @@
 > {kopfzeile}: ohne-autor (Teil · Kapitel, Standard) | autor (Autor · Teil · Kapitel) | wechselnd (links Teil, rechts Kapitel)
 > {bildschirm-dunkler}: ja = feine Farben nur im Lese-PDF etwas dunkler (für Schwarz-weiss-Ausdrucke)
 > {mockup-hintergrund}: Farbverlauf (oben, unten) des Werbebilds …_Mockup.jpg (entsteht bei «final» und mit «sh build.sh mockup»)
+> {shop-band}, {shop-portrait}: Fotos aus bilder/ für …_Shop-Hoerbuch.jpg / …_Shop-Hoerprobe.jpg (oben Band, Porträt im Kreis) · leer = Farbverlauf und Vorderseite · {shop-website}: Adresse unten (leer = {website}) · {shop-farbe}: Titelfarbe (leer = #33609A)
 
 ## Sicherung
 {sicherung-lokal}: ../Sicherungen

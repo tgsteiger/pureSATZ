@@ -30,7 +30,7 @@ Booklets zum Selberdrucken entstehen automatisch: im «final» der Probedruck au
     sh build.sh geschichten [uz]   Sammel-PDF aller Geschichten aus geschichten/ (normal; mit uz auch unzensiert)
     sh build.sh hilfe           hilfe.html erzeugen und im Browser öffnen
     sh build.sh handbuch        nur im Buchordner pureSATZ-Handbuch: Buch-MD aus der Hilfe (motor/handbuch.py)
-    sh build.sh mockup          Werbebilder (…_Mockup.jpg, …_Vorderseite.jpg) aus dem Lese-PDF
+    sh build.sh mockup          Werbebilder (…_Mockup.jpg, …_Vorderseite.jpg, …_Shop-*.jpg) aus dem Lese-PDF
     sh build.sh final druck=bod-a5-normal [normal|uz]
                                           Test: nur Druckdateien mit einer anderen Datei aus druck/,
                                           nach ausgabe-test/<datei>/; mit «normal» oder «uz» nur diese Fassung
@@ -125,8 +125,13 @@ def mockups():
             print(f"Mockup: {os.path.relpath(pdf, BASE)} fehlt – zuerst sh build.sh nur-pdf final")
             continue
         try:
-            for p in mockup.erzeuge(pdf, bk.V("mockup-hintergrund", "#E9EEF4, #C9D3DF") or "#E9EEF4, #C9D3DF"):
+            hg = bk.V("mockup-hintergrund", "#E9EEF4, #C9D3DF") or "#E9EEF4, #C9D3DF"
+            for p in mockup.erzeuge(pdf, hg):
                 print("Mockup:", os.path.relpath(p, BASE))
+            angaben = {k: bk.V(k, "") or "" for k in ("titel", "untertitel", "autor", "website", "shop-website",
+                                                     "shop-band", "shop-portrait", "shop-farbe")}   # 3.9.8: Shop-Bilder
+            for p in mockup.shopbilder(pdf, angaben, hg, os.path.join(BASE, "bilder")):
+                print("Shop-Bild:", os.path.relpath(p, BASE))
         except Exception as e:                       # nie den Bau verhindern
             print(f"Hinweis: Mockup nicht erstellt ({e})")
 
@@ -581,7 +586,8 @@ def _uebersicht(art, final, test):
                 ("ZUM LESEN, VERSCHICKEN UND KORRIGIEREN", "", [f"{D}.pdf", f"{D}_Leseprobe.pdf", f"{D}_Leseprobe.epub",
                  f"{D}_Korrektur.pdf", f"{D}_Geschichten.pdf", f"{D}_Aenderungen.pdf"], None),
                 ("GEGENLESEN", "", sorted(n for n in vorhanden if n.startswith("check_")), "sh build.sh personen Name"),
-                ("WERBUNG", "Webseite, Newsletter", [f"{D}_Mockup.jpg", f"{D}_Vorderseite.jpg"], "sh build.sh mockup"),
+                ("WERBUNG", "Webseite, Newsletter, Shop", [f"{D}_Mockup.jpg", f"{D}_Vorderseite.jpg", f"{D}_Shop-E-Book.jpg",
+                 f"{D}_Shop-PDF.jpg", f"{D}_Shop-Hoerbuch.jpg", f"{D}_Shop-Hoerprobe.jpg"], "sh build.sh mockup"),
                 ("SELBER DRUCKEN", "A4 quer, kurze Kante wenden", [f"{K}_Probedruck_booklet.pdf", f"{D}_booklet.pdf"], None),
                 ("TEXTE FÜR DEN SHOP", "", ["shop-angaben.txt"], "sh build.sh final"),
             ]

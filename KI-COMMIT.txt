@@ -1,1 +1,1 @@
-pureSATZ 3.9.7: Hörbuch-Paket wie eine LP – ein ZIP pro PAKET_KBIT (vbr = Standard, 192 = HiFi), keine M4B mehr
+pureSATZ 3.9.8: Shop-Bilder als Schablonen (E-Book-Tablet, PDF, Hörbuch, Hörprobe) bei sh build.sh mockup; Variablen shop-band, shop-portrait, shop-website, shop-farbe

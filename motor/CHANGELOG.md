@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.8 (Dezember 2026) – Shop-Bilder als Schablonen
+- `sh build.sh mockup` (und `final`) machen neu auch Shop-Bilder, 1080 × 1080: `…_Shop-E-Book.jpg` (Vorderseite auf einem
+  Tablet), `…_Shop-PDF.jpg` (Blatt mit rotem «PDF»), `…_Shop-Hoerbuch.jpg` und `…_Shop-Hoerprobe.jpg` (Foto oben, Porträt
+  im Kreis, Titel, ▶-Knopf «Jetzt anhören» / «Jetzt reinhören»). Vorbild: die Bilder von «Leben 1.0, 2.0, 3.0».
+- Neue Variablen: `shop-band`, `shop-portrait` (Fotos aus bilder/), `shop-website`, `shop-farbe` – leer = Farbverlauf und
+  Vorderseite im Kreis.
+
 ## 3.9.7 (Dezember 2026) – Hörbuch-Paket wie eine LP: Standard + HiFi
 - `hb` → `f` (`sh hb.sh paket`): ein ZIP pro Eintrag in `PAKET_KBIT` – neu `"vbr 192"` (Standard für neue Bücher):
   `…-Hoerbuch-Standard_….zip` (MP3 VBR V5, ca. 70–80 kbit, Handy) und `…-Hoerbuch-HiFi_….zip` (192 kbit, gute Kopfhörer).
