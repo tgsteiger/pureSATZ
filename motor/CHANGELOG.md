@@ -3,6 +3,14 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.3 (Dezember 2026) – Hörprobe aus der Leseprobe
+- Neu `sh hb.sh leseprobe` (Menü `hb` → `l`): Hörprobe mit genau den Stellen der Leseprobe (`{leseprobe}`) – aus den
+  fertigen Kapitel-MP3s, ohne neu zu vertonen. Jedes Kapitel der Leseprobe-PDF wird mit den Wortzeiten (`….zeiten.json`)
+  beim letzten Wort der Leseprobe abgeschnitten und sanft ausgeblendet; vorne die Ansage, hinten ein Abspann-Satz
+  (`HOERPROBE_ABSPANN` in `audio.conf`, Azure mit der Buchstimme; ohne Schlüssel ohne Abspann).
+- Ergebnis in `audio/verkauf/`: `<Buch>-Hoerprobe.mp3` (PAKET_KBIT, Mono, Cover) und `<Buch>-Hoerprobe.m4b` mit Kapitelmarken.
+  Vorher: `sh build.sh leseprobe` und alles vertont (`hb` → `v`).
+
 ## 3.9.2 (Dezember 2026) – Abgleich: alte Kopien und gelöschte Dateien
 - `sh sync.sh` merkt sich pro Computer, in welchem Ordner ein Buch liegt (`~/.config/pureSATZ/sync-ordner.txt`). Läuft der
   Abgleich in einer Kopie desselben Buchs (z. B. «Leben123-alt»), fragt er zuerst «Ab jetzt DIESEN Ordner abgleichen?

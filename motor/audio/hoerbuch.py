@@ -25,6 +25,7 @@ KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
     sh hb.sh hoerprobe                Ansage + erste Minuten eines Kapitels (HOERPROBE in audio.conf)
     sh hb.sh hoerprobe 0201 2         Kapitel 02.01, 2 Minuten
     sh hb.sh hoerprobe vergleich      dieselbe Stelle als 96, 128 und 192 kbit – zum Entscheiden
+    sh hb.sh leseprobe                Hörprobe = genau die Leseprobe (Seiten aus {leseprobe}): MP3 + M4B mit Kapiteln
   Sonst
     sh hb.sh schluessel               Azure-Schlüssel eingeben (→ ~/.config/pureSATZ/azure.conf), F0 oder S0
     sh hb.sh stufe                    Azure umschalten: F0 gratis ↔ S0 bezahlt (AZURE_STUFE in audio.conf)
@@ -434,6 +435,15 @@ def main():
                               env=dict(os.environ, AUDIO_DIR=DATEN)).returncode
     if befehl == "komplett":                                # Ablauf in einem: texte → vertonen → paket → hoerprobe
         return komplett(rest)
+    if befehl == "leseprobe":                               # 3.9.3: aus fertigen MP3s + Leseprobe-PDF, Azure nur für den Abspann
+        _, var = buch()
+        try:
+            import azure.cognitiveservices.speech  # noqa: F401
+            stufe_schluessel()
+        except (ImportError, SystemExit):
+            os.environ.pop("AZURE_SPEECH_KEY", None)        # ohne Azure: ohne Abspann
+        return subprocess.run([sys.executable, os.path.join(DIR, "leseprobe.py")], cwd=DATEN,
+                              env=umgebung(var)).returncode
     if befehl in ("paket", "hoerprobe"):                   # braucht kein Azure, nur ffmpeg und fertige MP3s
         _, var = buch()
         return subprocess.run([sys.executable, os.path.join(DIR, "paket.py"), befehl] + rest, cwd=DATEN,

@@ -624,7 +624,8 @@ def hoerbuch_schritt(H, audio, hb):
                     ("Hörbuch", [("a", "alles: Texte → vertonen → Paket → Hörprobe"),
                                  ("t", "Texte aus dem Buch (zeigt Geänderte)"), ("v", "vertonen: was fehlt + geändert"),
                                  ("k", "vertonen: Kapitel auswählen …")]),
-                    ("Weitergeben", [("f", "fertiges Paket: ZIP mit M4B"), ("r", "Hörprobe (verkauf/)")]),
+                    ("Weitergeben", [("f", "fertiges Paket: ZIP mit M4B"), ("r", "Hörprobe (verkauf/)"),
+                                     ("l", "Hörprobe = Leseprobe (MP3 + M4B)")]),
                     ("Bearbeiten · Ordner", [("e", "Wörter · Probe · Einstellungen"), ("s", "Azure-Schlüssel eingeben"),
                                              ("x", "Azure: " + " ↔ ".join(gold(t) if t[:2] == st else t
                                                                           for t in ("F0 gratis", "S0 bezahlt"))),
@@ -709,6 +710,14 @@ def hoerbuch_schritt(H, audio, hb):
         seit = time.time()
         if lauf(hb + ["hoerprobe"] + (["vergleich"] if v == "v" else [])) == 0 and v != "v":
             abspielen("verkauf/hoerprobe.mp3", seit)
+    elif k == "l":
+        print(" Hörprobe aus der Leseprobe: genau deren Seiten, aus den fertigen MP3 (kein Neu-Vertonen).")
+        print(" Vorher: sh build.sh leseprobe (Seiten in {leseprobe}) und alles vertont (v). Abspann: HOERPROBE_ABSPANN.")
+        seit = time.time()
+        if lauf(hb + ["leseprobe"]) == 0:
+            neu = sorted(glob.glob(os.path.join(BASE, "audio", "verkauf", "*-Hoerprobe.mp3")), key=os.path.getmtime)
+            if neu:
+                abspielen("verkauf/" + os.path.basename(neu[-1]), seit)
     elif k == "x":
         H.stufe([])
     elif k == "u":

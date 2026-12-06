@@ -1,1 +1,1 @@
-pureSATZ 3.9.2: sync.sh fragt in einer Kopie desselben Buchs zuerst (alte Kopie überschreibt sonst neuere Texte); Konflikt «hier gelöscht, dort geändert» bricht nicht mehr ab
+pureSATZ 3.9.3: sh hb.sh leseprobe (hb → l) – Hörprobe aus genau den Leseprobe-Seiten, MP3 + M4B mit Kapiteln, Abspann HOERPROBE_ABSPANN
