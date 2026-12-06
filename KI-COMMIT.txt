@@ -1,1 +1,1 @@
-pureSATZ 3.9.5: gezielte Pausen [pause] in der Aussprache-Liste (AZURE_EXTRAPAUSE) statt allgemeiner Regel
+pureSATZ 3.9.6: Doku und Webseite – Hörbuch läuft auf Linux, Mac und Windows (nicht mehr «nur Linux»)

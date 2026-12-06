@@ -49,8 +49,9 @@ Die Skripte dahinter: `bash pc-einrichten/linux-einrichten.sh` · `bash pc-einri
 `pc-einrichten\win-einrichten.bat` (ohne Angabe: der ganze Ablauf; `--technik` bzw. `--extras` nur diese Teile auf Linux/Mac).
 Die Schritte unten sind dasselbe von Hand.
 
-**Hörbuch (nur Linux, freiwillig):** braucht ein kostenloses Azure-Konto, `sudo apt install ffmpeg mpv` und den
-Schlüssel in `~/.bashrc` – alles in der Hilfe «Hörbuch: Einrichten». Im Menü `hb`.
+**Hörbuch (Linux, Mac, Windows, freiwillig):** braucht ein kostenloses Azure-Konto und ffmpeg (Linux `sudo apt install
+ffmpeg mpv` · Mac `brew install ffmpeg mpv` oder `sudo port install ffmpeg mpv` · Windows `winget install Gyan.FFmpeg`);
+den Schlüssel gibst du im Menü ein (`hb` → `s`) – alles in der Hilfe «Hörbuch: Einrichten». Im Menü `hb`.
 Für die Fremdwörter-Prüfung (`hb` → `u`) zusätzlich die Wörterbücher:
 `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` (`hb` → `c` prüft sie).
 

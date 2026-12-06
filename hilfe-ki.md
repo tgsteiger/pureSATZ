@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 3.9.5
+# pureSATZ Hilfe · pureSATZ · Motor 3.9.6
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -2072,7 +2072,7 @@ Buchprojekte/
 
 Mac: Terminal öffnen (Cmd+Leertaste, «Terminal», Enter), `sh ` tippen, `START-Mac-imTerminal.sh` ins Fenster ziehen, Enter. (Ein Doppelklick geht nicht: der Mac sperrt heruntergeladene Startdateien; der Start hebt die Sperre auf.) Im Buchordner öffnet `Terminal hier` (Windows, Mac) per Doppelklick das Befehlsfenster genau dort. Die Skripte dahinter: `bash pc-einrichten/linux-einrichten.sh` · `bash pc-einrichten/mac-einrichten.sh` · `pc-einrichten\win-einrichten.bat` (ohne Angabe: der ganze Ablauf; `--technik` bzw. `--extras` nur diese Teile auf Linux/Mac). Die Schritte unten sind dasselbe von Hand.
 
-Hörbuch (nur Linux, freiwillig): braucht ein kostenloses Azure-Konto, `sudo apt install ffmpeg mpv` und den Schlüssel in `~/.bashrc` – alles in der Hilfe «Hörbuch: Einrichten». Im Menü `hb`. Für die Fremdwörter-Prüfung (`hb` → `u`) zusätzlich die Wörterbücher: `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` (`hb` → `c` prüft sie).
+Hörbuch (Linux, Mac, Windows, freiwillig): braucht ein kostenloses Azure-Konto und ffmpeg (Linux `sudo apt install ffmpeg mpv` · Mac `brew install ffmpeg mpv` oder `sudo port install ffmpeg mpv` · Windows `winget install Gyan.FFmpeg`); den Schlüssel gibst du im Menü ein (`hb` → `s`) – alles in der Hilfe «Hörbuch: Einrichten». Im Menü `hb`. Für die Fremdwörter-Prüfung (`hb` → `u`) zusätzlich die Wörterbücher: `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` (`hb` → `c` prüft sie).
 
 Ghostscript (freiwillig): nur nötig, wenn eine Druckerei CMYK verlangt (z. B. tredition, `{farbmodus}: cmyk` in der Druckdatei). Die Einrichte-Skripte fragen danach. Von Hand: Linux `sudo apt install ghostscript` · Mac: siehe «Mac: Zusatzprogramme» unten · Windows `winget install ArtifexSoftware.GhostScript`. Ohne Ghostscript bleiben die Druckdateien RGB.
 

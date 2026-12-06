@@ -3,6 +3,9 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.6 (Dezember 2026) – Doku: Hörbuch auf allen Systemen
+- INSTALLATION, Webseite (docs) und readme4ki: Hörbuch läuft auf Linux, Mac und Windows – nicht mehr «nur Linux».
+
 ## 3.9.5 (Dezember 2026) – Pausen gezielt statt überall
 - Hörbuch: gezielte Pausen nur im Hörbuch – `[pause]` im Ersatz einer Zeile der Aussprache-Liste (Länge `AZURE_EXTRAPAUSE`
   in `audio.conf`, Standard 2000ms) oder `[pause 3s]`. Beispiel:
