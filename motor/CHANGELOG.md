@@ -10,6 +10,9 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
   (`HOERPROBE_ABSPANN` in `audio.conf`, Azure mit der Buchstimme; ohne Schlüssel ohne Abspann).
 - Ergebnis in `audio/verkauf/`: `<Buch>-Hoerprobe.mp3` (PAKET_KBIT, Mono, Cover) und `<Buch>-Hoerprobe.m4b` mit Kapitelmarken.
   Vorher: `sh build.sh leseprobe` und alles vertont (`hb` → `v`).
+- Hörbuch-Text: `·` zwischen Wörtern und ein Zeilenumbruch ohne Satzzeichen (`\` in der MD) werden zum Satzende – die
+  Stimme macht dort eine Pause statt durchzulesen («Leben 1.0 der Suchende · Leben 2.0 …»). Gilt für neu vertonte Kapitel
+  (z. B. `sh hb.sh 0002`).
 
 ## 3.9.2 (Dezember 2026) – Abgleich: alte Kopien und gelöschte Dateien
 - `sh sync.sh` merkt sich pro Computer, in welchem Ordner ein Buch liegt (`~/.config/pureSATZ/sync-ordner.txt`). Läuft der
