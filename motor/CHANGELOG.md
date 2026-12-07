@@ -3,6 +3,12 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.22 (Dezember 2026) – Menü hb mit Kürzeln
+- Menü `hb`: Kürzel mit zwei Buchstaben, nach Gruppen – Hören `hp` `hw` `hk` `hu` · Vertonen `vf` `vp` `vk` `vt` `va` ·
+  Weitergeben `pa` `pr` `pl` · Fassung `pb` (Version Probe ↔ Buch, vorher «Umfang») `fs` (Stufe F0 ↔ S0) `sv` (S0-Verkauf) ·
+  `ei` `az`. Die alten Einzelbuchstaben gehen weiter. Meldungen und Hilfe nennen die neuen Kürzel.
+- Nach der Hörprüfung: «jetzt vertonen + prüfen (vp, F0, nur geänderte Kapitel)? [J/n]».
+
 ## 3.9.21 (Dezember 2026) – Hörprüfung: Server bleibt · Filter «nur diese»
 - Hörprüfung: Server blieb nach 💾 nicht immer offen («Failed to fetch», Mithören ging nicht) – behoben: die Seite
   meldet sich nach dem Laden («da»), erst wenn das ausbleibt, beendet sich der Server.

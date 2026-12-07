@@ -626,25 +626,25 @@ def hoerbuch_schritt(H, audio, hb):
     k_ = kopf("Hörbuch", f"{name} · {c.get('AZURE_RATE', '')} · {c.get('MP3_KBIT', '128')} kbit · {um.capitalize()} · {st}")
     i_ = k_.rfind(f" {st} ")                          # erst nach dem Ausrichten färben (Farbcodes haben keine Breite)
     print("\n" + (k_[:i_ + 1] + FETT(st) + k_[i_ + 1 + len(st):] if FARBIG and i_ > 0 else k_))
-    spalten_zeigen([("Probieren", [("p", "Probe hören (probe.txt)"), ("w", "Wörter hören (KLINGEN FALSCH)"),
-                                   ("u", "Hörprüfung: hören + korrigieren"),
-                                   ("b", "abhören: Fehler im Ton finden")]),
-                    ("Hörbuch", [("a", "alles: Texte → vertonen → abhören → Paket"),
-                                 ("t", "Texte aus dem Buch (zeigt Geänderte)"), ("v", "vertonen: was fehlt + geändert"),
-                                 ("g", "vertonen + abhören → prüfen " + ROT(f"· {warten} Kap. warten") if warten
-                                  else "vertonen + abhören gleichzeitig → prüfen"),
-                                 ("k", "vertonen: Kapitel auswählen …")]),
-                    ("Weitergeben", [("d", "Verkauf: alles automatisch mit S0"),
-                                     ("f", "fertiges Paket: Standard + HiFi"), ("r", "Hörprobe (verkauf/)"),
-                                     ("l", "Hörprobe = Leseprobe (MP3 + M4B)")]),
-                    ("Bearbeiten · Ordner", [("e", "Wörter · Probe · Einstellungen"), ("s", "Azure-Schlüssel eingeben"),
-                                             ("x", "Azure: " + " ↔ ".join(gold(t) if t[:2] == st else t
-                                                                          for t in ("F0 gratis", "S0 bezahlt"))),
-                                             ("n", "Umfang: " + " ↔ ".join(gold(t) if t.lower() == um else t
-                                                                           for t in ("Probe", "Buch"))),
-                                             ("$", "Terminal in audio/"), ("o", "Ordner audio/ öffnen")])],
+    spalten_zeigen([("Hören", [("hp", "Probe hören (probe.txt)"), ("hw", "Wörter hören (KLINGEN FALSCH)"),   # 3.9.22: Kürzel
+                               ("hk", "abhören: Fehler im Ton finden"), ("hu", "Hörprüfung: hören + korrigieren")]),
+                    ("Vertonen", [("vf", "vertonen: neu + geändert"),
+                                  ("vp", "vertonen + prüfen " + ROT(f"· {warten} warten") if warten else "vertonen + prüfen"),
+                                  ("vk", "vertonen: Kapitel wählen …"), ("vt", "Texte aus dem Buch"),
+                                  ("va", "alles: Texte → … → Paket")]),
+                    ("Weitergeben", [("pa", "Paket: Standard + HiFi"), ("pr", "Hörprobe (verkauf/)"),
+                                     ("pl", "Hörprobe = Leseprobe (MP3 + M4B)")]),
+                    ("Fassung · Einstellungen", [("pb", "Version: " + " ↔ ".join(gold(t) if t.lower() == um else t
+                                                                               for t in ("Probe", "Buch"))),
+                                                 ("fs", "Stufe: " + " ↔ ".join(gold(t) if t[:2] == st else t
+                                                                             for t in ("F0 gratis", "S0 bezahlt"))),
+                                                 ("sv", "S0-Verkauf: alles automatisch"),
+                                                 ("ei", "Einstellungen · Wörter · Probe"), ("az", "Azure-Schlüssel"),
+                                                 ("$", "Terminal in audio/"), ("o", "Ordner audio/ öffnen")])],
                    "h hilfe · c prüfen · ↵ zurück")
     k = frage(" Wahl: ").lower()
+    k = {"hp": "p", "hw": "w", "hk": "b", "hu": "u", "vf": "v", "vp": "g", "vk": "k", "vt": "t", "va": "a",   # 3.9.22:
+         "pa": "f", "pr": "r", "pl": "l", "pb": "n", "fs": "x", "sv": "d", "ei": "e", "az": "s"}.get(k, k)  # alte Tasten gehen weiter
     if k in ("", "z"):
         return False
     if k == "q":
@@ -661,10 +661,10 @@ def hoerbuch_schritt(H, audio, hb):
         d = [p for p in neu(muster) if os.path.getmtime(p) >= seit - 1]
         if d:
             H.oeffnen(d[-1], abspielen=True)          # mpv, sonst Standard-Player
-    def g_lauf(t_):                                   # 3.9.17: hb → g als Funktion (K3: nach Korrekturen nochmals)
+    def g_lauf(t_):                                   # 3.9.17: hb → vp als Funktion (K3: nach Korrekturen nochmals)
         """Vertonen + abhören gleichzeitig, dann Hörprüfung. True = dort gespeichert und «nochmals» gewählt."""
         if H.umfang_jetzt() == "probe" and not H.leseprobe_pdf():   # 3.9.14 (E2): hier fragen, nicht im Hintergrund
-            print(" " + ROT("✗ Umfang Probe braucht die Leseprobe") + GRAU(" – sh build.sh leseprobe oder n = Buch"))
+            print(" " + ROT("✗ Version Probe braucht die Leseprobe") + GRAU(" – sh build.sh leseprobe oder n = Buch"))
             return False
         log = os.path.join(audio, "abhoeren.log")
         ab = subprocess.Popen(hb + ["abhoeren", "folgen"], cwd=BASE, stdout=open(log, "w", encoding="utf-8"),
@@ -685,7 +685,7 @@ def hoerbuch_schritt(H, audio, hb):
             ab.terminate()
             ab.wait()
         if H.umfang_jetzt() == "probe":               # 3.9.14 (U3): Probe → gleich die Hörprobe, spielt ab
-            print(" Umfang Probe → Hörprobe aus der Leseprobe:")
+            print(" Version Probe → Hörprobe aus der Leseprobe:")
             seit = time.time()
             if lauf(hb + ["leseprobe"]) == 0:
                 neu_ = sorted(glob.glob(os.path.join(audio, "verkauf", "*-Hoerprobe.mp3")), key=os.path.getmtime)
@@ -701,7 +701,7 @@ def hoerbuch_schritt(H, audio, hb):
         lauf(hb + ["fremd", "server"])
         if not any(os.path.getmtime(f) > seit for f in glob.glob(os.path.join(audio, "aussprache*.txt"))):
             return False
-        return frage(f" Korrekturen gespeichert – Ton jetzt neu machen (hb → g, {H.stufe_jetzt()})? [J/n]: ").lower() \
+        return frage(f" Korrekturen gespeichert – jetzt vertonen + prüfen (vp, {H.stufe_jetzt()}, nur geänderte Kapitel)? [J/n]: ").lower() \
             not in ("n", "nein", "z", "q")
     if k == "p":
         print(" Probe: liest audio/probe.txt vor und spielt sie ab (neue Datei probe-….mp3).")
@@ -724,7 +724,7 @@ def hoerbuch_schritt(H, audio, hb):
         if r_ == 0 and neu_ and neu_ != H.stimme_name(c.get("AZURE_STIMME", "1")) and \
                 frage(f" {neu_} als Standard-Stimme? [j/N]: ").lower() in ("j", "ja", "y"):
             H.conf_setzen("AZURE_STIMME", s_ if s_ in ("1", "2") else neu_,
-                          "1/2 = Favorit oder ganzer Name – hb → p → l zeigt alle")
+                          "1/2 = Favorit oder ganzer Name – hb → hp → l zeigt alle")
             alt_, neu_a = (os.path.join(audio, f"aussprache-{H.kurzname(x)}.txt") for x in (H.stimme_name(c.get("AZURE_STIMME", "1")), neu_))
             if not os.path.exists(neu_a) and os.path.exists(alt_) and \
                     frage(f" Aussprache-Liste von {os.path.basename(alt_)} übernehmen? [J/n]: ").lower() not in ("n", "nein"):
@@ -783,7 +783,7 @@ def hoerbuch_schritt(H, audio, hb):
                 abspielen("verkauf/" + os.path.basename(neu[-1]), seit)
     elif k == "x":
         H.stufe([])
-    elif k == "n":                                    # 3.9.14: Umfang Probe ↔ Buch
+    elif k == "n":                                    # 3.9.14: Version Probe ↔ Buch
         H.umfang([])
     elif k == "d":                                    # 3.9.14: Monsterjob Verkauf (verkauf.py)
         print(" Verkauf in einem Rutsch: prüft F0 → S0 → vertonen + abhören → Pakete → Hörprobe → Bilder → hochladen.")
@@ -1310,7 +1310,8 @@ def spalten_zeigen(spalten, weiteres, fliessend=False):
         spalten = []
     for (t1, z1), (t2, z2) in zip(spalten[0::2], spalten[1::2]):     # Gruppen paarweise nebeneinander
         print(f" {linie(t1)}   {linie(t2, 29)}")                  # rechte Linie endet bei RAND
-        for a, b in zip(z1 + [("", "")] * 3, z2 + [("", "")] * 3):
+        n_ = max(len(z1), len(z2))                                     # 3.9.22: längere Spalte ganz zeigen
+        for a, b in zip(z1 + [("", "")] * (n_ - len(z1)), z2 + [("", "")] * (n_ - len(z2))):
             if a[0] or b[0]:
                 print((f"  {taste(a[0])}{a[1]:<33}" + (f"{taste(b[0])}{zweite(b[1])}" if b[0] else "")).rstrip())
     print(f" {GRAU('──')} Weiteres {GRAU('─' * (RAND - 13))}")       # wie die anderen Gruppen

@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 3.9.21
+# pureSATZ Hilfe · pureSATZ · Motor 3.9.22
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1176,14 +1176,14 @@ Das E-Book ist für alle Shops dasselbe – nur der Druck ist plattformabhängig
 
 ## Hörbuch: Ablauf
 
-0 · Einmalig – Azure-Schlüssel eingeben (`hb` → `s`) und prüfen (`hb` → `c`), siehe «Einrichten». Für den Verkauf das Hörbuch mit dem bezahlten Azure-Tarif erstellen: zweiter Schlüssel (`hb` → `s` → `2`), dann `hb` → `x` auf S0 (siehe «Azure gratis oder bezahlt»).
+0 · Einmalig – Azure-Schlüssel eingeben (`hb` → `az`) und prüfen (`hb` → `c`), siehe «Einrichten». Für den Verkauf das Hörbuch mit dem bezahlten Azure-Tarif erstellen: zweiter Schlüssel (`hb` → `az` → `2`), dann `hb` → `fs` auf S0 (siehe «Azure gratis oder bezahlt»).
 
 1 · Buch schreiben oder ändern – wie immer in der Buch-MD.
 
 2 · Hörbuch erstellen – alles in einem (Texte → vertonen → Paket → Hörprobe):
 
 ```
-sh menu.sh → hb → a               # Menü
+sh menu.sh → hb → va               # Menü
 sh build.sh hoerbuch              # Terminal im Buchordner
 cd audio && sh hb.sh komplett     # Terminal im Ordner audio/
 ```
@@ -1201,10 +1201,10 @@ Nach einer Änderung im Buch einfach Schritt 2 wiederholen: Nur Geänderte werde
 
 Empfohlen ab 3.9.14 – von der Hörprobe bis zum Verkauf:
 
-- Probe (`hb` → `n`, neue Bücher starten so): `hb` → `g` vertont und hört nur die Kapitel der Leseprobe ab und spielt gleich die Hörprobe – in wenigen Minuten statt Stunden.
-- Korrigieren in der Hörprüfung (`hb` → `u`): Wort anklicken → ✎ richtig hinschreiben → hören → 💾 speichern.
-- Buch (`hb` → `n`): `hb` → `g` vertont den Rest (die Probe-Kapitel bleiben), dann 2. wiederholen, bis die Liste leer ist. Alles mit F0 – gratis.
-- Verkauf (`hb` → `d`): S0, Pakete, Hörprobe, Shop-Bilder und Hochladen in einem Rutsch (siehe «Weitergeben»).
+- Probe (`hb` → `pb`, neue Bücher starten so): `hb` → `vp` vertont und hört nur die Kapitel der Leseprobe ab und spielt gleich die Hörprobe – in wenigen Minuten statt Stunden.
+- Korrigieren in der Hörprüfung (`hb` → `hu`): Wort anklicken → ✎ richtig hinschreiben → hören → 💾 speichern.
+- Buch (`hb` → `pb`): `hb` → `vp` vertont den Rest (die Probe-Kapitel bleiben), dann 2. wiederholen, bis die Liste leer ist. Alles mit F0 – gratis.
+- Verkauf (`hb` → `sv`): S0, Pakete, Hörprobe, Shop-Bilder und Hochladen in einem Rutsch (siehe «Weitergeben»).
 
 ## Hörbuch: Was es braucht
 
@@ -1212,69 +1212,72 @@ Aus dem Buch ein Hörbuch machen: eine MP3 pro Kapitel, vorgelesen von einer KI-
 
 - Ein kostenloses Azure-Konto (Tarif F0: 0,5 Mio. Zeichen pro Monat gratis – ein Buch hat etwa 80'000; darüber blockiert Azure, es entstehen keine Kosten).
 - ffmpeg (Pflicht), das Azure-Paket für Python – `hb` → `c` prüft alles. mpv (zum Anhören) ist freiwillig – ohne mpv öffnet sich der Standard-Player.
-- Für die Fremdwörter (`hb` → `u`, freiwillig): hunspell mit Wörterbüchern – Linux `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES` (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
-- Fürs Abhören (`hb` → `b`, freiwillig): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew). Auf dem Mac nimmt pureSATZ MacPorts, wenn installiert, sonst Homebrew – fest pro Computer: Zeile `MAC_PAKETE="port"` (oder `"brew"`) in `~/.config/pureSATZ/pureSATZ.conf`; `hb` → `c` zeigt, was gilt. Lädt beim ersten Mal ein Sprachmodell.
+- Für die Fremdwörter (`hb` → `hu`, freiwillig): hunspell mit Wörterbüchern – Linux `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES` (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
+- Fürs Abhören (`hb` → `hk`, freiwillig): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew). Auf dem Mac nimmt pureSATZ MacPorts, wenn installiert, sonst Homebrew – fest pro Computer: Zeile `MAC_PAKETE="port"` (oder `"brew"`) in `~/.config/pureSATZ/pureSATZ.conf`; `hb` → `c` zeigt, was gilt. Lädt beim ersten Mal ein Sprachmodell.
 - Einmalig etwa 30 Minuten zum Einrichten.
 
 ## Hörbuch: Einrichten (einmalig)
 
 - portal.azure.com → Konto anlegen → «Speech-Dienst» (Speech service) erstellen: Tarif F0, Region z. B. `switzerlandnorth`. Unter «Schlüssel und Endpunkt» Schlüssel 1 kopieren.
 - ffmpeg und mpv: Linux `sudo apt install ffmpeg mpv` · Mac `brew install ffmpeg mpv` oder mit MacPorts `sudo port install ffmpeg mpv` (Intel-Mac: MacPorts, Homebrew baut dort nichts mehr) · Windows `winget install Gyan.FFmpeg` (mpv freiwillig: `winget install shinchiro.mpv`), danach Terminal neu öffnen.
-- Im Menü `hb` → `s`: Schlüssel einfügen (Rechtsklick → Einfügen, es erscheint nichts), Region bestätigen. Er kommt nur in `~/.config/pureSATZ/azure.conf` (auf jedem Computer einmal) – nie in eine Datei im Buch und nie zu GitHub. Ein alter Schlüssel in `~/.bashrc` (bis 3.8) gilt weiter, bis du einen neuen eingibst.
+- Im Menü `hb` → `az`: Schlüssel einfügen (Rechtsklick → Einfügen, es erscheint nichts), Region bestätigen. Er kommt nur in `~/.config/pureSATZ/azure.conf` (auf jedem Computer einmal) – nie in eine Datei im Buch und nie zu GitHub. Ein alter Schlüssel in `~/.bashrc` (bis 3.8) gilt weiter, bis du einen neuen eingibst.
 - `hb` → `c` prüft alles und installiert das Azure-Paket.
-- Für den Verkauf (später): eine zweite Speech-Ressource mit Tarif S0 anlegen, deren Schlüssel mit `hb` → `s` → `2` eingeben. Umschalten mit `hb` → `x` (siehe «Azure gratis oder bezahlt»).
+- Für den Verkauf (später): eine zweite Speech-Ressource mit Tarif S0 anlegen, deren Schlüssel mit `hb` → `az` → `2` eingeben. Umschalten mit `hb` → `fs` (siehe «Azure gratis oder bezahlt»).
 
-Beim ersten `hb` entsteht der Ordner `audio/` mit `audio.conf`, `aussprache-ollie.txt`, `probe.txt`, `hb.sh` und `hb.bat`. Danach zum Ausprobieren: `hb` → `p` (Probe) und `hb` → `w` (Wörter).
+Beim ersten `hb` entsteht der Ordner `audio/` mit `audio.conf`, `aussprache-ollie.txt`, `probe.txt`, `hb.sh` und `hb.bat`. Danach zum Ausprobieren: `hb` → `hp` (Probe) und `hb` → `hw` (Wörter).
 
 ## Hörbuch: Das Menü hb
 
+Ab 3.9.22 haben alle Punkte Kürzel mit zwei Buchstaben, nach Gruppen: h… hören, v… vertonen, p… weitergeben. Die alten Einzelbuchstaben (`p`, `u`, `g` …) gehen weiter.
+
 ```
- Mein-Buch · pureSATZ 3.9.16 › Hörbuch  Ollie · -8% · 192 kbit · Probe · F0
- ── Probieren ─────────────────────   ── Hörbuch ───────────────────────
-  p  Probe hören (probe.txt)          a  alles: Texte → vertonen → abhören → Paket
-  w  Wörter hören (KLINGEN FALSCH)    t  Texte aus dem Buch (zeigt Geänderte)
-  u  Hörprüfung: hören + korrigieren  v  vertonen: was fehlt + geändert
-  b  abhören: Fehler im Ton finden    g  vertonen + abhören gleichzeitig → prüfen
-                                      k  vertonen: Kapitel auswählen …
- ── Weitergeben ───────────────────   ── Bearbeiten · Ordner ──────────
-  d  Verkauf: alles automatisch mit S0  e  Wörter · Probe · Einstellungen
-  f  fertiges Paket: Standard + HiFi  s  Azure-Schlüssel eingeben
-  r  Hörprobe (verkauf/)              x  Azure: F0 gratis ↔ S0 bezahlt
-  l  Hörprobe = Leseprobe             n  Umfang: Probe ↔ Buch
+ Mein-Buch · pureSATZ 3.9.22 › Hörbuch  Ollie · -8% · 192 kbit · Buch · F0
+ ── Hören ─────────────────────────   ── Vertonen ─────────────────────
+  hp Probe hören (probe.txt)          vf vertonen: neu + geändert
+  hw Wörter hören (KLINGEN FALSCH)    vp vertonen + prüfen · 7 warten
+  hk abhören: Fehler im Ton finden    vk vertonen: Kapitel wählen …
+  hu Hörprüfung: hören + korrigieren  vt Texte aus dem Buch
+                                      va alles: Texte → … → Paket
+ ── Weitergeben ───────────────────   ── Fassung · Einstellungen ──────
+  pa Paket: Standard + HiFi           pb Version: Probe ↔ Buch
+  pr Hörprobe (verkauf/)              fs Stufe: F0 gratis ↔ S0 bezahlt
+  pl Hörprobe = Leseprobe (MP3 + M4B) sv S0-Verkauf: alles automatisch
+                                      ei Einstellungen · Wörter · Probe
+                                      az Azure-Schlüssel
                                       $  Terminal in audio/
                                       o  Ordner audio/ öffnen
  ── Weiteres:  h hilfe · c prüfen · ↵ zurück
 ```
 
-Taste | Was passiert
-`p` | `audio/probe.txt` vorlesen – fragt Stimme (Enter = eingestellt, `1`/`2` = Favorit, `l` = alle Stimmen von Azure mit ♀/♂, Nummer oder Name) und Tempo, spielt gleich ab. Danach: «als Standard-Stimme? [j/N]» (siehe «Andere Stimme»)
-`w` | Wörter unter `## KLINGEN FALSCH` vorlesen: Original, kurze Pause, Aussprache – spielt gleich ab
-`u` | Hörprüfung (Seite im Browser): Fremdwörter und Abgehörtes ansehen, anhören, korrigieren (siehe «Hörbuch: Fremdwörter» und «Abhören»). Zurück ins Menü: Ctrl+C
-`b` | abhören: Whisper schreibt die MP3 zurück in Text und vergleicht mit dem Buch → Liste `audio/hoerpruefung.md`, danach die Prüfseite (siehe «Hörbuch: Abhören»)
-`g` | vertonen + abhören gleichzeitig: Whisper nimmt jedes Kapitel, sobald es fertig vertont ist; am Schluss die Prüfseite. Bei Umfang Probe vorher die Hörprobe, sie spielt gleich ab
-`n` | Umfang Probe ↔ Buch (3.9.14): Probe = vertonen und abhören nur die Kapitel der Leseprobe (fehlt sie: «Leseprobe jetzt bauen? [J/n]»). Steht oben in der Kopfzeile
-`d` | Verkauf, alles automatisch (3.9.14): siehe «Hörbuch: Weitergeben»
-`a` | alles in einem: Texte → vertonen → abhören (nur neue MP3, ohne Whisper übersprungen) → Paket → Hörprobe. Fragt das Tempo, hält beim ersten Fehler an, spielt am Schluss die Hörprobe
-`t` | Texte aus der Buch-MD → `audio/txt-md/`. Nur geänderte werden ersetzt, die Liste steht danach da. Fragt dann «Jetzt vertonen?» (Enter = ja)
-`v` | vertonen: MP3 für Kapitel ohne MP3 oder mit geändertem Text (Fingerabdruck in `texte.json`, ab 3.9.9 – das Datum zählt nicht mehr). Fertige bleiben. Fragt das Tempo. Abbruch = nochmals `v`
-`k` | Kapitel vertonen: zeigt die Kapitel mit Kürzel, dann z. B. `0603,0605` oder `06` (ganzer Teil 6) und das Tempo – immer neu, MP3 wird ersetzt
-`f` | Paket zum Weitergeben → `audio/verkauf/<Buch>-Hoerbuch_<Zeit>.zip` (siehe «Hörbuch: Weitergeben»)
-`r` | Hörprobe → `audio/verkauf/hoerprobe.mp3`, spielt gleich ab. `v` = Vergleich: dieselbe Stelle als 96, 128 und 192 kbit
-`e` | öffnet `aussprache-<stimme>.txt`, `probe.txt` oder `audio.conf` im Editor
-`s` | Azure-Schlüssel und Region eingeben (→ `~/.config/pureSATZ/azure.conf`, gilt sofort): `1` = F0 gratis, `2` = S0 bezahlt
-`x` | Azure umschalten: F0 gratis ↔ S0 bezahlt. Was gilt, ist gold – oben in der Kopfzeile und in dieser Zeile; dazu in jeder Lauf-Linie
-`$` | Terminal im Ordner `audio/` – dort `sh hb.sh` zeigt alle Befehle
-`o` · `h` · `c` | Ordner `audio/` öffnen · diese Hilfe · Azure-Paket, Schlüssel, ffmpeg prüfen
+Kürzel | alt | Was passiert
+`hp` | `p` | `audio/probe.txt` vorlesen – fragt Stimme (Enter = eingestellt, `1`/`2` = Favorit, `l` = alle Stimmen von Azure mit ♀/♂, Nummer oder Name) und Tempo, spielt gleich ab. Danach: «als Standard-Stimme? [j/N]» (siehe «Andere Stimme»)
+`hw` | `w` | Wörter unter `## KLINGEN FALSCH` vorlesen: Original, kurze Pause, Aussprache – spielt gleich ab
+`hk` | `b` | abhören: Whisper schreibt die MP3 zurück in Text und vergleicht mit dem Buch → Liste `audio/hoerpruefung.md`, danach die Hörprüfung (siehe «Hörbuch: Abhören»)
+`hu` | `u` | Hörprüfung (Seite im Browser): Fremdwörter und Abgehörtes ansehen, anhören, korrigieren (siehe «Hörbuch: Fremdwörter» und «Abhören»). Zurück ins Menü: Tab schliessen oder Ctrl+C
+`vf` | `v` | vertonen: MP3 für Kapitel ohne MP3 oder mit geändertem Text oder neuer Regel (Fingerabdruck in `texte.json`). Fertige bleiben. Fragt das Tempo. Abbruch = nochmals `vf`
+`vp` | `g` | vertonen + prüfen – der Normalfall beim Korrigieren: vertont wie `vf` und hört gleichzeitig ab, am Schluss die Hörprüfung. Rot «· 7 warten» = so viele Kapitel haben neue Regeln. Bei Version Probe vorher die Hörprobe
+`vk` | `k` | Kapitel vertonen: zeigt die Kapitel mit Kürzel, dann z. B. `0603,0605` oder `06` (ganzer Teil 6) und das Tempo – immer neu, MP3 wird ersetzt
+`vt` | `t` | Texte aus der Buch-MD → `audio/txt-md/`. Nur geänderte werden ersetzt, die Liste steht danach da. Fragt dann «Jetzt vertonen?» (Enter = ja)
+`va` | `a` | alles in einem: Texte → vertonen → abhören → Paket → Hörprobe. Fragt das Tempo, hält beim ersten Fehler an
+`pa` | `f` | Paket zum Weitergeben → `audio/verkauf/` (siehe «Hörbuch: Weitergeben»)
+`pr` | `r` | Hörprobe → `audio/verkauf/hoerprobe.mp3`, spielt gleich ab. `v` = Vergleich: dieselbe Stelle als 96, 128 und 192 kbit
+`pl` | `l` | Hörprobe = genau die Leseprobe, aus den fertigen MP3 (MP3 + M4B)
+`pb` | `n` | Version Probe ↔ Buch (3.9.14): Probe = vertonen und abhören nur die Kapitel der Leseprobe (fehlt sie: «Leseprobe jetzt bauen? [J/n]»). Steht oben in der Kopfzeile
+`fs` | `x` | Stufe F0 gratis ↔ S0 bezahlt. Was gilt, ist gold – oben in der Kopfzeile und in dieser Zeile
+`sv` | `d` | S0-Verkauf, alles automatisch (3.9.14): siehe «Hörbuch: Weitergeben»
+`ei` | `e` | öffnet `aussprache-<stimme>.txt`, `probe.txt` oder `audio.conf` im Editor
+`az` | `s` | Azure-Schlüssel und Region eingeben (→ `~/.config/pureSATZ/azure.conf`, gilt sofort): `1` = F0 gratis, `2` = S0 bezahlt
+`$` · `o` · `h` · `c` |  | Terminal in `audio/` · Ordner öffnen · diese Hilfe · Azure-Paket, Schlüssel, ffmpeg prüfen
 
 Oben steht, wo du bist (› Hörbuch) und was gerade gilt: Stimme, Tempo, Qualität (aus `audio.conf`). Das Menü bleibt offen, bis Enter (oder `z`) – nach einem Lauf bleiben die Meldungen stehen. Bei jeder Frage (Stimme, Tempo, Kürzel, Weiter?) heisst `z` zurück.
 
-`v` oder `k`? `v` schaut selbst, was fehlt oder sich geändert hat – der Normalfall. `k` macht genau die Kapitel, die du nennst, auch wenn sie aktuell sind – zum Vergleichen (anderes Tempo) oder nach einer neuen Aussprache-Regel.
+`vf` oder `vk`? `vf` schaut selbst, was fehlt oder sich geändert hat – der Normalfall. `vk` macht genau die Kapitel, die du nennst, auch wenn sie aktuell sind – zum Vergleichen (anderes Tempo) oder nach einer neuen Aussprache-Regel.
 
 ## Hörbuch: So entsteht es
 
-- `hb` → `t` – Texte aus der Buch-MD (normale Ausgabe, mit Geschichten `@@`, Ansage am Anfang) → `audio/txt-md/`.
-- Enter (oder `hb` → `v`) – vertont alles nach `audio/mp3-md-azure-ollie-t-8-k128/`, mit Tracknummer, Titel, Album, Autor und dem Umschlag als Cover (`ausgabe-normal/…_Vorderseite.jpg`, entsteht beim Bau).
-- Anhören, Fehler notieren → Wörter verbessern (Aussprache verfeinern) → betroffene Kapitel mit `hb` → `k` neu.
+- `hb` → `vt` – Texte aus der Buch-MD (normale Ausgabe, mit Geschichten `@@`, Ansage am Anfang) → `audio/txt-md/`.
+- Enter (oder `hb` → `vf`) – vertont alles nach `audio/mp3-md-azure-ollie-t-8-k128/`, mit Tracknummer, Titel, Album, Autor und dem Umschlag als Cover (`ausgabe-normal/…_Vorderseite.jpg`, entsteht beim Bau).
+- Anhören, Fehler notieren → Wörter verbessern (Aussprache verfeinern) → betroffene Kapitel mit `hb` → `vk` neu.
 
 Der MP3-Ordner sagt, wie vertont wurde: Stimme, Tempo (`t-8` = −8 %, `t0` = normal, `t5` = +5 %) und Qualität (`k128`, `k192`). Ein anderes Tempo oder eine andere Qualität ergibt einen eigenen Ordner – der alte bleibt. Aufs Handy: den MP3-Ordner kopieren.
 
@@ -1283,7 +1286,7 @@ Der MP3-Ordner sagt, wie vertont wurde: Stimme, Tempo (`t-8` = −8 %, `t0` = no
 Du hast im Buch etwas korrigiert, z. B. in zwei Kapiteln. So kommen nur diese ins Hörbuch:
 
 - Buch-MD speichern.
-- `hb` → `t` → Enter. Danach steht da: «Geändert: 2 Kapitel – 06.03.00_…, 06.05.00_…».
+- `hb` → `vt` → Enter. Danach steht da: «Geändert: 2 Kapitel – 06.03.00_…, 06.05.00_…».
 - «Jetzt vertonen?» → Enter. Nur diese zwei MP3 werden neu gemacht – mit den Einstellungen aus `audio.conf` (Stimme, Tempo, Pausen, Aussprache), also gleich wie die anderen. Anhören: die `mpv …`-Zeilen stehen da.
 
 Im Terminal (`hb` → `$`): `sh hb.sh texte` und dann `sh hb.sh vertonen`.
@@ -1293,9 +1296,9 @@ Im Terminal (`hb` → `$`): `sh hb.sh texte` und dann `sh hb.sh vertonen`.
 ## Hörbuch: Anderes Tempo ausprobieren
 
 Was du willst | Tasten
-2 Kapitel mit −5 % zum Vergleichen | `hb` → `k` → `0603,0605` → Tempo `-5%` → Ordner `…-t-5-k128/`
-ganzes Buch mit −5 % | `hb` → `v` → Tempo `-5%` – der neue Ordner ist leer, also entsteht alles
-−5 % als neuer Standard | `hb` → `e` → Einstellungen → `AZURE_RATE="-5%"`
+2 Kapitel mit −5 % zum Vergleichen | `hb` → `vk` → `0603,0605` → Tempo `-5%` → Ordner `…-t-5-k128/`
+ganzes Buch mit −5 % | `hb` → `vf` → Tempo `-5%` – der neue Ordner ist leer, also entsteht alles
+−5 % als neuer Standard | `hb` → `ei` → Einstellungen → `AZURE_RATE="-5%"`
 
 Vergleichen: gleiche Datei in beiden Ordnern anhören, z. B. `mpv mp3-md-azure-ollie-t-8-k128/06.03*` und `mpv mp3-md-azure-ollie-t-5-k128/06.03*`. Der Ordner, der nicht mehr gebraucht wird, kann weg.
 
@@ -1309,15 +1312,15 @@ Zeile | Wirkung
 `AZURE_ANSAGE="…"` | Ansage am Anfang (`00.00.00_Ansage.mp3`) mit `{titel}`, `{untertitel}`, `{autor}`, `{jahr}`; leer = keine
 `MP3_KBIT="128"` | `128` = Test · `192` = für Plattformen: 44,1 kHz, Lautstärke angeglichen, eigener Ordner `…-k192`
 `ALBUM`, `ARTIST`, `COVER` | leer = aus dem Buch bzw. Umschlag vorne
-`AZURE_STUFE="F0"` | `F0` = gratis (Test) · `S0` = bezahlt (Verkauf). Umschalten: `hb` → `x`
+`AZURE_STUFE="F0"` | `F0` = gratis (Test) · `S0` = bezahlt (Verkauf). Umschalten: `hb` → `fs`
 `AZURE_PREIS_S0="15"` | USD pro Mio. Zeichen – nur für die Kostenanzeige bei S0 (Preis im Azure-Portal prüfen)
 
 ## Hörbuch: Aussprache verfeinern
 
 Jede Stimme hat ihre Liste: `audio/aussprache-ollie.txt`, eine Zeile `Original = Aussprache`.
 
-- Neue Wörter unter `## KLINGEN FALSCH` eintragen – gern mehrere Varianten untereinander (`hb` → `e` → `w`).
-- `hb` → `w`: liest nur diesen Bereich vor (Original, kurze Pause, Aussprache) und spielt es ab.
+- Neue Wörter unter `## KLINGEN FALSCH` eintragen – gern mehrere Varianten untereinander (`hb` → `ei` → `w`).
+- `hb` → `hw`: liest nur diesen Bereich vor (Original, kurze Pause, Aussprache) und spielt es ab.
 - Die beste Variante nach `## KLINGEN GUT` verschieben, die anderen löschen. Im Buch gelten beide Bereiche.
 
 Regeln:
@@ -1339,20 +1342,20 @@ Web-Adressen | `www.thomasgsteiger.ch = w w w, Punkt, thomas gsteiger, Punkt, c 
 Zahl mit Buchstaben | `7x7 = Sieben mal Sieben` · `8ung = Achtung`
 Namen, spanisch | `Guayaquil = Guajakiil` · `Krishna Das = Krischna Daas`
 
-Ganze Sätze im Zusammenhang prüfen: in `audio/probe.txt` schreiben (`#` = Zeile aus, Leerzeile = Absatz), dann `hb` → `p`. Mehrere Probetexte: daneben `probe-namen.txt` usw., hören mit `sh hb.sh probe probe-namen.txt`.
+Ganze Sätze im Zusammenhang prüfen: in `audio/probe.txt` schreiben (`#` = Zeile aus, Leerzeile = Absatz), dann `hb` → `hp`. Mehrere Probetexte: daneben `probe-namen.txt` usw., hören mit `sh hb.sh probe probe-namen.txt`.
 
-Bewährt: zuerst alle Fremdwörter, Abkürzungen und Adressen im Buch zusammentragen (`hb` → `u`, siehe nächster Abschnitt), mit `w` anhören, dann das ganze Buch einmal hören und den Rest notieren.
+Bewährt: zuerst alle Fremdwörter, Abkürzungen und Adressen im Buch zusammentragen (`hb` → `hu`, siehe nächster Abschnitt), mit `w` anhören, dann das ganze Buch einmal hören und den Rest notieren.
 
 ## Hörbuch: Fremdwörter
 
-`hb` → `u` sucht Wörter, die das deutsche Wörterbuch nicht kennt, ein französisches, spanisches, italienisches oder englisches aber schon, und öffnet eine Prüfseite im Browser. Benachbarte Fremdwörter werden eine Gruppe («Trance Healing», «La Chaux-de-Fonds»).
+`hb` → `hu` sucht Wörter, die das deutsche Wörterbuch nicht kennt, ein französisches, spanisches, italienisches oder englisches aber schon, und öffnet eine Prüfseite im Browser. Benachbarte Fremdwörter werden eine Gruppe («Trance Healing», «La Chaux-de-Fonds»).
 
 - Einmalig die Wörterbücher: `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` (ohne: Scan nur nach Akzenten wie é, ñ).
-- `hb` → `u`. Oben die Kandidaten, darunter das ganze Buch, Fremdwörter farbig. Jedes Wort ist anklickbar, mehrere Wörter: mit der Maus markieren.
+- `hb` → `hu`. Oben die Kandidaten, darunter das ganze Buch, Fremdwörter farbig. Jedes Wort ist anklickbar, mehrere Wörter: mit der Maus markieren.
 - Pro Wort: `fr` · `en` · `es` · `it` (in dieser Sprache sprechen) · ✎ (eigene Aussprache) · ✗ deutsch (nie mehr vorschlagen) · ▶ (Korrektur anhören) · – (Entscheid weg). Nach ✎ OK oder einer Sprache spielt die Korrektur von selbst (3.9.15) – klingt es noch nicht, einfach nochmals ✎. Im Popup steht der Entscheid («→ …»).
 - 💾 speichern: Solange etwas offen ist, steht unten rot «● 1 noch nicht gespeichert» und der Knopf ist gold; danach grün «✓ gespeichert» (3.9.16). Es kommt unter `## KLINGEN FALSCH` (gleiche Wörter werden ersetzt, Sicherung `.bak`). Dann `g` – die betroffenen Kapitel kommen neu und werden gleich abgehört.
 
-Kurz: Wort anklicken → ✎ richtig hinschreiben → hören → 💾 speichern → Tab schliessen (oder Ctrl+C) → «Ton jetzt neu machen? [J/n]» ↵. Gespeicherte, noch nicht neu vertonte Stellen sind grün («wartet auf neuen Ton»), beim Kapitel steht «alter Ton – hb → g» (3.9.18). Neu vertont wird immer nur das Kapitel, in dem sich etwas geändert hat – mit der eingestellten Stufe (F0 gratis). Im Menü `hb` steht dann bei `g` rot «· 7 Kap. warten» (3.9.19). Schneller durch die Liste (3.9.20): oben in der festen Leiste auf eine Art klicken = nur diese (nochmals = alle), dann «↓ nächste Stelle» – springt im Text hin und spielt ab. Wort anklicken → ✎ korrigieren oder ✓ passt (geht gleich weiter).
+Kurz: Wort anklicken → ✎ richtig hinschreiben → hören → 💾 speichern → Tab schliessen (oder Ctrl+C) → «Ton jetzt neu machen? [J/n]» ↵. Gespeicherte, noch nicht neu vertonte Stellen sind grün («wartet auf neuen Ton»), beim Kapitel steht «alter Ton – hb → vp» (3.9.18). Neu vertont wird immer nur das Kapitel, in dem sich etwas geändert hat – mit der eingestellten Stufe (F0 gratis). Im Menü `hb` steht dann bei `g` rot «· 7 Kap. warten» (3.9.19). Schneller durch die Liste (3.9.20): oben in der festen Leiste auf eine Art klicken = nur diese (nochmals = alle), dann «↓ nächste Stelle» – springt im Text hin und spielt ab. Wort anklicken → ✎ korrigieren oder ✓ passt (geht gleich weiter).
 
 Ins Buch kommt nichts: Die Regeln gelten für jedes Vertonen, auch nach Änderungen im Buch. Ohne Server (`sh hb.sh fremd`): Seite `audio/fremdwoerter.html`, Entscheide mit 📋 kopieren und selbst einfügen.
 
@@ -1362,22 +1365,22 @@ Mithören mit Leuchtstift: ▶ mithören beim Kapitel spielt dessen MP3 (unten i
 
 ## Hörbuch: Abhören
 
-`hb` → `b` lässt Whisper (Spracherkennung, lokal, gratis) jede Kapitel-MP3 zurück in Text schreiben und vergleicht ihn mit dem Buch. So findest du Fehler, ohne das ganze Buch anzuhören:
+`hb` → `hk` lässt Whisper (Spracherkennung, lokal, gratis) jede Kapitel-MP3 zurück in Text schreiben und vergleicht ihn mit dem Buch. So findest du Fehler, ohne das ganze Buch anzuhören:
 
 - A anders – Whisper hört ein anderes Wort, z. B. «Neuchâtel» → «Neuschatel»: Aussprache prüfen
 - F fehlt – ein Wort ist im Ton nicht zu hören
 - U unsicher – Whisper ist unsicher, oft eine holprige Stelle
 - P Pause – nach `·`, `–`, `:` oder einem Zeilenumbruch fast keine Stille; Vorschlag `Wort. [pause] Wort`
 
-- `hb` → `b`. Nur neue oder geänderte MP3 werden abgehört; das ganze Buch dauert beim ersten Mal eine Weile (Ctrl+C = Pause, das nächste Mal geht es weiter). Ergebnis: `audio/hoerpruefung.md`, nummeriert.
-- Danach die Prüfseite (`hb` → `u`): oben Abgehört, im Text orange. ▶ springt 2 Sekunden vor die Stelle. Korrigieren wie bei den Fremdwörtern (`fr`, `en`, ✎ …), ✓ passt = kommt nicht wieder (steht in `audio/hoerpruefung-ok.txt`).
+- `hb` → `hk`. Nur neue oder geänderte MP3 werden abgehört; das ganze Buch dauert beim ersten Mal eine Weile (Ctrl+C = Pause, das nächste Mal geht es weiter). Ergebnis: `audio/hoerpruefung.md`, nummeriert.
+- Danach die Prüfseite (`hb` → `hu`): oben Abgehört, im Text orange. ▶ springt 2 Sekunden vor die Stelle. Korrigieren wie bei den Fremdwörtern (`fr`, `en`, ✎ …), ✓ passt = kommt nicht wieder (steht in `audio/hoerpruefung-ok.txt`).
 - 💾 speichern → `g` vertont nur die betroffenen Kapitel und hört sie gleich ab. Bis die Liste leer ist.
 
 Grenzen: Whisper versteht manchmal «zu gut» und schreibt das richtige Wort, obwohl es falsch klang – darum bleibt der Fremdwörter-Scan nötig. Betonung und Tonhöhe erkennt es nicht. Wörter mit eigener Regel (z. B. `Neuchâtel = Nöscha-t'll`) erscheinen beim ersten Mal als «anders» mit der Regel daneben – klingt es gut: ✓ passt. Modell: `ABHOEREN_MODELL` in `audio.conf` (`small` = Standard, `medium` = genauer, langsamer). Tempo: Whisper nutzt alle echten Kerne, ab 6 Kernen 2 Kapitel gleichzeitig (Mac i9: 2 × 4 Threads). Der Computer wird dabei warm. Weniger: `ABHOEREN_THREADS="4"` oder `ABHOEREN_PARALLEL="1"` in `audio.conf`.
 
 ## Hörbuch: Andere Stimme
 
-- `hb` → `p` → `l`: alle deutschen und mehrsprachigen Stimmen von Azure, ♀ Frau · ♂ Mann.
+- `hb` → `hp` → `l`: alle deutschen und mehrsprachigen Stimmen von Azure, ♀ Frau · ♂ Mann.
 - Nummer oder Namen eingeben (z. B. `de-CH-LeniNeural`), Tempo – die Probe spielt.
 - «als Standard-Stimme? [j/N]» → `j`: steht dann in `audio.conf`. Die Aussprache-Liste der bisherigen Stimme kann übernommen werden (jede Stimme hat ihre eigene). Die MP3s kommen in einen eigenen Ordner.
 
@@ -1468,9 +1471,9 @@ MP3, Texte und ZIPs kommen nicht zu GitHub.
 
 ## Hörbuch: Weitergeben (Paket und Hörprobe)
 
-Verkauf in einem Rutsch (3.9.14): `hb` → `d` (`sh hb.sh verkauf`). Startet nur, wenn F0 fertig ist (alles vertont und abgehört, Hörprüfung leer, Leseprobe und S0-Schlüssel da), dann: S0 mit Kosten-Frage → vertonen und abhören gleichzeitig (neue Stellen = Halt) → Hörbuch Standard + HiFi → Hörprobe MP3 + M4B + ZIP → Shop-Bilder → hochladen nach Frage. Bricht er ab, macht nochmals `d` dort weiter. Der Rechner schläft nicht ein; die Dauer jedes Schritts steht in `audio/verkauf/monsterjob.log`. Hochladen: in `audio.conf` je ein Befehl, `{datei}` = Pfad, z. B. `HOCHLADEN_STANDARD="sh ../../../dersinn-web/dl-server/dl-hochladen.sh dls hoerbuch {datei}"` (auch `_HIFI`, `_HOERPROBE`).
+Verkauf in einem Rutsch (3.9.14): `hb` → `sv` (`sh hb.sh verkauf`). Startet nur, wenn F0 fertig ist (alles vertont und abgehört, Hörprüfung leer, Leseprobe und S0-Schlüssel da), dann: S0 mit Kosten-Frage → vertonen und abhören gleichzeitig (neue Stellen = Halt) → Hörbuch Standard + HiFi → Hörprobe MP3 + M4B + ZIP → Shop-Bilder → hochladen nach Frage. Bricht er ab, macht nochmals `d` dort weiter. Der Rechner schläft nicht ein; die Dauer jedes Schritts steht in `audio/verkauf/monsterjob.log`. Hochladen: in `audio.conf` je ein Befehl, `{datei}` = Pfad, z. B. `HOCHLADEN_STANDARD="sh ../../../dersinn-web/dl-server/dl-hochladen.sh dls hoerbuch {datei}"` (auch `_HIFI`, `_HOERPROBE`).
 
-Für den eigenen Shop, als Geschenk oder zum Download. Zuerst Texte aktuell (`t`) und alles vertont (`v`) – oder gleich alles mit `hb` → `a`. Die Original-MP3s bleiben unverändert. Fehlt zu einem Text die MP3, bricht `paket` ab («zuerst vertonen»); MP3s ohne Text (alte Kapitel) kommen nicht ins Paket.
+Für den eigenen Shop, als Geschenk oder zum Download. Zuerst Texte aktuell (`t`) und alles vertont (`v`) – oder gleich alles mit `hb` → `va`. Die Original-MP3s bleiben unverändert. Fehlt zu einem Text die MP3, bricht `paket` ab («zuerst vertonen»); MP3s ohne Text (alte Kapitel) kommen nicht ins Paket.
 
 ```
 sh hb.sh paket               # → audio/verkauf/<Buch>-Hoerbuch_<Zeit>.zip
@@ -1481,7 +1484,7 @@ sh hb.sh hoerprobe vergleich # hoerprobe-96 / -128 / -192.mp3: dieselbe Stelle z
 
 Im ZIP: `MP3/01 Ansage.mp3` … (jedes Kapitel, Mono, `PAKET_KBIT`, mit Titel, Tracknummer, Album, Autor, Genre «Hörbuch» und Cover) · eine M4B (AAC 96 kbit) mit Kapitelmarken (das ganze Hörbuch in einer Datei, für Handy und Hörbuch-Apps) · `playlist.m3u` · `cover.jpg` · `LIESMICH.txt` (mit Hinweis «Gelesen von einer KI-Stimme»).
 
-In `audio.conf`: `PAKET_KBIT` (128 = Hörbuch-Standard, 96 = kleiner; zum Entscheiden `hb` → `r` → `v`), `HOERPROBE` (Kürzel und Minuten, z. B. `0002 3` = Vorwort), `COVER_QUADRAT` (quadratisches Bild in `audio/`; leer = Umschlag vorne), `AZURE_ABSPANN` (wird bei `t` als letztes Kapitel `99.00.00_Abspann` angelegt).
+In `audio.conf`: `PAKET_KBIT` (128 = Hörbuch-Standard, 96 = kleiner; zum Entscheiden `hb` → `pr` → `v`), `HOERPROBE` (Kürzel und Minuten, z. B. `0002 3` = Vorwort), `COVER_QUADRAT` (quadratisches Bild in `audio/`; leer = Umschlag vorne), `AZURE_ABSPANN` (wird bei `t` als letztes Kapitel `99.00.00_Abspann` angelegt).
 
 Qualität: Mit `MP3_KBIT="192"` liefert Azure verlustfrei (WAV 48 kHz), pureSATZ gleicht die Lautstärke an und macht erst am Schluss MP3 – das ist der Master. Das Paket rechnet daraus `PAKET_KBIT`. 128 im Master ist nur zum Testen.
 
@@ -1492,10 +1495,10 @@ Der Klang ist gleich. F0 = gratis, 0,5 Mio. Zeichen pro Monat, zum Testen. S0 = 
 Ab 3.9.9 merkt sich jede MP3, mit welcher Stufe sie entstand (`texte.json`). Ist S0 eingestellt, vertont `v` alles neu, was noch mit F0 vertont ist – so ist die Verkaufsfassung sicher ganz S0.
 
 - Im Azure-Portal eine zweite Speech-Ressource mit Tarif S0 anlegen (gleiche Region), Schlüssel 1 kopieren.
-- `hb` → `s` → `2`: als S0-Schlüssel eingeben (kommt als `AZURE_SPEECH_KEY_S0` in `~/.config/pureSATZ/azure.conf`).
-- `hb` → `x`: umschalten. Oben im Menü steht `F0` oder `S0`, ebenso in jeder Lauf-Linie und in `einstellungen.txt`.
+- `hb` → `az` → `2`: als S0-Schlüssel eingeben (kommt als `AZURE_SPEECH_KEY_S0` in `~/.config/pureSATZ/azure.conf`).
+- `hb` → `fs`: umschalten. Oben im Menü steht `F0` oder `S0`, ebenso in jeder Lauf-Linie und in `einstellungen.txt`.
 
-Bei S0 zeigen `v` und `a` vor dem Vertonen die Höchstkosten fürs ganze Buch und fragen `[J/n]`. Einfacher: `hb` → `d` (Verkauf) stellt selbst auf S0 – aber erst, wenn mit F0 alles fertig geprüft ist – und lässt S0 danach stehen, damit spätere Korrekturen auch verkaufbar sind. Zum Probieren eines neuen Buchs mit `x` auf F0.
+Bei S0 zeigen `v` und `a` vor dem Vertonen die Höchstkosten fürs ganze Buch und fragen `[J/n]`. Einfacher: `hb` → `sv` (Verkauf) stellt selbst auf S0 – aber erst, wenn mit F0 alles fertig geprüft ist – und lässt S0 danach stehen, damit spätere Korrekturen auch verkaufbar sind. Zum Probieren eines neuen Buchs mit `x` auf F0.
 
 ## Hörbuch: Kosten, Rechte, Verkauf
 
@@ -1506,8 +1509,8 @@ Bei S0 zeigen `v` und `a` vor dem Vertonen die Höchstkosten fürs ganze Buch un
 ## Hörbuch: Wenn etwas klemmt
 
 Meldung | Was tun
-«S0 eingestellt, aber kein S0-Schlüssel» | `hb` → `s` → `2` (Schlüssel eingeben) oder `hb` → `x` zurück auf F0
-«AZURE_SPEECH_KEY fehlt» | `hb` → `s` (Schlüssel eingeben). Danach gilt er sofort, auch in offenen Menüs und Terminals. Prüfen: `hb` → `c`
+«S0 eingestellt, aber kein S0-Schlüssel» | `hb` → `az` → `2` (Schlüssel eingeben) oder `hb` → `fs` zurück auf F0
+«AZURE_SPEECH_KEY fehlt» | `hb` → `az` (Schlüssel eingeben). Danach gilt er sofort, auch in offenen Menüs und Terminals. Prüfen: `hb` → `c`
 Hörprobe spielt nicht ab | mpv fehlt – die MP3 im Ordner `audio/` doppelklicken, oder mpv installieren (siehe «Einrichten»)
 «Azure-Paket fehlt» | `hb` → `c` – installiert es in die `.venv` des Buchs
 «Fehler» bei einem Kapitel | nochmals `v` – fertige Kapitel werden übersprungen

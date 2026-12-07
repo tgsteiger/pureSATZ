@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-abhoeren.py – Hörbuch maschinell abhören (pureSATZ ab 3.9.9). Menü: hb → b · im Ordner audio/: sh hb.sh abhoeren
+abhoeren.py – Hörbuch maschinell abhören (pureSATZ ab 3.9.9). Menü: hb → hk · im Ordner audio/: sh hb.sh abhoeren
 Jede Kapitel-MP3 wird zurück in Text geschrieben (Whisper, lokal, gratis) und mit dem Buchtext verglichen:
   A anders    Whisper hört ein anderes Wort (z. B. «Neuchâtel» → «Neuschatel») – Aussprache prüfen
   F fehlt     ein Wort ist im Ton nicht zu hören
   U unsicher  Whisper ist sich bei einem Wort unsicher – oft holprig gesprochen
   P Pause     nach «·», «–», «:» oder einem Zeilenumbruch fast keine Stille (gemessen mit ffmpeg)
-Ergebnis: hoerpruefung.md (nummerierte Liste) und orange Stellen auf der Prüfseite (hb → u, oben «Abgehört»).
+Ergebnis: hoerpruefung.md (nummerierte Liste) und orange Stellen auf der Prüfseite (hb → hu, oben «Abgehört»).
 «✓ passt» auf der Prüfseite merkt sich eine Stelle in hoerpruefung-ok.txt – sie kommt nicht wieder.
 Nur Neues: eine MP3 wird nur abgehört, wenn sie neu oder anders ist (Ergebnisse in mp3-…/abgehoert/).
   sh hb.sh abhoeren            was neu oder geändert ist, dann der Bericht (Ctrl+C = Pause, nächstes Mal geht es weiter)
   sh hb.sh abhoeren 0201,03    nur diese Kapitel, immer neu
   sh hb.sh abhoeren bericht    nur den Bericht neu (z. B. nach Änderungen in hoerpruefung-ok.txt)
-  sh hb.sh abhoeren folgen     wartet auf vertonen (hb → g) – läuft vertonen, folgt auch hb → b von selbst (3.9.13)
+  sh hb.sh abhoeren folgen     wartet auf vertonen (hb → vp) – läuft vertonen, folgt auch hb → hk von selbst (3.9.13)
 Whisper: faster-whisper (pip – Linux, Windows) oder whisper.cpp (Mac: sudo port install whisper · brew install whisper.cpp).
 Modell: ABHOEREN_MODELL in audio.conf – small (Standard, schnell), medium (genauer, langsamer).
 Weniger Fehlalarme (3.9.12): Zahlen («14» = «vierzehn») und gleich Klingendes (Discos/Diskos) zählen nicht.
@@ -331,7 +331,7 @@ def bericht(ordner, kapitel, werkzeug_name):
          f"{len(alle)} Stellen · " + " · ".join(f"{ART[a]} {a} {n}" for a, n in zahl.items())
          + f" · bestätigt (passt): {len(ok)}" + (f" · noch nicht abgehört: {ohne} Kapitel" if ohne else ""),
          f"MP3: {os.path.basename(ordner)}" + (f" · {werkzeug_name}" if werkzeug_name else ""),
-         "Anhören und korrigieren: Menü hb → u (Prüfseite, oben «Abgehört»: ▶ springt zur Stelle, ✓ passt = nicht mehr zeigen)", ""]
+         "Anhören und korrigieren: Menü hb → hu (Prüfseite, oben «Abgehört»: ▶ springt zur Stelle, ✓ passt = nicht mehr zeigen)", ""]
     kap = None
     for s in alle:
         if s["kap"] != kap:
@@ -343,7 +343,7 @@ def bericht(ordner, kapitel, werkzeug_name):
     print(f"\nHörprüfung: {len(alle)} Stellen (" + ", ".join(f"{n} {a}" for a, n in zahl.items() if n) + ")"
           + f" → audio/{BERICHT}")
     if alle:
-        print("Anhören und korrigieren: Menü hb → u  (sh hb.sh fremd server)")
+        print("Anhören und korrigieren: Menü hb → hu  (sh hb.sh fremd server)")
     return 0
 
 
@@ -354,9 +354,9 @@ def main():
     nur_bericht = a[:1] == ["bericht"]
     ordner = fremd.mp3_ordner()
     if not ordner:
-        sys.exit("Noch kein Hörbuch – zuerst vertonen (Menü hb → v).")
+        sys.exit("Noch kein Hörbuch – zuerst vertonen (Menü hb → vf).")
     codes = [c.replace(".", "") for x in a if not nur_bericht and x != "folgen" for c in x.split(",") if c.strip()]
-    nur_k = set(filter(None, os.environ.get("HB_NUR_KAPITEL", "").split("\n")))   # 3.9.14: Umfang Probe (hb → n)
+    nur_k = set(filter(None, os.environ.get("HB_NUR_KAPITEL", "").split("\n")))   # 3.9.14: Version Probe (hb → pb)
     im_umfang = lambda n: bool(codes) or not nur_k or n in nur_k                    # Kürzel gehen vor
     kapitel = [(n, t) for n, t in fremd.texte() if os.path.exists(os.path.join(ordner, n + ".mp3")) and im_umfang(n)]
     wahl = [n for n, _ in kapitel if any(kuerzel(n).startswith(c) for c in codes)]
@@ -391,7 +391,7 @@ def main():
         return alle, [n for n, _ in alle if n not in kommt and not aktuell(n)]
 
     folgen = a[:1] == ["folgen"]
-    if folgen and vertonen_offen() is None:              # hb → g: kurz warten, bis vertonen die Marke legt
+    if folgen and vertonen_offen() is None:              # hb → vp: kurz warten, bis vertonen die Marke legt
         print("Warte auf vertonen …", flush=True)
         for _ in range(24):
             time.sleep(5)

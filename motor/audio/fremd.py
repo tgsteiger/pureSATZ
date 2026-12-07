@@ -3,8 +3,8 @@
 fremd.py – Hörprüfung (3.9.16, früher «Fremdwörter fürs Hörbuch»): Fremdwörter und Abgehörtes finden und entscheiden (ab 2.73).
 Im Ordner audio/:
   sh hb.sh fremd          Scan + Prüfseite fremdwoerter.html – Entscheide kopieren, in die Aussprache-Liste einfügen
-  sh hb.sh fremd server   dasselbe mit kleinem Server: «💾 übernehmen» schreibt direkt, ▶ hört ein Wort (Menü hb → u)
-Abgehört (ab 3.9.9): Stellen aus hb → b (abhoeren.py) oben als Liste und orange im Text.
+  sh hb.sh fremd server   dasselbe mit kleinem Server: «💾 übernehmen» schreibt direkt, ▶ hört ein Wort (Menü hb → hu)
+Abgehört (ab 3.9.9): Stellen aus hb → hk (abhoeren.py) oben als Liste und orange im Text.
 Mithören (ab 2.74): ▶ beim Kapitel spielt die MP3, das gesprochene Wort leuchtet, die letzten verblassen langsam –
 so ist ein falsch klingendes Wort auch nach ein paar Sekunden noch anklickbar. Genau mit <name>.zeiten.json
 (entsteht beim Vertonen), sonst geschätzt aus der Textlänge.
@@ -98,7 +98,7 @@ def unbekannt(woerter, dic):
 def texte():
     dateien = sorted(glob.glob(os.path.join(DATEN, "txt-md", "*.txt")))
     if not dateien:
-        sys.exit("Noch keine Texte – zuerst:  sh hb.sh texte   (Menü hb → t)")
+        sys.exit("Noch keine Texte – zuerst:  sh hb.sh texte   (Menü hb → vt)")
     return [(os.path.splitext(os.path.basename(f))[0], open(f, encoding="utf-8").read()) for f in dateien]
 
 
@@ -223,7 +223,7 @@ def kapitel_alter_ton(kapitel=None, regeln=None, ordner=None):
 
 def seite(kapitel, kand, regeln, deutsch, hinweis, server):
     import urllib.parse
-    import abhoeren                                        # 3.9.9: Stellen aus dem Abhören (hb → b)
+    import abhoeren                                        # 3.9.9: Stellen aus dem Abhören (hb → hk)
     ordner = mp3_ordner()
     ab = abhoeren.stellen()
     kurz_ = {"anders": "anders", "fehlt": "fehlt", "unsicher": "unsicher", "pause": "Pause?"}
@@ -244,7 +244,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         f'<td><button class="ab-play" data-kap="{html.escape(x["kap"])}" data-t="{x["t"]}" title="{html.escape(x["kap"])}">'
         f'▶ {abhoeren.zeit(x["t"])}</button></td><td><span class="ab-art ab-{x["art"]}">{kurz_[x["art"]]}</span></td>'
         f'<td>«{html.escape(x["text"])}» → {html.escape(x["gehoert"])}<br>'
-        + (f'<small class="ab-korr">✎ korrigiert → {html.escape(korr(x))} · ▶ rechts = neu · wartet auf neuen Ton (hb → g)</small>'
+        + (f'<small class="ab-korr">✎ korrigiert → {html.escape(korr(x))} · ▶ rechts = neu · wartet auf neuen Ton (hb → vp)</small>'
            if korr(x) else f'<small class="ab-tipp">{tipp[x["art"]]}</small>')
         + (f'<br><small>Regel: {html.escape(x["regel"])}</small>' if x.get("regel") else "") +
         f'</td><td class="knoepfe"></td><td>{ok_knopf}</td></tr>'
@@ -255,7 +255,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
     orig = lambda z: re.match(r"^ *(.*[^ ]) *= *", z).group(1)                               # Original einer Regel
     def markieren(text, ts, flag=None):
         def span(m, i):
-            if flag and i in flag:                                 # 3.9.9: Stelle aus dem Abhören (hb → b)
+            if flag and i in flag:                                 # 3.9.9: Stelle aus dem Abhören (hb → hk)
                 f_ = flag.pop(i)
                 return (f'<mark class="ab ab-{f_[0]}{" korr" if f_[3] else ""}" data-nr="{f_[2]}" data-art="{f_[0]}"'
                         f' title="{html.escape(f_[1])}">{span0(m, i)}</mark>')
@@ -286,7 +286,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
             knopf = (f' <button class="play" data-kap="{html.escape(n)}" data-src="{src}" title="{"wortgenau" if ts else "ungefähr – genau nach neuem Vertonen"}">'
                      f'▶ mithören{"" if ts else " ≈"}</button>')
             if neu_k.get(n):                                # 3.9.17 (V1): Regel neuer als der Ton
-                knopf += (f' <small class="alt-ton" title="{html.escape(", ".join(neu_k[n]))}">alter Ton – hb → g</small>')
+                knopf += (f' <small class="alt-ton" title="{html.escape(", ".join(neu_k[n]))}">alter Ton – hb → vp</small>')
         flag = {i: (x["art"], f"{x['nr']}. {x['art']}: {x['gehoert']}", x["nr"], bool(korr(x)))
                 for x in ab if x["kap"] == n for i in range(x["i"], x["i"] + x["n"])}
         return f'<h3>{html.escape(n)}{knopf}</h3><p>{markieren(t, ts, flag)}</p>'
@@ -308,7 +308,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         .replace("{{BUCH}}", buch).replace("{{BESTEHEND}}", bestehend).replace("{{DATEI}}", html.escape(os.path.basename(aussprache_datei()))) \
         .replace("{{SERVER}}", "true" if server else "false").replace("{{ANZAHL}}", str(len(kand))) \
         .replace("{{REGELN}}", regeln_js).replace("{{VORSCHLAG}}", vorschlag_js).replace("{{AB_ANZAHL}}", str(len(ab))) \
-        .replace("{{AB_ZEILEN}}", ab_zeilen or '<tr><td>Noch nichts abgehört oder alles passt – Menü hb → b (abhören).</td></tr>')
+        .replace("{{AB_ZEILEN}}", ab_zeilen or '<tr><td>Noch nichts abgehört oder alles passt – Menü hb → hk (abhören).</td></tr>')
 
 
 def bauen(server=False):
@@ -358,7 +358,7 @@ def hoeren(o, zeile):
     if not mp3:
         aus = r.stdout + r.stderr
         raise RuntimeError("Azure-Paket fehlt – im Menü hb → c" if "No module named 'azure" in aus else
-                           "Azure-Schlüssel fehlt – hb → s" if "AZURE_SPEECH_KEY fehlt" in aus else aus.strip()[-300:] or "keine MP3")
+                           "Azure-Schlüssel fehlt – hb → az" if "AZURE_SPEECH_KEY fehlt" in aus else aus.strip()[-300:] or "keine MP3")
     daten = open(mp3[0], "rb").read()
     for f in mp3 + [os.path.join(DATEN, "_fremd-hoeren.txt"), os.path.join(DATEN, "_fremd-leer.txt")]:
         os.remove(f)
@@ -452,7 +452,7 @@ def main():
         return server()
     ziel = os.path.join(DATEN, "fremdwoerter.html")
     open(ziel, "w", encoding="utf-8").write(bauen(server=False))
-    print(f"Prüfseite: {os.path.relpath(ziel)}   (mit Speichern und ▶ hören: sh hb.sh fremd server · Menü hb → u)")
+    print(f"Prüfseite: {os.path.relpath(ziel)}   (mit Speichern und ▶ hören: sh hb.sh fremd server · Menü hb → hu)")
     if "--nicht-oeffnen" not in a:
         import hoerbuch
         hoerbuch.oeffnen(ziel)                                  # xdg-open / open / Windows
@@ -499,7 +499,7 @@ button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 <button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
 · <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button></div>
 <h1>Hörprüfung</h1>
-<small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → w</b>, die guten nach «KLINGEN GUT» schieben.
+<small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → hw</b>, die guten nach «KLINGEN GUT» schieben.
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="w d">deutsch lassen</span></small>
 <div class="hinweis">{{HINWEIS}}</div>
 <h2>Abgehört ({{AB_ANZAHL}})</h2>
@@ -598,7 +598,7 @@ async function speichern(){const eintraege=Object.entries(ent).map(([o,e])=>({o,
  const r=await fetch('/speichern',{method:'POST',body:JSON.stringify({eintraege})}),j=await r.json();
  if(j.ok){for(const k in ent)delete ent[k];sessionStorage.setItem('gespeichert',j.ok);location.reload()}else alert('✖ '+j.fehler)}
 (()=>{const g=sessionStorage.getItem('gespeichert');if(g){sessionStorage.removeItem('gespeichert');const zl=document.getElementById('zahl');
- zl.textContent='✓ gespeichert – wirkt beim nächsten hb → g';zl.className='gut';zl.title=g}})();
+ zl.textContent='✓ gespeichert – wirkt beim nächsten hb → vp';zl.className='gut';zl.title=g}})();
 addEventListener('pagehide',()=>{if(SERVER)navigator.sendBeacon('/weg')});
 addEventListener('load',()=>{if(SERVER)fetch('/da',{method:'POST'})});   // 3.9.21: neu geladen = Server bleibt   // 3.9.18 (B1): Tab zu → Server aus
 addEventListener('beforeunload',e=>{if(Object.keys(ent).length){e.preventDefault();e.returnValue=''}});   // 3.9.16: nichts verlieren

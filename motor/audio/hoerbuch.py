@@ -8,7 +8,7 @@ KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
   Alles in einem
     sh hb.sh komplett                 texte → vertonen → abhören → paket → hoerprobe (tempo=-5% geht auch)
     sh hb.sh verkauf                  Monsterjob (3.9.14): S0 → vertonen + abhören → Pakete → Hörprobe → Bilder → hochladen
-  Umfang (3.9.14)
+  Version (3.9.14)
     sh hb.sh umfang                   Probe ↔ Buch: Probe = nur die Kapitel der Leseprobe (vertonen, abhören, Hörprobe)
   Probieren
     sh hb.sh probe                    probe.txt mit der eingestellten Stimme
@@ -16,7 +16,7 @@ KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
     sh hb.sh probe probe-namen.txt    anderer Probetext (eigene Datei im Ordner audio/)
     sh hb.sh woerter                  «## KLINGEN FALSCH» aus aussprache-<stimme>.txt anhören
     sh hb.sh fremd                    Fremdwörter suchen → Prüfseite fremdwoerter.html (Entscheide kopieren)
-    sh hb.sh fremd server             dasselbe mit Speichern und ▶ hören (Menü hb → u)
+    sh hb.sh fremd server             dasselbe mit Speichern und ▶ hören (Menü hb → hu)
   Hörbuch
     sh hb.sh texte                    Texte aus der Buch-MD → txt-md/ (zeigt, welche sich geändert haben)
     sh hb.sh vertonen                 MP3 für alles, was fehlt oder geändert ist
@@ -24,9 +24,9 @@ KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
     sh hb.sh liste                    Kapitel mit Kürzel
     sh hb.sh 0201,0304                diese Kapitel neu vertonen (04 = ganzer Teil 4, stimme=2, tempo=-5%)
   Prüfen
-    sh hb.sh abhoeren                 Whisper hört ab, was neu ist → hoerpruefung.md + Prüfseite (hb → b, dann u)
+    sh hb.sh abhoeren                 Whisper hört ab, was neu ist → hoerpruefung.md + Prüfseite (hb → hk, dann u)
     sh hb.sh abhoeren 0201            diese Kapitel neu abhören   ·   abhoeren bericht = nur die Liste neu
-    sh hb.sh abhoeren folgen          wartet auf vertonen, hört jedes fertige Kapitel gleich ab (Menü hb → g)
+    sh hb.sh abhoeren folgen          wartet auf vertonen, hört jedes fertige Kapitel gleich ab (Menü hb → vp)
   Weitergeben (→ audio/verkauf/)
     sh hb.sh paket                    ZIP wie eine LP: Kapitel-MP3s mit Cover, Playlist – je PAKET_KBIT eins (vbr = Standard, 192 = HiFi)
     sh hb.sh hoerprobe                Ansage + erste Minuten eines Kapitels (HOERPROBE in audio.conf)
@@ -193,7 +193,7 @@ def texte():
     if weg:
         print("Entfernt (Kapitel umbenannt oder gelöscht): " + ", ".join(weg))
     if anders:
-        print("Vertonen:  sh hb.sh vertonen   (Menü: hb → v)")
+        print("Vertonen:  sh hb.sh vertonen   (Menü: hb → vf)")
     return 0
 
 
@@ -236,7 +236,7 @@ def schluessel(stufe_wahl=None):
         pass
     os.makedirs(os.path.dirname(KONF), exist_ok=True)
     zeilen = open(KONF, encoding="utf-8").read().splitlines() if os.path.exists(KONF) else \
-        ["# Azure-Schlüssel für das pureSATZ-Hörbuch (hb → s). Nie ins Buch oder zu GitHub geben."]
+        ["# Azure-Schlüssel für das pureSATZ-Hörbuch (hb → az). Nie ins Buch oder zu GitHub geben."]
     zeilen = [z for z in zeilen if not z.strip().startswith((f"{name}=", "AZURE_SPEECH_REGION="))]
     zeilen += [f"{name}={k}", f"AZURE_SPEECH_REGION={reg}"]
     with open(KONF, "w", encoding="utf-8") as f:
@@ -270,26 +270,26 @@ def pruefen():
             ok = ok and prog == "mpv"                       # mpv nur zum Anhören
             print(f"Fehlt: {prog}" + (" (nur zum Anhören – sonst öffnet sich der Standard-Player)" if prog == "mpv" else "")
                   + f" – installieren mit:  {install(prog)}")
-    try:                                                    # Wörterbücher nur für Fremdwörter (hb → u), kein Muss
+    try:                                                    # Wörterbücher nur für Fremdwörter (hb → hu), kein Muss
         sys.path.insert(0, DIR)
         import fremd
         fehlt = [n for n, namen in (("de", fremd.DEUTSCH),) + tuple((l, v[0]) for l, v in fremd.SPRACHEN.items())
                  if not fremd.woerterbuch(namen)]
         if not shutil.which("hunspell") or fehlt:
-            print("Fehlt (nur für Fremdwörter hb → u): " + ("hunspell" if not shutil.which("hunspell") else
+            print("Fehlt (nur für Fremdwörter hb → hu): " + ("hunspell" if not shutil.which("hunspell") else
                   "Wörterbuch " + ", ".join(fehlt)) + "\n  installieren mit:  " + fremd.INSTALL)
         else:
             print("OK  Wörterbücher de, fr, es, it, en (Fremdwörter)")
     except Exception:
         pass
-    try:                                                    # 3.9.9: Whisper nur fürs Abhören (hb → b), kein Muss
+    try:                                                    # 3.9.9: Whisper nur fürs Abhören (hb → hk), kein Muss
         import abhoeren
         wz = abhoeren.werkzeug()
         if wz:
             print(f"OK  Whisper ({wz}) fürs Abhören")
         else:
             befehl = abhoeren.install_hinweis()
-            print(f"Fehlt (nur fürs Abhören hb → b): Whisper – installieren mit:  {befehl}")
+            print(f"Fehlt (nur fürs Abhören hb → hk): Whisper – installieren mit:  {befehl}")
             if sys.stdin.isatty() and input("  Jetzt installieren? [J/n]: ").strip().lower() not in ("n", "nein"):
                 subprocess.run(befehl.split() if befehl.startswith(("brew", "sudo port")) else
                                [sys.executable, "-m", "pip", "install", "faster-whisper"])
@@ -326,7 +326,7 @@ def conf_setzen(name, wert, kommentar=""):
 
 
 def stimme_name(wahl):
-    """1/2 = Favorit, andere Nummer = aus der letzten Liste (hb → p → l), sonst der Name selbst."""
+    """1/2 = Favorit, andere Nummer = aus der letzten Liste (hb → hp → l), sonst der Name selbst."""
     c = konf()
     if wahl in ("1", "2"):
         return c.get("AZURE_FAVORIT" + wahl, wahl)
@@ -353,7 +353,7 @@ def stufe(rest):
     neu = rest[0].upper() if rest and rest[0].upper() in ("F0", "S0") else ("F0" if stufe_jetzt() == "S0" else "S0")
     p = os.path.join(DATEN, "audio.conf")
     zeilen = open(p, encoding="utf-8").read().splitlines()
-    zeile = f'AZURE_STUFE="{neu}"         # F0 = gratis (Test) · S0 = bezahlt (Verkauf) – umschalten: hb → x'
+    zeile = f'AZURE_STUFE="{neu}"         # F0 = gratis (Test) · S0 = bezahlt (Verkauf) – umschalten: hb → fs'
     i = next((i for i, z in enumerate(zeilen) if z.startswith("AZURE_STUFE=")), None)
     if i is None:
         zeilen.append(zeile)
@@ -362,7 +362,7 @@ def stufe(rest):
     open(p, "w", encoding="utf-8").write("\n".join(zeilen) + "\n")
     print(f"Azure: {neu} – " + ("bezahlt, für den Verkauf" if neu == "S0" else "gratis, zum Testen"))
     if neu == "S0" and not os.environ.get("AZURE_SPEECH_KEY_S0"):
-        print("  Noch kein S0-Schlüssel – eingeben mit hb → s → 2")
+        print("  Noch kein S0-Schlüssel – eingeben mit hb → az → 2")
     return 0
 
 
@@ -372,7 +372,7 @@ def stufe_schluessel():
     os.environ["AZURE_STUFE"] = st
     if st == "S0":
         if not os.environ.get("AZURE_SPEECH_KEY_S0"):
-            sys.exit("S0 eingestellt, aber kein S0-Schlüssel – hb → s → 2 (oder hb → x zurück auf F0).")
+            sys.exit("S0 eingestellt, aber kein S0-Schlüssel – hb → az → 2 (oder hb → fs zurück auf F0).")
         os.environ["AZURE_SPEECH_KEY"] = os.environ["AZURE_SPEECH_KEY_S0"]
 
 
@@ -380,7 +380,7 @@ def kosten_frage():
     """Bei S0: Höchstkosten fürs ganze Buch zeigen und fragen. True = weiter."""
     if stufe_jetzt() != "S0":
         return True
-    nur_k = set(filter(None, os.environ.get("HB_NUR_KAPITEL", "").split("\n")))     # 3.9.14: Umfang Probe
+    nur_k = set(filter(None, os.environ.get("HB_NUR_KAPITEL", "").split("\n")))     # 3.9.14: Version Probe
     zeichen = sum(len(open(f, encoding="utf-8").read()) for f in glob.glob(os.path.join(DATEN, "txt-md", "*.txt"))
                   if not nur_k or os.path.splitext(os.path.basename(f))[0] in nur_k)
     preis = float(konf().get("AZURE_PREIS_S0", "15") or 15)
@@ -402,8 +402,8 @@ def umfang_jetzt():
 def umfang(rest):
     """UMFANG in audio.conf umschalten (Probe ↔ Buch) oder setzen (umfang probe)."""
     neu = rest[0].lower() if rest and rest[0].lower() in ("probe", "buch") else ("buch" if umfang_jetzt() == "probe" else "probe")
-    conf_setzen("UMFANG", neu, "probe = nur Kapitel der Leseprobe (Hörprobe) · buch = alles – umschalten: hb → n")
-    print("Umfang: " + ("Probe – nur die Kapitel der Leseprobe (vertonen, abhören, Hörprobe)" if neu == "probe"
+    conf_setzen("UMFANG", neu, "probe = nur Kapitel der Leseprobe (Hörprobe) · buch = alles – umschalten: hb → pb")
+    print("Version: " + ("Probe – nur die Kapitel der Leseprobe (vertonen, abhören, Hörprobe)" if neu == "probe"
                         else "Buch – alle Kapitel"))
     return 0
 
@@ -430,7 +430,7 @@ def probe_namen():
     os.environ.setdefault("AUDIO_DIR", DATEN)
     pdf = leseprobe_pdf()
     if not pdf:
-        sys.exit("Umfang Probe braucht die Leseprobe:  sh build.sh leseprobe   (oder Umfang Buch: hb → n)")
+        sys.exit("Version Probe braucht die Leseprobe:  sh build.sh leseprobe   (oder Version Buch: hb → pb)")
     import leseprobe as L
     lw = L.leseprobe_woerter(pdf)
     namen = []
@@ -445,13 +445,13 @@ def probe_namen():
 
 
 def umfang_setzen_env():
-    """Bei Umfang Probe: HB_NUR_KAPITEL für vertonen und abhören (txt2mp3-azure.py, abhoeren.py)."""
+    """Bei Version Probe: HB_NUR_KAPITEL für vertonen und abhören (txt2mp3-azure.py, abhoeren.py)."""
     os.environ.pop("HB_NUR_KAPITEL", None)
     if umfang_jetzt() != "probe":
         return None
     namen = probe_namen()
     os.environ["HB_NUR_KAPITEL"] = "\n".join(namen)
-    print(f"Umfang Probe: {len(namen)} Kapitel der Leseprobe (alles: hb → n = Buch)", flush=True)
+    print(f"Version Probe: {len(namen)} Kapitel der Leseprobe (alles: hb → pb = Buch)", flush=True)
     return namen
 
 
@@ -494,7 +494,7 @@ def komplett(rest):
 
 
 def schluessel_laden():
-    """Azure-Schlüssel holen: azure.conf (hb → s) gilt; was dort fehlt: Umgebung, dann alte ~/.bashrc (bis 3.8).
+    """Azure-Schlüssel holen: azure.conf (hb → az) gilt; was dort fehlt: Umgebung, dann alte ~/.bashrc (bis 3.8).
     So stimmt der Schlüssel auch, wenn Menü oder Terminal vor dem Eintragen gestartet wurden."""
     werte = {}
     def lies(datei, vorne):                                 # die letzte Zeile gilt (wie in der Shell)

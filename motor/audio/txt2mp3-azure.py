@@ -134,7 +134,7 @@ name_von = lambda t: os.path.splitext(os.path.basename(t))[0]
 def geaendert(t):
     k = kenn.get(name_von(t))
     return k["text"] != text_kennung(t) if k else os.path.getmtime(mp3_von(t)) < os.path.getmtime(t)
-# 3.9.14: Umfang Probe (hb → n) – nur die Kapitel der Leseprobe (HB_NUR_KAPITEL von hoerbuch.py); Auswahl geht vor
+# 3.9.14: Version Probe (hb → pb) – nur die Kapitel der Leseprobe (HB_NUR_KAPITEL von hoerbuch.py); Auswahl geht vor
 NUR_K = set(filter(None, os.environ.get("HB_NUR_KAPITEL", "").split("\n")))
 im_umfang = lambda t: nur or not NUR_K or name_von(t) in NUR_K
 todo = nur or [t for t in alle_dateien if im_umfang(t) and (not os.path.exists(mp3_von(t)) or geaendert(t))]
@@ -209,14 +209,14 @@ if ohne:
     for n in ohne:
         print("  " + n)
 if not todo:
-    print("Alles aktuell in %s%s – nichts zu vertonen." % (ziel, " (Umfang Probe: %d Kapitel)" % len(NUR_K) if NUR_K and not nur else ""))
+    print("Alles aktuell in %s%s – nichts zu vertonen." % (ziel, " (Version Probe: %d Kapitel)" % len(NUR_K) if NUR_K and not nur else ""))
     sys.exit(0)
 
 # ab hier wird gesprochen
 import azure.cognitiveservices.speech as speechsdk
 key = os.environ.get("AZURE_SPEECH_KEY")
 if not key:
-    print("AZURE_SPEECH_KEY fehlt – eingeben: Menü hb → s  (sh hb.sh schluessel)"); sys.exit(1)
+    print("AZURE_SPEECH_KEY fehlt – eingeben: Menü hb → az  (sh hb.sh schluessel)"); sys.exit(1)
 region = os.environ.get("AZURE_SPEECH_REGION", "switzerlandnorth")
 
 os.makedirs(mp3_dir, exist_ok=True)
@@ -326,7 +326,7 @@ sys.path.insert(0, DIR)
 import textvor                                  # Text zum Vorlesen (früher text-vorbereiten.sh)
 tmp_dir = tempfile.mkdtemp(prefix="tts-azure-")  # Zwischenstücke (früher /tmp/tts-azure-…)
 erzeugt = []
-# 3.9.13: Marke «vertonen.laeuft» mit den noch offenen Kapiteln – Abhören (hb → b, hb → g) nimmt nur fertige
+# 3.9.13: Marke «vertonen.laeuft» mit den noch offenen Kapiteln – Abhören (hb → hk, hb → vp) nimmt nur fertige
 MARKE = os.path.join(mp3_dir, "vertonen.laeuft")
 import atexit
 atexit.register(lambda: os.path.exists(MARKE) and os.remove(MARKE))
@@ -369,7 +369,7 @@ for nr_todo, t in enumerate(todo):
     for p in teile:
         os.remove(p)
     erzeugt.append(os.path.basename(mp3))
-    json.dump(zeiten, open(mp3[:-4] + ".zeiten.json", "w", encoding="utf-8"), ensure_ascii=False)   # Leuchtstift (hb → u)
+    json.dump(zeiten, open(mp3[:-4] + ".zeiten.json", "w", encoding="utf-8"), ensure_ascii=False)   # Leuchtstift (hb → hu)
     stand[name] = abdruck(t)                    # welche Regeln jetzt drin sind (für den nächsten Vergleich)
     json.dump(stand, open(regeln_pfad, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     kenn[name] = {"text": text_kennung(t), "stufe": stufe_jetzt, "trenn": trenn_soll(t)}   # 3.9.9: Text, Stufe · 3.9.12: Trennpause

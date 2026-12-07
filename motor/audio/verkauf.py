@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-verkauf.py – Monsterjob (pureSATZ ab 3.9.14): fertiges Hörbuch für den Verkauf in einem Rutsch. Menü: hb → d
+verkauf.py – Monsterjob (pureSATZ ab 3.9.14): fertiges Hörbuch für den Verkauf in einem Rutsch. Menü: hb → sv
   sh hb.sh verkauf
 Ablauf – hält beim ersten Problem an; nochmals starten = macht dort weiter (Fertiges bleibt, Fingerabdruck):
   1 Prüfen     F0 fertig: alle Kapitel vertont und abgehört, Hörprüfung leer, Leseprobe da, S0-Schlüssel da
-  2 S0         Azure auf S0 (bezahlt = Verkaufsrecht), Umfang Buch, Kosten zeigen und fragen
+  2 S0         Azure auf S0 (bezahlt = Verkaufsrecht), Version Buch, Kosten zeigen und fragen
   3 Vertonen   alles, was noch F0 oder geändert ist – gleichzeitig abhören; neue Stellen in der Hörprüfung = Halt
   4 Pakete     Hörbuch Standard (vbr) + HiFi (192) · Hörprobe MP3 + M4B, dazu als ZIP
   5 Bilder     Shop-Bilder (sh build.sh mockup)
@@ -55,7 +55,7 @@ class Job:
         self.log(f"✓ {titel}: {dauer_text(time.time() - t0)}")
 
     def halt(self, text):
-        print("\n\033[1;31m✗ Halt:\033[0m " + text + "\n  Danach nochmals hb → d – es geht hier weiter.")
+        print("\n\033[1;31m✗ Halt:\033[0m " + text + "\n  Danach nochmals hb → sv – es geht hier weiter.")
         self.log(f"✗ Halt: {text} (nach {dauer_text(time.time() - self.start)})")
         return 1
 
@@ -168,7 +168,7 @@ def ablauf(J, H):
     if H.texte():
         return J.halt("Texte aus dem Buch gingen nicht – Meldung oben.")
     if not os.environ.get("AZURE_SPEECH_KEY_S0"):
-        return J.halt("Kein S0-Schlüssel – eingeben mit hb → s → 2.")
+        return J.halt("Kein S0-Schlüssel – eingeben mit hb → az → 2.")
     if not H.leseprobe_pdf():
         return J.halt("Keine Leseprobe – sh build.sh leseprobe (für die Hörprobe).")
     env = dict(H.umgebung(var), AUDIO_DIR=J.daten)
@@ -177,14 +177,14 @@ def ablauf(J, H):
         ordner, fehlt, geaendert, _, nicht = stand(H)
         offen = []
         if fehlt:
-            offen.append(f"{len(fehlt)} Kapitel noch nicht vertont (z. B. {fehlt[0]}) – hb → g")
+            offen.append(f"{len(fehlt)} Kapitel noch nicht vertont (z. B. {fehlt[0]}) – hb → vp")
         if geaendert:
-            offen.append(f"{len(geaendert)} Kapitel mit geändertem Text (z. B. {geaendert[0]}) – hb → g")
+            offen.append(f"{len(geaendert)} Kapitel mit geändertem Text (z. B. {geaendert[0]}) – hb → vp")
         if nicht and not fehlt:
-            offen.append(f"{len(nicht)} Kapitel noch nicht abgehört (z. B. {nicht[0]}) – hb → b")
+            offen.append(f"{len(nicht)} Kapitel noch nicht abgehört (z. B. {nicht[0]}) – hb → hk")
         n = stellen_neu(env) if ordner else 0
         if n:
-            offen.append(f"{n} Stellen in der Hörprüfung – hb → u (korrigieren oder ✓ passt)")
+            offen.append(f"{n} Stellen in der Hörprüfung – hb → hu (korrigieren oder ✓ passt)")
         if offen:
             print("F0 ist noch nicht fertig:\n" + "\n".join("  · " + x for x in offen))
             return J.halt("zuerst mit F0 fertig prüfen (gratis).")
@@ -194,7 +194,7 @@ def ablauf(J, H):
     J.fertig("Prüfen", t0)
 
     # ── 2 S0 (A2) ───────────────────────────────────────────────────────────────────────────────────
-    t0 = J.schritt("2/6 Azure S0 · Umfang Buch")
+    t0 = J.schritt("2/6 Azure S0 · Version Buch")
     if H.umfang_jetzt() != "buch":
         H.umfang(["buch"])
     if not weiter:
@@ -235,7 +235,7 @@ def ablauf(J, H):
         return J.halt(f"{len(nicht)} Kapitel noch nicht abgehört.")
     n = stellen_neu(env)
     if n:
-        return J.halt(f"{n} neue Stellen in der Hörprüfung – hb → u (korrigieren oder ✓ passt).")
+        return J.halt(f"{n} neue Stellen in der Hörprüfung – hb → hu (korrigieren oder ✓ passt).")
     print("✓ Alles mit S0 vertont und abgehört · Hörprüfung leer")
     J.fertig("Vertonen + abhören", t0)
 
@@ -297,7 +297,7 @@ def ablauf(J, H):
     # ── Zusammenfassung (E5) ────────────────────────────────────────────────────────────────────────
     gesamt = dauer_text(time.time() - J.start)
     J.log(f"═══ fertig: {gesamt} ═══")
-    print(f"\n\033[1;32m✓ Monsterjob fertig\033[0m in {gesamt} · Azure bleibt auf S0 · Umfang Buch")
+    print(f"\n\033[1;32m✓ Monsterjob fertig\033[0m in {gesamt} · Azure bleibt auf S0 · Version Buch")
     for n, p in J.ergebnis:
         print(f"  {n:<17} {p}")
     print(f"  Hochladen:        {hoch}")
