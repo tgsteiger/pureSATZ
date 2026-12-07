@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.11 (Dezember 2026) – Mac: Paketverwaltung fest · Abhören schneller
+- Neu: `MAC_PAKETE="port"` oder `"brew"` in `~/.config/pureSATZ/pureSATZ.conf` legt fest, welche Installationsbefehle
+  pureSATZ auf diesem Mac zeigt. Ohne Zeile wie bisher: MacPorts, wenn installiert, sonst Homebrew.
+  `hb` → `c` zeigt, was gilt.
+- Abhören schneller: Whisper nutzt alle echten Kerne (vorher fest 4 Threads) und hört ab 6 Kernen 2 Kapitel
+  gleichzeitig ab – Mac i9 etwa 1,5–2× schneller. Einstellbar: `ABHOEREN_THREADS`, `ABHOEREN_PARALLEL` in `audio.conf`.
+
 ## 3.9.10 (Dezember 2026) – Mac: MacPorts zuerst
 - Mac: Installationshinweise nehmen zuerst **MacPorts** (wenn installiert, z. B. auf Intel-Macs), sonst Homebrew.
   Whisper fürs Abhören: `sudo port install whisper` (MacPorts) bzw. `brew install whisper.cpp` (Homebrew);

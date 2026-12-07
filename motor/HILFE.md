@@ -1249,7 +1249,9 @@ Windows (ab 3.9).
   `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES`
   (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
 - Fürs Abhören (`hb` → `b`, freiwillig): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des
-  Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew). Lädt beim ersten Mal ein Sprachmodell.
+  Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew).
+  Auf dem Mac nimmt pureSATZ MacPorts, wenn installiert, sonst Homebrew – fest pro Computer: Zeile
+  `MAC_PAKETE="port"` (oder `"brew"`) in `~/.config/pureSATZ/pureSATZ.conf`; `hb` → `c` zeigt, was gilt. Lädt beim ersten Mal ein Sprachmodell.
 - Einmalig etwa 30 Minuten zum Einrichten.
 
 ## Hörbuch: Einrichten (einmalig)
@@ -1451,6 +1453,8 @@ Grenzen: Whisper versteht manchmal «zu gut» und schreibt das richtige Wort, ob
 der Fremdwörter-Scan nötig. Betonung und Tonhöhe erkennt es nicht. Wörter mit eigener Regel (z. B. `Neuchâtel =
 Nöscha-t'll`) erscheinen beim ersten Mal als «anders» mit der Regel daneben – klingt es gut: ✓ passt.
 Modell: `ABHOEREN_MODELL` in `audio.conf` (`small` = Standard, `medium` = genauer, langsamer).
+Tempo: Whisper nutzt alle echten Kerne, ab 6 Kernen 2 Kapitel gleichzeitig (Mac i9: 2 × 4 Threads). Der Computer
+wird dabei warm. Weniger: `ABHOEREN_THREADS="4"` oder `ABHOEREN_PARALLEL="1"` in `audio.conf`.
 
 ## Hörbuch: Andere Stimme
 

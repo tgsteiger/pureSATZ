@@ -758,7 +758,7 @@ def farbmodus_druck(test=None):
             continue
         gs = gs or ghostscript()
         if not gs:
-            befehl = {"darwin": ("sudo port" if os.path.exists("/opt/local/bin/port") or not shutil.which("brew") else "brew") + " install ghostscript",
+            befehl = {"darwin": ("sudo port" if __import__("plattform").mac_pakete() == "port" else "brew") + " install ghostscript",
                       "win32": "winget install ArtifexSoftware.GhostScript"}.get(sys.platform, "sudo apt install ghostscript")
             print("> Hinweis: {farbmodus}: cmyk braucht Ghostscript – nicht gefunden, Druckdateien bleiben RGB.\n"
                   f"$ {befehl}")

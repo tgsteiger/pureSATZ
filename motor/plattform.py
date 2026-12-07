@@ -58,3 +58,20 @@ def buecher(puresatz_ordner):
     """Wohin neue Bücher kommen: in den Ordner buecher neben pureSATZ, wenn es ihn gibt, sonst neben pureSATZ."""
     b = os.path.join(puresatz_ordner, "..", "buecher")
     return os.path.normpath(os.path.abspath(b if os.path.isdir(b) else os.path.join(puresatz_ordner, "..")))
+
+
+MAC_KONF = os.path.join(os.path.expanduser("~"), ".config", "pureSATZ", "pureSATZ.conf")   # pro Computer, nicht im Buch
+
+
+def mac_pakete():
+    """Mac: «port» (MacPorts) oder «brew» (Homebrew) für Installationshinweise (ab 3.9.11).
+    Fest pro Computer: MAC_PAKETE="port" oder "brew" in ~/.config/pureSATZ/pureSATZ.conf.
+    Sonst automatisch: MacPorts, wenn installiert (Intel-Mac), sonst Homebrew."""
+    import shutil
+    if os.path.exists(MAC_KONF):
+        for z in open(MAC_KONF, encoding="utf-8", errors="replace"):
+            m = re.match(r'\s*MAC_PAKETE\s*=\s*"?(port|brew)"?', z, re.I)
+            if m:
+                return m.group(1).lower()
+    return "port" if os.path.exists("/opt/local/bin/port") or not shutil.which("brew") else "brew"
+

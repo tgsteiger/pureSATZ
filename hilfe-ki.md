@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 3.9.10
+# pureSATZ Hilfe · pureSATZ · Motor 3.9.11
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1206,7 +1206,7 @@ Aus dem Buch ein Hörbuch machen: eine MP3 pro Kapitel, vorgelesen von einer KI-
 - Ein kostenloses Azure-Konto (Tarif F0: 0,5 Mio. Zeichen pro Monat gratis – ein Buch hat etwa 80'000; darüber blockiert Azure, es entstehen keine Kosten).
 - ffmpeg (Pflicht), das Azure-Paket für Python – `hb` → `c` prüft alles. mpv (zum Anhören) ist freiwillig – ohne mpv öffnet sich der Standard-Player.
 - Für die Fremdwörter (`hb` → `u`, freiwillig): hunspell mit Wörterbüchern – Linux `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES` (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
-- Fürs Abhören (`hb` → `b`, freiwillig): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew). Lädt beim ersten Mal ein Sprachmodell.
+- Fürs Abhören (`hb` → `b`, freiwillig): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew). Auf dem Mac nimmt pureSATZ MacPorts, wenn installiert, sonst Homebrew – fest pro Computer: Zeile `MAC_PAKETE="port"` (oder `"brew"`) in `~/.config/pureSATZ/pureSATZ.conf`; `hb` → `c` zeigt, was gilt. Lädt beim ersten Mal ein Sprachmodell.
 - Einmalig etwa 30 Minuten zum Einrichten.
 
 ## Hörbuch: Einrichten (einmalig)
@@ -1360,7 +1360,7 @@ Mithören mit Leuchtstift: ▶ mithören beim Kapitel spielt dessen MP3 (unten i
 - Danach die Prüfseite (`hb` → `u`): oben Abgehört, im Text orange. ▶ springt 2 Sekunden vor die Stelle. Korrigieren wie bei den Fremdwörtern (`fr`, `en`, ✎ …), ✓ passt = kommt nicht wieder (steht in `audio/hoerpruefung-ok.txt`).
 - 💾 übernehmen → `v` vertont nur die betroffenen Kapitel → `b` hört nur diese wieder ab. Bis die Liste leer ist.
 
-Grenzen: Whisper versteht manchmal «zu gut» und schreibt das richtige Wort, obwohl es falsch klang – darum bleibt der Fremdwörter-Scan nötig. Betonung und Tonhöhe erkennt es nicht. Wörter mit eigener Regel (z. B. `Neuchâtel = Nöscha-t'll`) erscheinen beim ersten Mal als «anders» mit der Regel daneben – klingt es gut: ✓ passt. Modell: `ABHOEREN_MODELL` in `audio.conf` (`small` = Standard, `medium` = genauer, langsamer).
+Grenzen: Whisper versteht manchmal «zu gut» und schreibt das richtige Wort, obwohl es falsch klang – darum bleibt der Fremdwörter-Scan nötig. Betonung und Tonhöhe erkennt es nicht. Wörter mit eigener Regel (z. B. `Neuchâtel = Nöscha-t'll`) erscheinen beim ersten Mal als «anders» mit der Regel daneben – klingt es gut: ✓ passt. Modell: `ABHOEREN_MODELL` in `audio.conf` (`small` = Standard, `medium` = genauer, langsamer). Tempo: Whisper nutzt alle echten Kerne, ab 6 Kernen 2 Kapitel gleichzeitig (Mac i9: 2 × 4 Threads). Der Computer wird dabei warm. Weniger: `ABHOEREN_THREADS="4"` oder `ABHOEREN_PARALLEL="1"` in `audio.conf`.
 
 ## Hörbuch: Andere Stimme
 

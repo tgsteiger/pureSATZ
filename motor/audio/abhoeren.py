@@ -14,6 +14,7 @@ Nur Neues: eine MP3 wird nur abgehört, wenn sie neu oder anders ist (Ergebnisse
   sh hb.sh abhoeren bericht    nur den Bericht neu (z. B. nach Änderungen in hoerpruefung-ok.txt)
 Whisper: faster-whisper (pip – Linux, Windows) oder whisper.cpp (Mac: sudo port install whisper · brew install whisper.cpp).
 Modell: ABHOEREN_MODELL in audio.conf – small (Standard, schnell), medium (genauer, langsamer).
+Tempo (3.9.11): ABHOEREN_THREADS (leer = alle echten Kerne) und ABHOEREN_PARALLEL (leer = ab 6 Kernen 2 Kapitel gleichzeitig).
 """
 import datetime
 import difflib
@@ -68,6 +69,15 @@ def install_hinweis():
 
 
 _modell = None
+THREADS, PARALLEL = 4, 1                         # setzt main() aus audio.conf (3.9.11)
+
+
+def tempo(conf):
+    """(Threads gesamt, Kapitel gleichzeitig): leer = echte Kerne (logische / 2) und ab 6 Kernen 2 Kapitel."""
+    kerne = max(1, (os.cpu_count() or 2) // 2)
+    t = int(conf.get("ABHOEREN_THREADS") or kerne)
+    p = int(conf.get("ABHOEREN_PARALLEL") or (2 if t >= 6 else 1))
+    return max(1, t), max(1, min(p, t))
 
 
 def hoeren_fw(mp3, modell):
@@ -76,7 +86,8 @@ def hoeren_fw(mp3, modell):
     from faster_whisper import WhisperModel
     if _modell is None:
         print(f"  Modell «{modell}» laden (beim ersten Mal Download, einige 100 MB) …", flush=True)
-        _modell = WhisperModel(modell, device="auto", compute_type="int8")
+        _modell = WhisperModel(modell, device="auto", compute_type="int8",
+                               cpu_threads=max(1, THREADS // PARALLEL), num_workers=PARALLEL)
     segs, _ = _modell.transcribe(mp3, language="de", word_timestamps=True, beam_size=5,
                                  condition_on_previous_text=False)
     return [[round(w.start, 2), round(w.end, 2), w.word.strip(), round(w.probability, 3)]
@@ -103,7 +114,7 @@ def hoeren_cpp(prog, mp3, modell):
     try:
         wav = os.path.join(tmp, "a.wav")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-ar", "16000", "-ac", "1", wav], check=True)
-        r = subprocess.run([prog, "-m", ggml(modell), "-l", "de", "-ml", "1", "-sow", "-ojf",
+        r = subprocess.run([prog, "-m", ggml(modell), "-l", "de", "-t", str(max(1, THREADS // PARALLEL)), "-ml", "1", "-sow", "-ojf",
                             "-of", os.path.join(tmp, "a"), "-f", wav], capture_output=True, text=True, errors="replace")
         if r.returncode or not os.path.exists(os.path.join(tmp, "a.json")):
             raise RuntimeError((r.stderr or r.stdout).strip()[-300:] or f"{prog} ohne Ergebnis")
@@ -294,7 +305,9 @@ def main():
     wahl = [n for n, _ in kapitel if any(kuerzel(n).startswith(c) for c in codes)]
     if codes and not wahl:
         sys.exit("Nicht gefunden: " + ", ".join(codes) + "  – Kürzel: sh hb.sh liste")
+    global THREADS, PARALLEL
     modell = fremd.konf().get("ABHOEREN_MODELL", "small") or "small"
+    THREADS, PARALLEL = tempo(fremd.konf())
     wz = werkzeug()
     cache = os.path.join(ordner, "abgehoert")
     os.makedirs(cache, exist_ok=True)
@@ -314,25 +327,36 @@ def main():
         print("Bericht aus dem, was schon abgehört ist:")
         offen = []
     if offen:
-        print(f"Abhören: {len(offen)} von {len(kapitel)} Kapiteln · {wz} · Modell {modell} · Ctrl+C = Pause", flush=True)
+        print(f"Abhören: {len(offen)} von {len(kapitel)} Kapiteln · {wz} · Modell {modell} · "
+              f"{PARALLEL} Kapitel gleichzeitig à {max(1, THREADS // PARALLEL)} Threads · Ctrl+C = Pause", flush=True)
     start, ton = time.time(), 0.0
+
+    def eins(n):                                         # ein Kapitel: abhören, Stille messen, merken
+        mp3 = os.path.join(ordner, n + ".mp3")
+        t0 = time.time()
+        w = hoeren_fw(mp3, modell) if wz == "faster-whisper" else hoeren_cpp(wz, mp3, modell)
+        json.dump({"mp3": kennung(mp3), "modell": f"{wz}:{modell}", "woerter": w, "stille": stille(mp3)},
+                  open(os.path.join(cache, n + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
+        return w, time.time() - t0
+
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    pool = ThreadPoolExecutor(max_workers=PARALLEL)      # 3.9.11: mehrere Kapitel gleichzeitig
     try:
-        for i, n in enumerate(offen, 1):
-            mp3 = os.path.join(ordner, n + ".mp3")
-            print(f"  [{i}/{len(offen)}] {n}", end="", flush=True)
-            t0 = time.time()
+        auftraege = {pool.submit(eins, n): n for n in offen}
+        for i, f in enumerate(as_completed(auftraege), 1):
+            n = auftraege[f]
             try:
-                w = hoeren_fw(mp3, modell) if wz == "faster-whisper" else hoeren_cpp(wz, mp3, modell)
+                w, dauer = f.result()
             except Exception as e:                       # ein Kapitel geht schief: melden, weiter
-                print(f"  ✗ {e}")
+                print(f"  [{i}/{len(offen)}] {n}  ✗ {e}", flush=True)
                 continue
-            json.dump({"mp3": kennung(mp3), "modell": f"{wz}:{modell}", "woerter": w, "stille": stille(mp3)},
-                      open(os.path.join(cache, n + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
             ton += w[-1][1] if w else 0
             rest = (time.time() - start) / i * (len(offen) - i)
-            print(f"  ✓ {len(w)} Wörter, {time.time() - t0:.0f} s" + (f" · noch ca. {rest / 60:.0f} Min." if i < len(offen) else ""),
-                  flush=True)
+            print(f"  [{i}/{len(offen)}] {n}  ✓ {len(w)} Wörter, {dauer:.0f} s"
+                  + (f" · noch ca. {rest / 60:.0f} Min." if i < len(offen) else ""), flush=True)
+        pool.shutdown()
     except KeyboardInterrupt:
+        pool.shutdown(wait=False, cancel_futures=True)
         print("\nPause – nächstes Mal geht es hier weiter (Fertiges bleibt).")
     if offen and ton:
         print(f"Abgehört: {ton / 60:.0f} Min. Ton in {(time.time() - start) / 60:.0f} Min.")

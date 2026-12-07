@@ -63,7 +63,8 @@ SCHLUESSEL = ("AZURE_SPEECH_KEY", "AZURE_SPEECH_KEY_S0", "AZURE_SPEECH_REGION")
 def install(*prog):
     """Installationsbefehl je System (Hinweise in pruefen)."""
     if sys.platform == "darwin":
-        macports = os.path.exists("/opt/local/bin/port") or not shutil.which("brew")   # 3.9.9: MacPorts zuerst (Intel-Mac)
+        import plattform                                    # 3.9.11: fest pro Computer oder MacPorts zuerst
+        macports = plattform.mac_pakete() == "port"
         return ("sudo port install " if macports else "brew install ") + " ".join(prog)
     if os.name == "nt":
         ids = {"ffmpeg": "Gyan.FFmpeg", "mpv": "shinchiro.mpv"}
@@ -290,6 +291,11 @@ def pruefen():
                                [sys.executable, "-m", "pip", "install", "faster-whisper"])
     except (Exception, EOFError):
         pass
+    if sys.platform == "darwin":                            # 3.9.11: welche Paketverwaltung gilt
+        import plattform
+        fest = os.path.exists(plattform.MAC_KONF) and "MAC_PAKETE" in open(plattform.MAC_KONF, encoding="utf-8").read()
+        print(f"OK  Mac-Pakete: {'MacPorts' if plattform.mac_pakete() == 'port' else 'Homebrew'}"
+              + (" (fest)" if fest else f" (automatisch – fest: MAC_PAKETE=\"port\" oder \"brew\" in {plattform.MAC_KONF})"))
     st = stufe_jetzt()
     for name, s in (("AZURE_SPEECH_KEY", "F0"), ("AZURE_SPEECH_KEY_S0", "S0")):
         aktiv = "  ← eingestellt" if s == st else ""
