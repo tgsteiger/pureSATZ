@@ -203,12 +203,16 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
     ordner = mp3_ordner()
     ab = abhoeren.stellen()
     kurz_ = {"anders": "anders", "fehlt": "fehlt", "unsicher": "unsicher", "pause": "Pause?"}
+    tipp = {"anders": "falsch gesprochen → fr/en oder ✎ Lautschrift · Whisper verhört → ✓ passt",      # 3.9.12
+            "fehlt": "anhören: fehlt wirklich → ✎ · ist da → ✓ passt",
+            "unsicher": "anhören: holprig → ✎ Lautschrift · klingt gut → ✓ passt",
+            "pause": "✎ übernimmt den Vorschlag «Wort. [pause] Wort»"}
     ok_knopf = '<button data-a="ok" title="passt – nicht mehr zeigen">✓ passt</button>' if server else ""
     ab_zeilen = "".join(
         f'<tr data-o="{html.escape(x["o"])}" data-k="{html.escape(x["k"])}"><td>{x["nr"]}.</td>'
         f'<td><button class="ab-play" data-kap="{html.escape(x["kap"])}" data-t="{x["t"]}" title="{html.escape(x["kap"])}">'
-        f'▶ {abhoeren.zeit(x["t"])}</button></td><td>{kurz_[x["art"]]}</td>'
-        f'<td>«{html.escape(x["text"])}» → {html.escape(x["gehoert"])}'
+        f'▶ {abhoeren.zeit(x["t"])}</button></td><td><span class="ab-art ab-{x["art"]}">{kurz_[x["art"]]}</span></td>'
+        f'<td>«{html.escape(x["text"])}» → {html.escape(x["gehoert"])}<br><small class="ab-tipp">{tipp[x["art"]]}</small>'
         + (f'<br><small>Regel: {html.escape(x["regel"])}</small>' if x.get("regel") else "") +
         f'</td><td class="knoepfe"></td><td>{ok_knopf}</td></tr>'
         for x in ab)
@@ -220,7 +224,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         def span(m, i):
             if flag and i in flag:                                 # 3.9.9: Stelle aus dem Abhören (hb → b)
                 f_ = flag.pop(i)
-                return f'<mark class="ab" title="{html.escape(f_)}">{span0(m, i)}</mark>'
+                return f'<mark class="ab ab-{f_[0]}" title="{html.escape(f_[1])}">{span0(m, i)}</mark>'
             return span0(m, i)
         def span0(m, i):
             w = m.group(0); k = w.lower()
@@ -247,7 +251,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
             src = urllib.parse.quote(os.path.relpath(mp3, DATEN))
             knopf = (f' <button class="play" data-kap="{html.escape(n)}" data-src="{src}" title="{"wortgenau" if ts else "ungefähr – genau nach neuem Vertonen"}">'
                      f'▶ mithören{"" if ts else " ≈"}</button>')
-        flag = {i: f"{x['nr']}. {x['art']}: {x['gehoert']}" for x in ab if x["kap"] == n for i in range(x["i"], x["i"] + x["n"])}
+        flag = {i: (x["art"], f"{x['nr']}. {x['art']}: {x['gehoert']}") for x in ab if x["kap"] == n for i in range(x["i"], x["i"] + x["n"])}
         return f'<h3>{html.escape(n)}{knopf}</h3><p>{markieren(t, ts, flag)}</p>'
     zaehl = {g: sum(len(re.findall(r"(?<!\w)%s(?!\w)" % re.escape(g), t)) for _, t in kapitel) for g in kand}
     zeilen = "".join(
@@ -425,6 +429,9 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 .jetzt{outline:2px solid var(--gold);outline-offset:1px;font-weight:600}
 button.play{font-size:12px;margin-left:8px;vertical-align:1px} li .knoepfe{margin-left:6px}
 .buch p{margin:0 0 6px} mark.ab{background:#e67e2244;border-bottom:2px solid #e67e22;color:inherit;border-radius:3px}
+.ab-anders{--ab:#d63031} .ab-fehlt{--ab:#8e44ad} .ab-unsicher{--ab:#e67e22} .ab-pause{--ab:#0984e3}
+mark.ab[class*="ab-"]{background:color-mix(in srgb,var(--ab) 25%,transparent);border-bottom:3px solid var(--ab)}
+.ab-art{color:var(--ab);font-weight:600;white-space:nowrap} .ab-tipp{opacity:.7}
 button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 </style></head><body>
 <h1>Fremdwörter fürs Hörbuch</h1>
@@ -432,7 +439,7 @@ button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="w d">deutsch lassen</span></small>
 <div class="hinweis">{{HINWEIS}}</div>
 <h2>Abgehört ({{AB_ANZAHL}})</h2>
-<small>Aus hb → b: ▶ springt zur Stelle · fr/en/✎ wie unten (Pause: ✎ «Wort. [pause] Wort») · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md</small>
+<small><span class="ab-art ab-anders">anders</span> · <span class="ab-art ab-fehlt">fehlt</span> · <span class="ab-art ab-unsicher">unsicher</span> · <span class="ab-art ab-pause">Pause?</span> – im Text gleich gefärbt · ▶ springt hin · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md</small>
 <table id="ab">{{AB_ZEILEN}}</table>
 <h2>Kandidaten ({{ANZAHL}})</h2>
 <table id="kand">{{ZEILEN}}</table>

@@ -3,6 +3,15 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.12 (Dezember 2026) – Abhören: weniger Fehlalarme · Pause nach «:» · Farben
+- Abhören vergleicht Zahlen: «14», «4.», «3,5», «4000er» von Whisper = «vierzehn», «vierten», «dreieinhalb»,
+  «Viertausender» im Buch (vorher «fehlt»). «%» = «Prozent».
+- Gleich klingende Schreibweisen sind kein Fehler mehr: Discos/Diskos, Cousine/Kusine, hold/holt, das/dass, sprühten/sprüten.
+- Neu `AZURE_TRENNPAUSE` in `audio.conf` (z. B. `"400ms"`, leer = aus): kurze Pause nach «:», «;», «·», «–» im Satz.
+  `hb` → `v` vertont dann nur die betroffenen Kapitel neu (merkt sich die Einstellung in `mp3-…/texte.json`).
+- Prüfseite (`hb` → `u`): Abhör-Stellen nach Art gefärbt – anders rot, fehlt violett, unsicher orange, Pause blau –
+  im Text und in der Liste, mit kurzem Hinweis, wie korrigieren.
+
 ## 3.9.11 (Dezember 2026) – Mac: Paketverwaltung fest · Abhören schneller
 - Neu: `MAC_PAKETE="port"` oder `"brew"` in `~/.config/pureSATZ/pureSATZ.conf` legt fest, welche Installationsbefehle
   pureSATZ auf diesem Mac zeigt. Ohne Zeile wie bisher: MacPorts, wenn installiert, sonst Homebrew.

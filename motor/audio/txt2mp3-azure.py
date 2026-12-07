@@ -60,6 +60,9 @@ if cover and not os.path.isabs(cover):
 cover     = cover if cover and os.path.exists(cover) else ""
 hoch      = kbit >= 192                         # Produktion: verlustfrei von Azure, 44,1 kHz, Lautstärke angeglichen
 satzpause = int(conf.get("AZURE_SATZPAUSE", "0") or 0)   # 0 = aus, wie bisher
+trennpause = conf.get("AZURE_TRENNPAUSE", "")    # 3.9.12: Pause nach «:», «;», «·», «–» im Satz – leer = aus, wie bisher
+TRENN = re.compile(r"(&\w+;|\{[a-z]{2}(?:-[A-Z]{2})?:)|(?<=\w)([:;])\s+|\s+([·–—])\s+")
+trenn_soll = lambda t: trennpause if trennpause and TRENN.search(re.sub(r"&\w+;|\{[a-z]{2}(?:-[A-Z]{2})?:", "", open(t, encoding="utf-8").read())) else ""
 
 # Aufruf auswerten
 args = sys.argv[1:]
@@ -174,6 +177,14 @@ if not nur and os.path.isdir(mp3_dir):
         print("Aussprache geändert (%s%s) → %d Kapitel neu" % (", ".join(w[:6]), " …" if len(w) > 6 else "", len(neu_regel)))
         todo = [t for t in alle_dateien if t in todo or t in neu_regel]
 
+# 3.9.12: Pause nach «:» «;» «·» «–» (AZURE_TRENNPAUSE) neu oder anders: betroffene Kapitel neu
+if not nur and os.path.isdir(mp3_dir):
+    trenn_neu = [t for t in alle_dateien if t not in todo and os.path.exists(mp3_von(t))
+                 and kenn.get(name_von(t), {}).get("trenn", "") != trenn_soll(t)]
+    if trenn_neu:
+        print("Pause nach : · – (AZURE_TRENNPAUSE=%s) → %d Kapitel neu" % (trennpause or "aus", len(trenn_neu)))
+        todo = [t for t in alle_dateien if t in todo or t in trenn_neu]
+
 # Stufe S0 (bezahlt = Verkaufsrecht): was noch mit F0 vertont ist, kommt dazu
 if stufe_jetzt == "S0" and not nur:
     f0 = [t for t in alle_dateien if t not in todo and os.path.exists(mp3_von(t))
@@ -266,6 +277,9 @@ def ssml(absaetze, titel=False):
         tp = '<break time="%s"/>' % titelpause
         inhalt = tp + teile[0] + tp + inhalt
     inhalt = re.sub(r"\s*\[pause(?: (\d+) ?(ms|s))?\]\s*", lambda m: '<break time="%s"/>' % (m.group(1) + m.group(2) if m.group(1) else extrapause), inhalt, flags=re.I)   # 3.9.5: [pause] aus der Aussprache-Liste
+    if trennpause:                                  # 3.9.12: kurze Pause nach «:», «;», «·», «–» im Satz
+        inhalt = TRENN.sub(lambda m: m.group(1) or (m.group(2) + '<break time="%s"/>' % trennpause if m.group(2)
+                           else ' %s<break time="%s"/>' % (m.group(3), trennpause)), inhalt)
     inhalt = sprachen(inhalt, sprache, rate, stimme)   # <lang><prosody>…, {fr: …} als eigener Teil
     return ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="de-DE">'
             '<voice name="%s">%s</voice></speak>' % (stimme, inhalt))
@@ -346,7 +360,7 @@ for t in todo:
     json.dump(zeiten, open(mp3[:-4] + ".zeiten.json", "w", encoding="utf-8"), ensure_ascii=False)   # Leuchtstift (hb → u)
     stand[name] = abdruck(t)                    # welche Regeln jetzt drin sind (für den nächsten Vergleich)
     json.dump(stand, open(regeln_pfad, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    kenn[name] = {"text": text_kennung(t), "stufe": stufe_jetzt}      # 3.9.9: Text und Stufe dieser MP3
+    kenn[name] = {"text": text_kennung(t), "stufe": stufe_jetzt, "trenn": trenn_soll(t)}   # 3.9.9: Text, Stufe · 3.9.12: Trennpause
     json.dump(kenn, open(kenn_pfad, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 shutil.rmtree(tmp_dir, ignore_errors=True)
 print("Fertig: %d neue Datei(en) in %s" % (len(erzeugt), ziel))

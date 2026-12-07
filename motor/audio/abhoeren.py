@@ -14,6 +14,7 @@ Nur Neues: eine MP3 wird nur abgehört, wenn sie neu oder anders ist (Ergebnisse
   sh hb.sh abhoeren bericht    nur den Bericht neu (z. B. nach Änderungen in hoerpruefung-ok.txt)
 Whisper: faster-whisper (pip – Linux, Windows) oder whisper.cpp (Mac: sudo port install whisper · brew install whisper.cpp).
 Modell: ABHOEREN_MODELL in audio.conf – small (Standard, schnell), medium (genauer, langsamer).
+Weniger Fehlalarme (3.9.12): Zahlen («14» = «vierzehn») und gleich Klingendes (Discos/Diskos) zählen nicht.
 Tempo (3.9.11): ABHOEREN_THREADS (leer = alle echten Kerne) und ABHOEREN_PARALLEL (leer = ab 6 Kernen 2 Kapitel gleichzeitig).
 """
 import datetime
@@ -39,6 +40,7 @@ UNSICHER = 0.35                  # Whisper-Sicherheit darunter = «unsicher»
 PAUSE_ZEICHEN = 0.25             # Sekunden Stille, die nach «·», «–», «:», «;» mindestens da sein sollten
 PAUSE_ZEILE = 0.30               # … nach einem Zeilenumbruch im Absatz
 TRENNER = re.compile(r"[·–—:;]")
+GEHOERT = re.compile(r"\d+(?:[.,]\d+)?\.?[A-Za-z]*|" + fremd.WORT.pattern)   # Whisper-Wörter samt Ziffern (3.9.12)
 ART = {"anders": "A", "fehlt": "F", "unsicher": "U", "pause": "P"}
 BERICHT = "hoerpruefung.md"
 STELLEN = "hoerpruefung.json"
@@ -158,7 +160,56 @@ def kennung(mp3):
 # ── Vergleich ───────────────────────────────────────────────────────────────────────────────────────────
 def norm(w):
     w = unicodedata.normalize("NFD", w.lower().replace("ß", "ss"))
-    return re.sub(r"[-'’]", "", "".join(c for c in w if not unicodedata.combining(c)))
+    w = re.sub(r"[-'’]", "", "".join(c for c in w if not unicodedata.combining(c)))
+    z = zahl(w)
+    return w if z is None else f"#{z:g}"
+
+
+# 3.9.12: Zahlen – Whisper schreibt «14», «4.», «3,5», «4000er», im Buch steht «vierzehn», «vierten», «dreieinhalb»
+_E = {"ein": 1, "eins": 1, "erst": 1, "zwei": 2, "drei": 3, "dritt": 3, "vier": 4, "funf": 5, "sechs": 6,
+      "sieben": 7, "sieb": 7, "acht": 8, "neun": 9, "null": 0}
+_Z = {"zehn": 10, "elf": 11, "zwolf": 12, "dreizehn": 13, "vierzehn": 14, "funfzehn": 15, "sechzehn": 16,
+      "siebzehn": 17, "achtzehn": 18, "neunzehn": 19}
+_T = {"zwanzig": 20, "dreissig": 30, "vierzig": 40, "funfzig": 50, "sechzig": 60, "siebzig": 70, "achtzig": 80,
+      "neunzig": 90}
+_R = "(?:(?:%s)und)?(?:%s)|%s|%s" % ("|".join(_E), "|".join(_T), "|".join(sorted(_Z, key=len, reverse=True)),
+                                     "|".join(sorted(_E, key=len, reverse=True)))
+_ZAHLWORT = re.compile(rf"(?:(?P<t>{_R})?(?P<tt>tausend))?(?:(?P<h>{_R})?(?P<hh>hundert))?(?P<r>{_R})?"
+                       r"(?P<halb>einhalb)?(?:sten|ster|stes|stem|ste|ten|ter|tes|tem|te|ern|er|s)?")
+
+
+def _unter100(s):
+    if not s:
+        return 0
+    if s in _Z or s in _E:
+        return _Z.get(s, _E.get(s))
+    m = re.fullmatch("(?:(%s)und)?(%s)" % ("|".join(_E), "|".join(_T)), s)
+    return _E.get(m.group(1), 0) + _T[m.group(2)] if m and m.group(1) else _T[m.group(2)]
+
+
+def zahl(w):
+    """Wert einer Zahl oder eines Zahlworts (norm), sonst None – «vierzehn» = «14», «vierten» = «4.», «dreieinhalb» = «3,5»."""
+    m = re.fullmatch(r"(\d+)(?:[.,](\d+))?\.?[a-z]*", w)
+    if m:
+        return float(m.group(1) + "." + (m.group(2) or "0"))
+    if w in ("ein", "einer", "einern", "erst", "erster", "ersten", "erste", "ersteres", "sieb", "dritt"):
+        return None                                      # Artikel, «erst» (= nur) – keine Zahl
+    m = _ZAHLWORT.fullmatch(w)
+    if not m or not (m.group("tt") or m.group("hh") or m.group("r") or m.group("halb")):
+        return None
+    t = (_unter100(m.group("t")) or 1) if m.group("tt") else 0
+    h = (_unter100(m.group("h")) or 1) if m.group("hh") else 0
+    return t * 1000 + h * 100 + _unter100(m.group("r")) + (0.5 if m.group("halb") else 0)
+
+
+def klang(s):
+    """3.9.12: gleich klingende Schreibweisen von Whisper (Discos/Diskos, Cousine/Kusine, hold/holt) sind kein Fehler."""
+    s = s.replace("ck", "k").replace("ch", "§").replace("c", "k").replace("§", "ch").replace("qu", "kw")
+    s = s.replace("ph", "f").replace("th", "t").replace("dt", "t").replace("y", "i").replace("ou", "u")
+    s = re.sub(r"([aeiou])h(?![aeiou])", r"\1", s)       # Dehnungs-h: sprühten = sprüten
+    s = re.sub(r"(.)\1+", r"\1", s)                     # Doppelbuchstaben
+    s = re.sub(r"ie$", "i", s)
+    return re.sub(r"[bdg]$", lambda m: "ptk"["bdg".index(m.group(0))], s)
 
 
 def zeit(s):
@@ -172,8 +223,11 @@ def vergleichen(name, text, woerter, stillen, regeln=None):
     tt = list(fremd.WORT.finditer(text))
     a = [norm(m.group(0)) for m in tt]
     b, bw = [], []                                       # gehörte Wörter, je mit [start, ende, wort, sicherheit]
+    ziffern = {norm(z) for z in re.findall(r"\d+(?:[.,]\d+)?", text)}   # steht im Buch auch als Ziffer: weglassen wie dort
     for w in woerter:
-        for x in fremd.WORT.findall(w[2]):
+        for x in GEHOERT.findall(w[2].replace("%", " Prozent")):   # 3.9.12: auch Ziffern («14», «3,5», «4000er»), «%»
+            if x[0].isdigit() and norm(x) in ziffern:
+                continue
             b.append(norm(x)); bw.append([w[0], w[1], x, w[3]])
     stellen, zuordnung = [], {}
 
@@ -194,7 +248,7 @@ def vergleichen(name, text, woerter, stillen, regeln=None):
                     neu("unsicher", i1 + k, i1 + k + 1, j1 + k, j1 + k + 1, bw[j1 + k][0])
                     stellen[-1]["gehoert"] = f"{bw[j1 + k][2]} ({bw[j1 + k][3]:.0%} sicher)"
         elif tag == "replace":
-            if "".join(a[i1:i2]) != "".join(b[j1:j2]):      # «zu Hause» = «zuhause»: kein Fehler
+            if klang("".join(a[i1:i2])) != klang("".join(b[j1:j2])):   # «zu Hause» = «zuhause», Discos = Diskos
                 neu("anders", i1, i2, j1, j2, t)
         elif tag == "delete":
             neu("fehlt", i1, i2, j1, j1, bw[j1 - 1][1] if 0 < j1 <= len(bw) else t)
@@ -365,8 +419,10 @@ def main():
 
 def selbsttest():
     """Vergleich ohne Whisper prüfen (läuft im Selbsttest von pureSATZ)."""
-    text = "Vorwort.\n\nIch wohnte ein Jahr in Neuchâtel, eine schöne Zeit zu Hause.\nLeben 1.0 der Suchende · Leben 2.0 im Aussen"
+    text = ("Vorwort.\n\nIch wohnte ein Jahr in Neuchâtel, eine schöne Zeit zu Hause, mit vierzehn in den Discos,"
+            " dreieinhalb Jahre im vierten Stock.\nLeben 1.0 der Suchende · Leben 2.0 im Aussen")
     gehoert = ["Vorwort", "Ich", "wohnte", "ein", "Jahr", "in", "Neuschatel", "eine", "schöne", "Zeit", "zuhause",
+               "mit", "14", "in", "den", "Diskos,", "3,5", "Jahre", "im", "4.", "Stock.",
                "Leben", "1.0", "der", "Suchende", "Leben", "2.0", "Aussen"]
     woerter, t = [], 0.0
     for w in gehoert:
