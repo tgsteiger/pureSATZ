@@ -373,7 +373,7 @@ def server():
     zustand = {"seite": time.time(), "weg": False}           # 3.9.18 (B1): Tab zu → Server beendet sich
 
     def weg_pruefen(seit):
-        if zustand["seite"] < seit:                          # kein Neuladen in der Zwischenzeit
+        if zustand["seite"] < seit:                          # 3.9.21: keine Seite hat sich seither «da» gemeldet
             zustand["weg"] = True
             threading.Thread(target=srv.shutdown, daemon=True).start()
 
@@ -410,9 +410,12 @@ def server():
             self.senden("nicht gefunden", "text/plain; charset=utf-8", 404)
 
         def do_POST(self):
-            if self.path == "/weg":                                    # 3.9.18 (B1): Seite geschlossen?
+            if self.path in ("/weg", "/da"):                           # 3.9.18 (B1): Seite geschlossen? · 3.9.21: «da» nach dem Laden
                 self.rfile.read(int(self.headers.get("Content-Length", 0)))
-                threading.Timer(4, weg_pruefen, args=(time.time(),)).start()
+                if self.path == "/da":
+                    zustand["seite"] = time.time()
+                else:
+                    threading.Timer(6, weg_pruefen, args=(time.time(),)).start()
                 return self.senden("ok", "text/plain")
             daten = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             try:
@@ -576,13 +579,15 @@ function filtern(){const z={anders:0,fehlt:0,unsicher:0,pause:0,korr:0};let offe
  document.querySelectorAll('mark.ab').forEach(m=>m.classList.toggle('aus',aus.has(m.classList.contains('korr')?'korr':m.dataset.art)));
  document.querySelectorAll('#oben button.f').forEach(b=>{b.classList.toggle('aus',aus.has(b.dataset.f));b.querySelector('.z').textContent=z[b.dataset.f]});
  document.getElementById('offen').textContent=offen+' offen';try{localStorage.setItem('hp-filter',JSON.stringify([...aus]))}catch(e){}}
-document.querySelectorAll('#oben button.f').forEach(b=>b.onclick=()=>{aus.has(b.dataset.f)?aus.delete(b.dataset.f):aus.add(b.dataset.f);filtern()});
+const ARTEN=['anders','fehlt','unsicher','pause','korr'];   // 3.9.21: Klick = nur diese Art · nochmals = alle (ohne korrigierte)
+document.querySelectorAll('#oben button.f').forEach(b=>b.onclick=()=>{const f=b.dataset.f,nur=ARTEN.every(a=>a===f?!aus.has(a):aus.has(a));
+ aus=new Set(nur?['korr']:ARTEN.filter(a=>a!==f));filtern()});
 let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
 function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')];
  if(!ms.length){document.getElementById('offen').textContent='✓ keine Stelle mehr im Filter';return}
  const m=(akt&&ms.find(x=>x.dataset.nr!==akt.dataset.nr&&(akt.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)))||ms[0];
  document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));akt=m;
- m.classList.add('ziel');m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now();
+ m.classList.add('ziel');m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;   // 3.9.21: ~15 s ruhig
  const b=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"] button.ab-play');if(b)b.click()}
 filtern();
 document.addEventListener('mousedown',e=>{if(!e.target.closest('#pop')&&!e.target.closest('.buch'))pop.style.display='none'});
@@ -594,7 +599,8 @@ async function speichern(){const eintraege=Object.entries(ent).map(([o,e])=>({o,
  if(j.ok){for(const k in ent)delete ent[k];sessionStorage.setItem('gespeichert',j.ok);location.reload()}else alert('✖ '+j.fehler)}
 (()=>{const g=sessionStorage.getItem('gespeichert');if(g){sessionStorage.removeItem('gespeichert');const zl=document.getElementById('zahl');
  zl.textContent='✓ gespeichert – wirkt beim nächsten hb → g';zl.className='gut';zl.title=g}})();
-addEventListener('pagehide',()=>{if(SERVER)navigator.sendBeacon('/weg')});   // 3.9.18 (B1): Tab zu → Server aus
+addEventListener('pagehide',()=>{if(SERVER)navigator.sendBeacon('/weg')});
+addEventListener('load',()=>{if(SERVER)fetch('/da',{method:'POST'})});   // 3.9.21: neu geladen = Server bleibt   // 3.9.18 (B1): Tab zu → Server aus
 addEventListener('beforeunload',e=>{if(Object.keys(ent).length){e.preventDefault();e.returnValue=''}});   // 3.9.16: nichts verlieren
 </script></body></html>"""
 

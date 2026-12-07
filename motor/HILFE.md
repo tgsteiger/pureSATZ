@@ -1438,7 +1438,7 @@ englisches aber schon, und öffnet eine Prüfseite im Browser. Benachbarte Fremd
 Gespeicherte, noch nicht neu vertonte Stellen sind grün («wartet auf neuen Ton»), beim Kapitel steht «alter Ton – hb → g» (3.9.18).
 Neu vertont wird immer nur das Kapitel, in dem sich etwas geändert hat – mit der eingestellten Stufe (F0 gratis).
 Im Menü `hb` steht dann bei `g` rot «· 7 Kap. warten» (3.9.19).
-**Schneller durch die Liste (3.9.20):** oben in der festen Leiste nur die gewünschte Art wählen (z. B. nur «anders»), dann
+**Schneller durch die Liste (3.9.20):** oben in der festen Leiste auf eine Art klicken = nur diese (nochmals = alle), dann
 «↓ nächste Stelle» – springt im Text hin und spielt ab. Wort anklicken → ✎ korrigieren oder **✓ passt** (geht gleich weiter).
 
 Ins Buch kommt nichts: Die Regeln gelten für jedes Vertonen, auch nach Änderungen im Buch.
