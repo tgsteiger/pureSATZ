@@ -2,3 +2,4 @@ pureSATZ 3.9.11: Abhören schneller (alle Kerne, 2 Kapitel gleichzeitig); Mac-Pa
 pureSATZ 3.9.12: Abhören ohne Fehlalarme bei Zahlen und gleich Klingendem; AZURE_TRENNPAUSE (Pause nach : ; · –, vertont nur betroffene Kapitel neu); Prüfseite färbt Stellen nach Art
 pureSATZ 3.9.13: hb → g = vertonen + abhören gleichzeitig, dann Prüfseite (Marke mp3-…/vertonen.laeuft); hb → b folgt von selbst, wenn vertonen läuft
 pureSATZ 3.9.14: hb → n Umfang Probe ↔ Buch (nur Kapitel der Leseprobe, hb → g macht gleich die Hörprobe); hb → d Monsterjob Verkauf (F0-Sperre, S0, vertonen + abhören, Pakete, Hörprobe-ZIP, Shop-Bilder, hochladen nach Frage, monsterjob.log); Abhören-Restzeit korrigiert
+pureSATZ 3.9.15: Prüfseite – nach ✎ OK gleich anhören, zuerst neu dann alt («▶ neu · alt»), Entscheid im Popup, Bestätigung nach 💾

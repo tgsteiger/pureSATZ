@@ -3,6 +3,10 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.15 (Dezember 2026) – Prüfseite: Aussprache leichter testen
+- `hb` → `u`: nach ✎ OK (oder fr/en/es/it) spielt die Korrektur sofort – **zuerst neu, dann das Original**.
+  Knopf «▶ neu · alt», das Popup zeigt den Entscheid («→ Informatik = …»), nach 💾 klare Bestätigung mit nächstem Schritt.
+
 ## 3.9.14 (Dezember 2026) – Hörbuch: Umfang Probe · Verkauf in einem Rutsch
 - Neu `hb` → `n`: **Umfang Probe ↔ Buch** (`UMFANG` in `audio.conf`, neue Bücher «probe»). Probe = vertonen, abhören
   und `hb` → `g` nur für die Kapitel der Leseprobe (aus dem Text, vor dem Vertonen); `hb` → `g` macht am Schluss

@@ -308,10 +308,10 @@ def speichern(eintraege):
 
 
 def hoeren(o, zeile):
-    """Original und Entscheid nacheinander sprechen (ohne die Aussprache-Liste) → MP3-Bytes."""
+    """Entscheid und Original nacheinander sprechen (3.9.15: neu zuerst), ohne die Aussprache-Liste → MP3-Bytes."""
     m = re.match(r"^ *(.*[^ ]) *= *(.*[^ ]) *$", zeile)
     ersatz = m.group(2) if m else o
-    open(os.path.join(DATEN, "_fremd-hoeren.txt"), "w", encoding="utf-8").write(f"{o}\n\n{ersatz}\n")
+    open(os.path.join(DATEN, "_fremd-hoeren.txt"), "w", encoding="utf-8").write(f"{ersatz}\n\n{o}\n")
     open(os.path.join(DATEN, "_fremd-leer.txt"), "w", encoding="utf-8").write("")
     for alt in glob.glob(os.path.join(DATEN, "_fremd-hoeren-*.mp3")):
         os.remove(alt)
@@ -456,12 +456,12 @@ const SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={};
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:o+' = {'+a+': '+o+'}'}
 function knoepfe(o,regel){const k=['fr','en','es','it'].map(l=>`<button class="b-${l}" data-a="${l}">${l}</button>`).join('')
  +'<button data-a="p" title="eigene Aussprache">✎</button><button data-a="d" title="deutsch lassen">✗ deutsch</button>'
- +(SERVER?'<button data-a="h" title="Original und Entscheid anhören">▶</button>':'')
+ +(SERVER?'<button data-a="h" title="zuerst deine Korrektur, dann das Original">▶ neu · alt</button>':'')
  +(regel?'<button data-a="l" title="Regel aus der Aussprache-Liste löschen">🗑</button>':'')+'<button data-a="x" title="Entscheid entfernen">–</button>';
  return k}
 document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>{tr.querySelector('.knoepfe').innerHTML=knoepfe(tr.dataset.o,!!tr.dataset.regel)});
 function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');
- const p=prompt('Aussprache für «'+o+'» (z. B. Scha-le · Pause: Wort. [pause] Wort):',ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);if(!p)return;ent[o]={a,p}}else ent[o]={a};zeigen()}
+ const p=prompt('Aussprache für «'+o+'» (z. B. Scha-le · Pause: Wort. [pause] Wort):',ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);if(!p)return;ent[o]={a,p}}else ent[o]={a};zeigen();if(SERVER&&'p fr en es it'.split(' ').includes(a))hoeren(o)}
 function zeigen(){const z=Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p));document.getElementById('zeilen').textContent=z.join('\n');
  document.getElementById('zahl').textContent=z.length?z.length+' entschieden':'Noch nichts entschieden.';document.getElementById('sp').style.display=SERVER&&z.length?'':'none';
  document.querySelectorAll('.w').forEach(s=>{const e=ent[s.dataset.regel||s.textContent];s.classList.toggle('entschieden',!!e);s.dataset.e=e?e.a:''});
@@ -474,7 +474,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  if(b.dataset.a==='ok'){passt(b.closest('tr'));return}
  if(b.dataset.a==='h')hoeren(o);else{setzen(o,b.dataset.a);if(b.closest('#pop'))pop.style.display='none'}});
 const pop=document.getElementById('pop');
-function oeffnen(o,x,y){pop.dataset.o=o;pop.innerHTML='<b>'+o.replace(/</g,'&lt;')+'</b>'+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+knoepfe(o,!!REGELN[o]);pop.style.left=Math.min(x,innerWidth-370)+'px';pop.style.top=(y+14)+'px';pop.style.display='block'}
+function oeffnen(o,x,y){pop.dataset.o=o;pop.innerHTML='<b>'+o.replace(/</g,'&lt;')+'</b>'+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+knoepfe(o,!!REGELN[o]);pop.style.left=Math.min(x,innerWidth-370)+'px';pop.style.top=(y+14)+'px';pop.style.display='block'}
 document.querySelector('.buch').addEventListener('mouseup',e=>{const s=getSelection().toString().trim().replace(/\s+/g,' ');
  if(s&&s.includes(' ')){oeffnen(s,e.pageX,e.pageY);return}const w=e.target.closest('.w');if(w)oeffnen(w.dataset.regel||w.textContent,e.pageX,e.pageY)});
 // Mithören: ▶ beim Kapitel – das gesprochene Wort leuchtet, die letzten verblassen über SPUR Sekunden
@@ -504,7 +504,7 @@ function kopieren(){const t=document.getElementById('zeilen').textContent;if(!t)
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok);else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}}
 async function speichern(){const eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));
  const r=await fetch('/speichern',{method:'POST',body:JSON.stringify({eintraege})}),j=await r.json();
- if(j.ok){alert('✓ '+j.ok+'\n\nWeiter: Menü hb → w (anhören), dann v (vertonen – geänderte Wörter werden erkannt).');location.reload()}else alert('✖ '+j.fehler)}
+ if(j.ok){alert('✓ gespeichert – '+j.ok+'\n\nWirkt beim nächsten hb → g (vertont nur die betroffenen Kapitel neu und hört sie ab).');location.reload()}else alert('✖ '+j.fehler)}
 </script></body></html>"""
 
 if __name__ == "__main__":
