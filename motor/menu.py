@@ -615,8 +615,9 @@ def hoerbuch_schritt(H, audio, hb):
     andere = "1" if st == "2" else "2"                # die andere Favoritin zum Umschalten
     name = fav.get(st) or kurz(st)
     st = H.stufe_jetzt()
+    um = H.umfang_jetzt()                             # 3.9.14: Probe (nur Leseprobe) oder Buch
     gold = FETT if FARBIG else (lambda t: f"[{t}]")    # aktive Azure-Stufe: gold (ohne Farben in Klammern)
-    k_ = kopf("Hörbuch", f"{name} · {c.get('AZURE_RATE', '')} · {c.get('MP3_KBIT', '128')} kbit · {st}")
+    k_ = kopf("Hörbuch", f"{name} · {c.get('AZURE_RATE', '')} · {c.get('MP3_KBIT', '128')} kbit · {um.capitalize()} · {st}")
     i_ = k_.rfind(f" {st} ")                          # erst nach dem Ausrichten färben (Farbcodes haben keine Breite)
     print("\n" + (k_[:i_ + 1] + FETT(st) + k_[i_ + 1 + len(st):] if FARBIG and i_ > 0 else k_))
     spalten_zeigen([("Probieren", [("p", "Probe hören (probe.txt)"), ("w", "Wörter hören (KLINGEN FALSCH)"),
@@ -626,11 +627,14 @@ def hoerbuch_schritt(H, audio, hb):
                                  ("t", "Texte aus dem Buch (zeigt Geänderte)"), ("v", "vertonen: was fehlt + geändert"),
                                  ("g", "vertonen + abhören gleichzeitig → prüfen"),
                                  ("k", "vertonen: Kapitel auswählen …")]),
-                    ("Weitergeben", [("f", "fertiges Paket: Standard + HiFi"), ("r", "Hörprobe (verkauf/)"),
+                    ("Weitergeben", [("d", "Verkauf: alles automatisch mit S0"),
+                                     ("f", "fertiges Paket: Standard + HiFi"), ("r", "Hörprobe (verkauf/)"),
                                      ("l", "Hörprobe = Leseprobe (MP3 + M4B)")]),
                     ("Bearbeiten · Ordner", [("e", "Wörter · Probe · Einstellungen"), ("s", "Azure-Schlüssel eingeben"),
                                              ("x", "Azure: " + " ↔ ".join(gold(t) if t[:2] == st else t
                                                                           for t in ("F0 gratis", "S0 bezahlt"))),
+                                             ("n", "Umfang: " + " ↔ ".join(gold(t) if t.lower() == um else t
+                                                                           for t in ("Probe", "Buch"))),
                                              ("$", "Terminal in audio/"), ("o", "Ordner audio/ öffnen")])],
                    "h hilfe · c prüfen · ↵ zurück")
     k = frage(" Wahl: ").lower()
@@ -706,6 +710,9 @@ def hoerbuch_schritt(H, audio, hb):
         t_ = tempo_frage()
         if t_ is None:
             return True
+        if H.umfang_jetzt() == "probe" and not H.leseprobe_pdf():   # 3.9.14 (E2): hier fragen, nicht im Hintergrund
+            print(" " + ROT("✗ Umfang Probe braucht die Leseprobe") + GRAU(" – sh build.sh leseprobe oder n = Buch"))
+            return True
         log = os.path.join(audio, "abhoeren.log")
         ab = subprocess.Popen(hb + ["abhoeren", "folgen"], cwd=BASE, stdout=open(log, "w", encoding="utf-8"),
                               stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUNBUFFERED="1"))
@@ -724,6 +731,13 @@ def hoerbuch_schritt(H, audio, hb):
         except KeyboardInterrupt:
             ab.terminate()
             ab.wait()
+        if H.umfang_jetzt() == "probe":               # 3.9.14 (U3): Probe → gleich die Hörprobe, spielt ab
+            print(" Umfang Probe → Hörprobe aus der Leseprobe:")
+            seit = time.time()
+            if lauf(hb + ["leseprobe"]) == 0:
+                neu_ = sorted(glob.glob(os.path.join(audio, "verkauf", "*-Hoerprobe.mp3")), key=os.path.getmtime)
+                if neu_:
+                    abspielen("verkauf/" + os.path.basename(neu_[-1]), seit)
         if os.path.exists(os.path.join(audio, "hoerpruefung.json")) and \
                 frage(" Prüfseite öffnen? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
             print(" Prüfseite: oben «Abgehört» · ▶ springt zur Stelle · ✓ passt · Zurück hierher: Ctrl+C.")
@@ -750,6 +764,13 @@ def hoerbuch_schritt(H, audio, hb):
                 abspielen("verkauf/" + os.path.basename(neu[-1]), seit)
     elif k == "x":
         H.stufe([])
+    elif k == "n":                                    # 3.9.14: Umfang Probe ↔ Buch
+        H.umfang([])
+    elif k == "d":                                    # 3.9.14: Monsterjob Verkauf (verkauf.py)
+        print(" Verkauf in einem Rutsch: prüft F0 → S0 → vertonen + abhören → Pakete → Hörprobe → Bilder → hochladen.")
+        print(" Hält bei Problemen an; nochmals d = macht dort weiter. Zeiten: audio/verkauf/monsterjob.log")
+        if frage(" Weiter? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
+            lauf(hb + ["verkauf"])
     elif k == "u":
         print(" Fremdwörter: Scan → Prüfseite im Browser. Klick = fr · en · es · it · ✎ · ✗ deutsch · ▶ hören.")
         print(" «💾 übernehmen» schreibt in die Aussprache-Liste. Danach w (anhören) und v. Zurück hierher: Ctrl+C.")

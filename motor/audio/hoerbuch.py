@@ -7,6 +7,9 @@ KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
 
   Alles in einem
     sh hb.sh komplett                 texte → vertonen → abhören → paket → hoerprobe (tempo=-5% geht auch)
+    sh hb.sh verkauf                  Monsterjob (3.9.14): S0 → vertonen + abhören → Pakete → Hörprobe → Bilder → hochladen
+  Umfang (3.9.14)
+    sh hb.sh umfang                   Probe ↔ Buch: Probe = nur die Kapitel der Leseprobe (vertonen, abhören, Hörprobe)
   Probieren
     sh hb.sh probe                    probe.txt mit der eingestellten Stimme
     sh hb.sh probe 2 -10%             Stimme 2, Tempo −10 %      (l = Stimmen-Liste, alle = alle Stimmen)
@@ -377,9 +380,11 @@ def kosten_frage():
     """Bei S0: Höchstkosten fürs ganze Buch zeigen und fragen. True = weiter."""
     if stufe_jetzt() != "S0":
         return True
-    zeichen = sum(len(open(f, encoding="utf-8").read()) for f in glob.glob(os.path.join(DATEN, "txt-md", "*.txt")))
+    nur_k = set(filter(None, os.environ.get("HB_NUR_KAPITEL", "").split("\n")))     # 3.9.14: Umfang Probe
+    zeichen = sum(len(open(f, encoding="utf-8").read()) for f in glob.glob(os.path.join(DATEN, "txt-md", "*.txt"))
+                  if not nur_k or os.path.splitext(os.path.basename(f))[0] in nur_k)
     preis = float(konf().get("AZURE_PREIS_S0", "15") or 15)
-    print(f"Azure S0 (bezahlt): ganzes Buch {zeichen:,} Zeichen ≈ höchstens USD {zeichen / 1e6 * preis:.2f}".replace(",", "'") +
+    print(f"Azure S0 (bezahlt): {'Probe' if nur_k else 'ganzes Buch'} {zeichen:,} Zeichen ≈ höchstens USD {zeichen / 1e6 * preis:.2f}".replace(",", "'") +
           f"  ({preis:g} USD pro Mio. Zeichen; vertont wird nur, was fehlt oder geändert ist)")
     if not sys.stdin.isatty():
         return True
@@ -387,6 +392,67 @@ def kosten_frage():
         return input("  Weiter? [J/n]: ").strip().lower() not in ("n", "nein", "z", "q")
     except EOFError:
         return False
+
+
+def umfang_jetzt():
+    """3.9.14: «probe» = nur die Kapitel der Leseprobe · «buch» = alles (leer = buch, wie bisher)."""
+    return "probe" if konf().get("UMFANG", "buch").lower() == "probe" else "buch"
+
+
+def umfang(rest):
+    """UMFANG in audio.conf umschalten (Probe ↔ Buch) oder setzen (umfang probe)."""
+    neu = rest[0].lower() if rest and rest[0].lower() in ("probe", "buch") else ("buch" if umfang_jetzt() == "probe" else "probe")
+    conf_setzen("UMFANG", neu, "probe = nur Kapitel der Leseprobe (Hörprobe) · buch = alles – umschalten: hb → n")
+    print("Umfang: " + ("Probe – nur die Kapitel der Leseprobe (vertonen, abhören, Hörprobe)" if neu == "probe"
+                        else "Buch – alle Kapitel"))
+    return 0
+
+
+def leseprobe_pdf(fragen=True):
+    """Die gebaute Leseprobe (ausgabe-normal/…_Leseprobe.pdf); fehlt sie: fragen und bauen (E2). None = keine."""
+    such = lambda: [p for p in glob.glob(os.path.join(BASE, "ausgabe-normal", "*_Leseprobe.pdf"))]
+    if not such() and fragen and sys.stdin.isatty():
+        print("Noch keine Leseprobe (ausgabe-normal/…_Leseprobe.pdf) – sie bestimmt, welche Kapitel zur Probe gehören.")
+        try:
+            ja = input("  Leseprobe jetzt bauen? [J/n]: ").strip().lower() not in ("n", "nein", "z", "q")
+        except EOFError:
+            ja = False
+        if ja:
+            cmd = ["cmd", "/c", "build.bat", "leseprobe"] if os.name == "nt" else ["sh", "build.sh", "leseprobe"]
+            subprocess.run(cmd, cwd=BASE)
+    p = such()
+    return max(p, key=os.path.getmtime) if p else None
+
+
+def probe_namen():
+    """3.9.14: Kapitel (Namen in txt-md/ ohne .txt), die in der Leseprobe vorkommen, dazu die Ansage – aus dem Text,
+    nicht aus den MP3 (so geht es vor dem Vertonen). Gleicher Abgleich wie die Hörprobe (leseprobe.py)."""
+    os.environ.setdefault("AUDIO_DIR", DATEN)
+    pdf = leseprobe_pdf()
+    if not pdf:
+        sys.exit("Umfang Probe braucht die Leseprobe:  sh build.sh leseprobe   (oder Umfang Buch: hb → n)")
+    import leseprobe as L
+    lw = L.leseprobe_woerter(pdf)
+    namen = []
+    for t in sorted(glob.glob(os.path.join(DATEN, "txt-md", "*.txt"))):
+        n = os.path.splitext(os.path.basename(t))[0]
+        teil = n.split("_", 1)[-1]
+        if teil == "Ansage":
+            namen.append(n)
+        elif teil != "Abspann" and L.ausschnitt([(w, 0) for w in map(L.wort, open(t, encoding="utf-8").read().split()) if w], lw):
+            namen.append(n)
+    return namen
+
+
+def umfang_setzen_env():
+    """Bei Umfang Probe: HB_NUR_KAPITEL für vertonen und abhören (txt2mp3-azure.py, abhoeren.py)."""
+    os.environ.pop("HB_NUR_KAPITEL", None)
+    if umfang_jetzt() != "probe":
+        return None
+    namen = probe_namen()
+    os.environ["HB_NUR_KAPITEL"] = "\n".join(namen)
+    print(f"Umfang Probe: {len(namen)} Kapitel der Leseprobe (alles: hb → n = Buch)", flush=True)
+    return namen
 
 
 def komplett(rest):
@@ -397,27 +463,33 @@ def komplett(rest):
         sys.exit("Azure-Paket fehlt – im Menü hb → c (prüfen) installieren.")
     stufe_schluessel()
     _, var = buch()
-    env = umgebung(var)
+    probe = umfang_jetzt() == "probe"
     schritte = [("1/5 Texte", None),
                 ("2/5 Vertonen", [os.path.join(DIR, "txt2mp3-azure.py"), "md"] + rest),
                 ("3/5 Abhören", [os.path.join(DIR, "abhoeren.py")]),
                 ("4/5 Paket", [os.path.join(DIR, "paket.py"), "paket"]),
                 ("5/5 Hörprobe", [os.path.join(DIR, "paket.py"), "hoerprobe"])]
+    if probe:                                               # 3.9.14: Probe = ohne Paket, Hörprobe aus der Leseprobe
+        schritte = [("1/4 Texte", None), ("2/4 Vertonen", schritte[1][1]), ("3/4 Abhören", schritte[2][1]),
+                    ("4/4 Hörprobe", [os.path.join(DIR, "leseprobe.py")])]
     for name, cmd in schritte:
         print(f"\n── {name} ──")
-        if name.startswith("2/5") and not kosten_frage():
+        if name.startswith("2/"):
+            umfang_setzen_env()
+        env = umgebung(var)
+        if name.startswith("2/") and not kosten_frage():
             print("Abgebrochen – nichts vertont."); return 1
         rc = texte() if cmd is None else subprocess.run([sys.executable] + cmd, cwd=DATEN,
                                                         env=dict(env, AUDIO_DIR=DATEN)).returncode
-        if rc and name.startswith("3/5"):                   # Abhören ist kein Muss (Whisper fehlt) – weiter
+        if rc and name.startswith("3/"):                   # Abhören ist kein Muss (Whisper fehlt) – weiter
             print("Abhören übersprungen – weiter."); rc = 0
         if rc:
             print(f"Abgebrochen bei «{name[4:]}» – Meldung oben. Danach wieder:  sh hb.sh komplett")
             return rc
-    probe = os.path.join(DATEN, "verkauf", "hoerprobe.mp3")
-    if os.path.exists(probe) and sys.stdin.isatty():
+    datei = os.path.join(DATEN, "verkauf", f"{os.path.basename(BASE)}-Hoerprobe.mp3" if probe else "hoerprobe.mp3")
+    if os.path.exists(datei) and sys.stdin.isatty():
         print("Hörprobe läuft" + (" (mpv-Fenster)" if shutil.which("mpv") else ""))
-        oeffnen(probe, abspielen=True)
+        oeffnen(datei, abspielen=True)
     return 0
 
 
@@ -452,6 +524,11 @@ def main():
         return texte()
     if befehl == "stufe":
         return stufe(rest)
+    if befehl == "umfang":                                  # 3.9.14: Probe ↔ Buch
+        return umfang(rest)
+    if befehl == "verkauf":                                 # 3.9.14: Monsterjob (verkauf.py)
+        import verkauf
+        return verkauf.main(rest, sys.modules[__name__])
     if befehl == "fremd":                                   # Fremdwörter: Scan + Prüfseite (fremd.py)
         if not glob.glob(os.path.join(DATEN, "txt-md", "*.txt")) and texte():
             return 1
@@ -464,6 +541,8 @@ def main():
     if befehl == "abhoeren":                                # 3.9.9: Whisper hört ab → hoerpruefung.md + Prüfseite
         if not glob.glob(os.path.join(DATEN, "txt-md", "*.txt")) and texte():
             return 1
+        if rest[:1] != ["selbsttest"]:
+            umfang_setzen_env()                             # 3.9.14: Probe = nur Kapitel der Leseprobe
         return subprocess.run([sys.executable, os.path.join(DIR, "abhoeren.py")] + rest, cwd=DATEN,
                               env=dict(os.environ, AUDIO_DIR=DATEN)).returncode
     if befehl == "komplett":                                # Ablauf in einem: texte → vertonen → paket → hoerprobe
@@ -493,8 +572,10 @@ def main():
         except ImportError:
             sys.exit("Azure-Paket fehlt – im Menü hb → c (prüfen) installieren.")
         stufe_schluessel()
-    if befehl in ("vertonen", "alles") and not kosten_frage():
-        print("Abgebrochen – nichts vertont."); return 1
+    if befehl in ("vertonen", "alles"):
+        umfang_setzen_env()                                 # 3.9.14: Probe = nur Kapitel der Leseprobe
+        if not kosten_frage():
+            print("Abgebrochen – nichts vertont."); return 1
     _, var = buch()
     env = umgebung(var)
     if befehl in ("aussprache", "probe"):

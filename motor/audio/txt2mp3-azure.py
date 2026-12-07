@@ -134,7 +134,10 @@ name_von = lambda t: os.path.splitext(os.path.basename(t))[0]
 def geaendert(t):
     k = kenn.get(name_von(t))
     return k["text"] != text_kennung(t) if k else os.path.getmtime(mp3_von(t)) < os.path.getmtime(t)
-todo = nur or [t for t in alle_dateien if not os.path.exists(mp3_von(t)) or geaendert(t)]
+# 3.9.14: Umfang Probe (hb → n) – nur die Kapitel der Leseprobe (HB_NUR_KAPITEL von hoerbuch.py); Auswahl geht vor
+NUR_K = set(filter(None, os.environ.get("HB_NUR_KAPITEL", "").split("\n")))
+im_umfang = lambda t: nur or not NUR_K or name_von(t) in NUR_K
+todo = nur or [t for t in alle_dateien if im_umfang(t) and (not os.path.exists(mp3_von(t)) or geaendert(t))]
 if os.path.isdir(mp3_dir):
     ausgang = [t for t in alle_dateien if t not in todo and os.path.exists(mp3_von(t)) and name_von(t) not in kenn]
     for t in ausgang:                           # MP3 von vor 3.9.9: Text gilt als vertont, Stufe unbekannt
@@ -166,6 +169,10 @@ if not nur and os.path.isdir(mp3_dir):
         if t in todo or not os.path.exists(mp3_von(t)):
             continue
         fp = abdruck(t)
+        if not im_umfang(t):                   # 3.9.14: ausserhalb der Probe – Stand bleibt, kommt bei «Buch»
+            if stamm(t) not in stand:
+                stand[stamm(t)], erster = fp, True
+            continue
         if stamm(t) not in stand:              # MP3 von vor 2.73: heutige Regeln gelten als Ausgang
             stand[stamm(t)], erster = fp, True
         elif fp != stand[stamm(t)]:
@@ -179,7 +186,7 @@ if not nur and os.path.isdir(mp3_dir):
 
 # 3.9.12: Pause nach «:» «;» «·» «–» (AZURE_TRENNPAUSE) neu oder anders: betroffene Kapitel neu
 if not nur and os.path.isdir(mp3_dir):
-    trenn_neu = [t for t in alle_dateien if t not in todo and os.path.exists(mp3_von(t))
+    trenn_neu = [t for t in alle_dateien if t not in todo and im_umfang(t) and os.path.exists(mp3_von(t))
                  and kenn.get(name_von(t), {}).get("trenn", "") != trenn_soll(t)]
     if trenn_neu:
         print("Pause nach : · – (AZURE_TRENNPAUSE=%s) → %d Kapitel neu" % (trennpause or "aus", len(trenn_neu)))
@@ -187,7 +194,7 @@ if not nur and os.path.isdir(mp3_dir):
 
 # Stufe S0 (bezahlt = Verkaufsrecht): was noch mit F0 vertont ist, kommt dazu
 if stufe_jetzt == "S0" and not nur:
-    f0 = [t for t in alle_dateien if t not in todo and os.path.exists(mp3_von(t))
+    f0 = [t for t in alle_dateien if t not in todo and im_umfang(t) and os.path.exists(mp3_von(t))
           and kenn.get(name_von(t), {}).get("stufe") != "S0"]
     if f0:
         print("Stufe S0 (Verkauf): %d Kapitel noch mit F0 vertont → neu" % len(f0))
@@ -202,7 +209,7 @@ if ohne:
     for n in ohne:
         print("  " + n)
 if not todo:
-    print("Alles aktuell in %s – nichts zu vertonen." % ziel)
+    print("Alles aktuell in %s%s – nichts zu vertonen." % (ziel, " (Umfang Probe: %d Kapitel)" % len(NUR_K) if NUR_K and not nur else ""))
     sys.exit(0)
 
 # ab hier wird gesprochen

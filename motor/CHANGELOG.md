@@ -3,6 +3,18 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.14 (Dezember 2026) – Hörbuch: Umfang Probe · Verkauf in einem Rutsch
+- Neu `hb` → `n`: **Umfang Probe ↔ Buch** (`UMFANG` in `audio.conf`, neue Bücher «probe»). Probe = vertonen, abhören
+  und `hb` → `g` nur für die Kapitel der Leseprobe (aus dem Text, vor dem Vertonen); `hb` → `g` macht am Schluss
+  gleich die Hörprobe und spielt sie ab. Später auf «Buch»: nur die übrigen Kapitel kommen dazu, nichts doppelt.
+  Fehlt die Leseprobe, fragt pureSATZ «Leseprobe jetzt bauen? [J/n]». Kopfzeile zeigt z. B. `Probe · F0`.
+- Neu `hb` → `d` (`sh hb.sh verkauf`): **Monsterjob Verkauf** – startet erst, wenn F0 fertig ist (alles vertont,
+  abgehört, Hörprüfung leer, Leseprobe, S0-Schlüssel), dann S0 + Kosten-Frage → vertonen und abhören gleichzeitig
+  (neue Stellen = Halt) → Hörbuch Standard + HiFi → Hörprobe MP3 + M4B + ZIP → Shop-Bilder → hochladen nach Frage
+  (`HOCHLADEN_STANDARD` / `_HIFI` / `_HOERPROBE` in `audio.conf`, `{datei}` = Pfad). Nochmals `d` = macht weiter.
+  Rechner bleibt wach (caffeinate / systemd-inhibit), Zeiten in `audio/verkauf/monsterjob.log`. Azure bleibt auf S0.
+- Abhören: «noch ca. … Min.» rechnet nach Textlänge und reiner Rechenzeit (vorher zählte das Warten auf vertonen mit).
+
 ## 3.9.13 (Dezember 2026) – Hörbuch: vertonen und abhören gleichzeitig
 - Neu `hb` → `g`: vertonen und abhören **gleichzeitig** – Whisper nimmt jedes Kapitel, sobald es fertig vertont ist,
   am Schluss die Prüfseite. Vertonen legt dazu `mp3-…/vertonen.laeuft` (offene Kapitel); läuft vertonen,

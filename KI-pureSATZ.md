@@ -1,6 +1,6 @@
 # KI-pureSATZ – Wiedereinstieg für Claude (ab pureSATZ 3.5)
 
-Stand: 07.12.2026 · Motor 3.9.9 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
+Stand: 07.12.2026 · Motor 3.9.14 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
 Regeln für die Zusammenarbeit (Sprache, «go», Befehle): `pureWORLD/CLAUDE-WIEDEREINSTIEGE.md` (privat).
 Buchinhalt: `buecher/<Buch>/KI-<Buch>.md` (z. B. KI-Leben123.md). Grosser Umbau: `claude-modernisierung-puresatz.md`.
 Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
@@ -89,6 +89,13 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
 - `fassungen.leseprobe_angaben(bk, a, leer=[…])` leert Variablen nur für die Schlussseite (E-Book: Env `BUCH_LESEPROBE_LEER`,
   Dateiname `BUCH_LESEPROBE_ZUSATZ`). `bauen.leseprobe_wechsel()` liest `leseprobe-wechsel`/`-leer`. `fassungen.schlank()` = gs /ebook.
 - Cloud hat kein Ghostscript: schlank wird dort übersprungen (nur auf Thomas' Geräten prüfbar).
+
+## Hörbuch: Umfang und Verkauf (3.9.14)
+- `UMFANG` in audio.conf (probe | buch, leer = buch): `hoerbuch.umfang_setzen_env()` setzt `HB_NUR_KAPITEL` (Namen aus
+  `probe_namen()` = Textabgleich mit der Leseprobe-PDF über `leseprobe.ausschnitt`); txt2mp3-azure.py und abhoeren.py filtern
+  damit (`im_umfang`), Kürzel-Auswahl geht vor. Tracknummern bleiben die des ganzen Buchs.
+- `verkauf.py` (hb → d, `sh hb.sh verkauf`): Sperre nur solange AZURE_STUFE=F0; ist S0 schon gesetzt, macht der Job weiter (A7).
+  Halt bei offenen Stellen; Log `audio/verkauf/monsterjob.log`; Upload über `HOCHLADEN_*` (Shell-Befehl, cwd = audio/).
 
 ## Offen / Ideen
 - Fassung hinten für weitere Befehle: geprüft 21.11. – Bild, Logo, QR, Abstand haben keinen Text; TIMELINE, DRAFT, NOTE, BLOCK nicht sinnvoll.

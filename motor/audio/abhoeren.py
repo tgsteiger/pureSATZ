@@ -355,8 +355,10 @@ def main():
     ordner = fremd.mp3_ordner()
     if not ordner:
         sys.exit("Noch kein Hörbuch – zuerst vertonen (Menü hb → v).")
-    kapitel = [(n, t) for n, t in fremd.texte() if os.path.exists(os.path.join(ordner, n + ".mp3"))]
     codes = [c.replace(".", "") for x in a if not nur_bericht and x != "folgen" for c in x.split(",") if c.strip()]
+    nur_k = set(filter(None, os.environ.get("HB_NUR_KAPITEL", "").split("\n")))   # 3.9.14: Umfang Probe (hb → n)
+    im_umfang = lambda n: bool(codes) or not nur_k or n in nur_k                    # Kürzel gehen vor
+    kapitel = [(n, t) for n, t in fremd.texte() if os.path.exists(os.path.join(ordner, n + ".mp3")) and im_umfang(n)]
     wahl = [n for n, _ in kapitel if any(kuerzel(n).startswith(c) for c in codes)]
     if codes and not wahl:
         sys.exit("Nicht gefunden: " + ", ".join(codes) + "  – Kürzel: sh hb.sh liste")
@@ -384,7 +386,7 @@ def main():
             return set()                                 # gerade geschrieben – nächste Runde
 
     def bereit():
-        alle = [(n, t) for n, t in fremd.texte() if os.path.exists(os.path.join(ordner, n + ".mp3"))]
+        alle = [(n, t) for n, t in fremd.texte() if os.path.exists(os.path.join(ordner, n + ".mp3")) and im_umfang(n)]
         kommt = vertonen_offen() or set()
         return alle, [n for n, _ in alle if n not in kommt and not aktuell(n)]
 
@@ -410,6 +412,8 @@ def main():
         print(f"Abhören: {len(offen)} von {len(kapitel)} Kapiteln · {wz} · Modell {modell} · "
               f"{PARALLEL} Kapitel gleichzeitig à {max(1, THREADS // PARALLEL)} Threads · Ctrl+C = Pause", flush=True)
     start, ton, fertig = time.time(), 0.0, 0
+    laenge = {n: len(t) for n, t in fremd.texte()}       # 3.9.14 (R1): Restzeit nach Textlänge und reiner Rechenzeit
+    arbeit, zeichen_fertig, erledigt = 0.0, 0, set()
 
     def eins(n):                                         # ein Kapitel: abhören, Stille messen, merken
         mp3 = os.path.join(ordner, n + ".mp3")
@@ -433,7 +437,10 @@ def main():
                     continue
                 ton += w[-1][1] if w else 0
                 fertig += 1
-                rest = (time.time() - start) / i * (len(offen) - i)
+                arbeit, zeichen_fertig = arbeit + dauer, zeichen_fertig + laenge.get(n, 0)
+                erledigt.add(n)
+                rest_z = sum(laenge.get(x, 0) for x in offen if x not in erledigt)
+                rest = arbeit / zeichen_fertig * rest_z / PARALLEL if zeichen_fertig else 0
                 print(f"  [{fertig}] {n}  ✓ {len(w)} Wörter, {dauer:.0f} s"
                       + (f" · noch ca. {rest / 60:.0f} Min." if i < len(offen) and not folgen else ""), flush=True)
             offen = []
