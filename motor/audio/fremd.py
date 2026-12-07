@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 DATEN = os.environ.get("AUDIO_DIR") or os.getcwd()
@@ -197,6 +198,29 @@ def zeiten(name, text, ordner):
     return t
 
 
+def kapitel_alter_ton(kapitel=None, regeln=None, ordner=None):
+    """3.9.18: {Kapitel: {original klein: ersatz}} – Regeln, die im Kapitel greifen, aber noch nicht im Ton sind
+    (regeln.json = Stand beim Vertonen, wie txt2mp3-azure.py). Nur Kapitel mit solchen Regeln."""
+    kapitel = kapitel if kapitel is not None else texte()
+    regeln = regeln if regeln is not None else regeln_lesen()[0]
+    ordner = ordner if ordner is not None else mp3_ordner()
+    teil = lambda z: re.match(r"^ *(.*[^ ]) *= *(.*[^ ]) *$", z)
+    try:
+        beim_vertonen = json.load(open(os.path.join(ordner, "regeln.json"), encoding="utf-8")) if ordner else {}
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for n, t in kapitel:
+        if n not in beim_vertonen:
+            continue
+        alt = set(beim_vertonen[n])
+        for z in regeln.values():
+            m = teil(z)
+            if m and "%s = %s" % m.groups() not in alt and re.search(r"(?<!\w)%s(?!\w)" % re.escape(m.group(1)), t, re.I):
+                out.setdefault(n, {})[m.group(1).lower()] = m.group(2)
+    return out
+
+
 def seite(kapitel, kand, regeln, deutsch, hinweis, server):
     import urllib.parse
     import abhoeren                                        # 3.9.9: Stellen aus dem Abhören (hb → b)
@@ -208,26 +232,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
             "unsicher": "anhören: holprig → ✎ Lautschrift · klingt gut → ✓ passt",
             "pause": "✎ übernimmt den Vorschlag «Wort. [pause] Wort»"}
     ok_knopf = '<button data-a="ok" title="passt – nicht mehr zeigen">✓ passt</button>' if server else ""
-    # 3.9.17 (K1, V1): Regeln, die neuer sind als der Ton eines Kapitels (regeln.json = Stand beim Vertonen)
-    teil = lambda z: re.match(r"^ *(.*[^ ]) *= *(.*[^ ]) *$", z)
-    norm = lambda z: "%s = %s" % teil(z).groups() if teil(z) else z
-    try:
-        beim_vertonen = json.load(open(os.path.join(ordner, "regeln.json"), encoding="utf-8")) if ordner else {}
-    except (OSError, ValueError):
-        beim_vertonen = {}
-    texte_ = dict(kapitel)
-    def neue_regeln(n):
-        """{original klein: ersatz} der Regeln, die im Kapitel greifen, aber noch nicht im Ton sind."""
-        if n not in beim_vertonen or n not in texte_:
-            return {}
-        alt = set(beim_vertonen[n])
-        out = {}
-        for z in regeln.values():
-            m = teil(z)
-            if m and norm(z) not in alt and re.search(r"(?<!\w)%s(?!\w)" % re.escape(m.group(1)), texte_[n], re.I):
-                out[m.group(1).lower()] = m.group(2)
-        return out
-    neu_k = {n: neue_regeln(n) for n in texte_}
+    neu_k = kapitel_alter_ton(kapitel, regeln, ordner)          # 3.9.17 (K1, V1)
     def korr(x):                                           # auch «Welt der Informatik» → Regel «Informatik»
         for o_, e_ in neu_k.get(x["kap"], {}).items():
             if re.search(r"(?<!\w)%s(?!\w)" % re.escape(o_), x["o"] + " " + x["text"], re.I):
@@ -362,6 +367,14 @@ def server():
     import http.server
     import webbrowser
 
+    import threading
+    zustand = {"seite": time.time(), "weg": False}           # 3.9.18 (B1): Tab zu → Server beendet sich
+
+    def weg_pruefen(seit):
+        if zustand["seite"] < seit:                          # kein Neuladen in der Zwischenzeit
+            zustand["weg"] = True
+            threading.Thread(target=srv.shutdown, daemon=True).start()
+
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -375,6 +388,7 @@ def server():
             import urllib.parse
             pfad = urllib.parse.unquote(self.path.split("?")[0])
             if pfad == "/":
+                zustand["seite"] = time.time()
                 return self.senden(bauen(server=True))
             if re.fullmatch(r"/mp3-[^/]+/[^/]+\.mp3", pfad) and ".." not in pfad:   # MP3 fürs Mithören, mit Spulen
                 p = os.path.join(DATEN, pfad[1:])
@@ -394,6 +408,10 @@ def server():
             self.senden("nicht gefunden", "text/plain; charset=utf-8", 404)
 
         def do_POST(self):
+            if self.path == "/weg":                                    # 3.9.18 (B1): Seite geschlossen?
+                self.rfile.read(int(self.headers.get("Content-Length", 0)))
+                threading.Timer(4, weg_pruefen, args=(time.time(),)).start()
+                return self.senden("ok", "text/plain")
             daten = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             try:
                 if self.path == "/speichern":
@@ -411,13 +429,15 @@ def server():
         srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H)
     except OSError:
         sys.exit(f"Port {PORT} belegt – läuft die Prüfseite schon? http://localhost:{PORT}")
-    print(f"Prüfseite: http://localhost:{PORT}   (beenden: Ctrl+C)")
+    print(f"Hörprüfung: http://localhost:{PORT}   (beenden: Tab schliessen oder Ctrl+C)")
     if os.environ.get("BROWSER") != "true":
         webbrowser.open(f"http://localhost:{PORT}")
     try:
         srv.serve_forever()
+        if zustand["weg"]:
+            print("Hörprüfung beendet (Seite geschlossen).")
     except KeyboardInterrupt:
-        print("\nPrüfseite beendet.")
+        print("\nHörprüfung beendet.")
     return 0
 
 
@@ -545,6 +565,7 @@ async function speichern(){const eintraege=Object.entries(ent).map(([o,e])=>({o,
  if(j.ok){for(const k in ent)delete ent[k];sessionStorage.setItem('gespeichert',j.ok);location.reload()}else alert('✖ '+j.fehler)}
 (()=>{const g=sessionStorage.getItem('gespeichert');if(g){sessionStorage.removeItem('gespeichert');const zl=document.getElementById('zahl');
  zl.textContent='✓ gespeichert – wirkt beim nächsten hb → g';zl.className='gut';zl.title=g}})();
+addEventListener('pagehide',()=>{if(SERVER)navigator.sendBeacon('/weg')});   // 3.9.18 (B1): Tab zu → Server aus
 addEventListener('beforeunload',e=>{if(Object.keys(ent).length){e.preventDefault();e.returnValue=''}});   // 3.9.16: nichts verlieren
 </script></body></html>"""
 

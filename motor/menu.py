@@ -616,6 +616,12 @@ def hoerbuch_schritt(H, audio, hb):
     name = fav.get(st) or kurz(st)
     st = H.stufe_jetzt()
     um = H.umfang_jetzt()                             # 3.9.14: Probe (nur Leseprobe) oder Buch
+    try:                                              # 3.9.18 (M1): Kapitel, deren Ton älter ist als die Regeln
+        os.environ.setdefault("AUDIO_DIR", audio)
+        import fremd
+        warten = len(fremd.kapitel_alter_ton()) if glob.glob(os.path.join(audio, "txt-md", "*.txt")) else 0
+    except (Exception, SystemExit):
+        warten = 0
     gold = FETT if FARBIG else (lambda t: f"[{t}]")    # aktive Azure-Stufe: gold (ohne Farben in Klammern)
     k_ = kopf("Hörbuch", f"{name} · {c.get('AZURE_RATE', '')} · {c.get('MP3_KBIT', '128')} kbit · {um.capitalize()} · {st}")
     i_ = k_.rfind(f" {st} ")                          # erst nach dem Ausrichten färben (Farbcodes haben keine Breite)
@@ -625,7 +631,8 @@ def hoerbuch_schritt(H, audio, hb):
                                    ("b", "abhören: Fehler im Ton finden")]),
                     ("Hörbuch", [("a", "alles: Texte → vertonen → abhören → Paket"),
                                  ("t", "Texte aus dem Buch (zeigt Geänderte)"), ("v", "vertonen: was fehlt + geändert"),
-                                 ("g", "vertonen + abhören gleichzeitig → prüfen"),
+                                 ("g", "vertonen + abhören → prüfen " + ROT(f"· {warten} Kap. warten") if warten
+                                  else "vertonen + abhören gleichzeitig → prüfen"),
                                  ("k", "vertonen: Kapitel auswählen …")]),
                     ("Weitergeben", [("d", "Verkauf: alles automatisch mit S0"),
                                      ("f", "fertiges Paket: Standard + HiFi"), ("r", "Hörprobe (verkauf/)"),

@@ -3,6 +3,11 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.19 (Dezember 2026) – Hörprüfung: Tab zu = fertig · Menü zeigt wartende Kapitel
+- Hörprüfung: Tab schliessen beendet den kleinen Server von selbst (Neuladen nicht) – das Menü macht gleich weiter
+  mit «Ton jetzt neu machen? [J/n]», ohne Ctrl+C im Terminal.
+- Menü `hb`: bei `g` steht rot «· 7 Kap. warten», wenn Regeln neuer sind als der Ton (`fremd.kapitel_alter_ton()`).
+
 ## 3.9.18 (Dezember 2026) – Hörprüfung: Korrigiertes sichtbar, Ton gleich neu
 - Hörprüfung (`hb` → `u`): Stellen mit einer Regel, die neuer ist als der Ton, sind grün – «✎ korrigiert → … · wartet auf
   neuen Ton (hb → g)»; ▶ rechts spricht die Korrektur (auch in Wortgruppen wie «Welt der Informatik»).
