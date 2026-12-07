@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 3.9.19
+# pureSATZ Hilfe · pureSATZ · Motor 3.9.20
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1352,7 +1352,7 @@ Bewährt: zuerst alle Fremdwörter, Abkürzungen und Adressen im Buch zusammentr
 - Pro Wort: `fr` · `en` · `es` · `it` (in dieser Sprache sprechen) · ✎ (eigene Aussprache) · ✗ deutsch (nie mehr vorschlagen) · ▶ (Korrektur anhören) · – (Entscheid weg). Nach ✎ OK oder einer Sprache spielt die Korrektur von selbst (3.9.15) – klingt es noch nicht, einfach nochmals ✎. Im Popup steht der Entscheid («→ …»).
 - 💾 speichern: Solange etwas offen ist, steht unten rot «● 1 noch nicht gespeichert» und der Knopf ist gold; danach grün «✓ gespeichert» (3.9.16). Es kommt unter `## KLINGEN FALSCH` (gleiche Wörter werden ersetzt, Sicherung `.bak`). Dann `g` – die betroffenen Kapitel kommen neu und werden gleich abgehört.
 
-Kurz: Wort anklicken → ✎ richtig hinschreiben → hören → 💾 speichern → Tab schliessen (oder Ctrl+C) → «Ton jetzt neu machen? [J/n]» ↵. Gespeicherte, noch nicht neu vertonte Stellen sind grün («wartet auf neuen Ton»), beim Kapitel steht «alter Ton – hb → g» (3.9.18). Neu vertont wird immer nur das Kapitel, in dem sich etwas geändert hat – mit der eingestellten Stufe (F0 gratis). Im Menü `hb` steht dann bei `g` rot «· 7 Kap. warten» (3.9.19).
+Kurz: Wort anklicken → ✎ richtig hinschreiben → hören → 💾 speichern → Tab schliessen (oder Ctrl+C) → «Ton jetzt neu machen? [J/n]» ↵. Gespeicherte, noch nicht neu vertonte Stellen sind grün («wartet auf neuen Ton»), beim Kapitel steht «alter Ton – hb → g» (3.9.18). Neu vertont wird immer nur das Kapitel, in dem sich etwas geändert hat – mit der eingestellten Stufe (F0 gratis). Im Menü `hb` steht dann bei `g` rot «· 7 Kap. warten» (3.9.19). Schneller durch die Liste (3.9.20): oben in der festen Leiste nur die gewünschte Art wählen (z. B. nur «anders»), dann «↓ nächste Stelle» – springt im Text hin und spielt ab. Wort anklicken → ✎ korrigieren oder ✓ passt (geht gleich weiter).
 
 Ins Buch kommt nichts: Die Regeln gelten für jedes Vertonen, auch nach Änderungen im Buch. Ohne Server (`sh hb.sh fremd`): Seite `audio/fremdwoerter.html`, Entscheide mit 📋 kopieren und selbst einfügen.
 

@@ -7,3 +7,4 @@ pureSATZ 3.9.16: Prüfseite heisst «Hörprüfung»; ▶ nur Korrektur, Ungespei
 pureSATZ 3.9.17: Ctrl+C in der Hörprüfung und in hb ohne Python-Fehlertext
 pureSATZ 3.9.18: Hörprüfung zeigt Korrigiertes grün (wartet auf neuen Ton), «alter Ton – hb → g» beim Kapitel, nach Ctrl+C Frage «Ton jetzt neu machen?»
 pureSATZ 3.9.19: Hörprüfung – Tab schliessen beendet den Server (Menü fragt gleich «Ton neu?»); Menü hb zeigt bei g rot, wie viele Kapitel auf neuen Ton warten
+pureSATZ 3.9.20: Hörprüfung – Filterleiste oben (Arten, korrigierte aus, bleibt gespeichert), «↓ nächste Stelle», ✓ passt direkt im Text mit Sprung zur nächsten Stelle

@@ -240,7 +240,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         return None
     kl = lambda x: ' class="korr"' if korr(x) else ""
     ab_zeilen = "".join(
-        f'<tr data-o="{html.escape(x["o"])}" data-k="{html.escape(x["k"])}"{kl(x)}><td>{x["nr"]}.</td>'
+        f'<tr data-o="{html.escape(x["o"])}" data-k="{html.escape(x["k"])}" data-nr="{x["nr"]}" data-art="{x["art"]}"{kl(x)}><td>{x["nr"]}.</td>'
         f'<td><button class="ab-play" data-kap="{html.escape(x["kap"])}" data-t="{x["t"]}" title="{html.escape(x["kap"])}">'
         f'▶ {abhoeren.zeit(x["t"])}</button></td><td><span class="ab-art ab-{x["art"]}">{kurz_[x["art"]]}</span></td>'
         f'<td>«{html.escape(x["text"])}» → {html.escape(x["gehoert"])}<br>'
@@ -257,7 +257,8 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         def span(m, i):
             if flag and i in flag:                                 # 3.9.9: Stelle aus dem Abhören (hb → b)
                 f_ = flag.pop(i)
-                return f'<mark class="ab ab-{f_[0]}" title="{html.escape(f_[1])}">{span0(m, i)}</mark>'
+                return (f'<mark class="ab ab-{f_[0]}{" korr" if f_[3] else ""}" data-nr="{f_[2]}" data-art="{f_[0]}"'
+                        f' title="{html.escape(f_[1])}">{span0(m, i)}</mark>')
             return span0(m, i)
         def span0(m, i):
             w = m.group(0); k = w.lower()
@@ -286,7 +287,8 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
                      f'▶ mithören{"" if ts else " ≈"}</button>')
             if neu_k.get(n):                                # 3.9.17 (V1): Regel neuer als der Ton
                 knopf += (f' <small class="alt-ton" title="{html.escape(", ".join(neu_k[n]))}">alter Ton – hb → g</small>')
-        flag = {i: (x["art"], f"{x['nr']}. {x['art']}: {x['gehoert']}") for x in ab if x["kap"] == n for i in range(x["i"], x["i"] + x["n"])}
+        flag = {i: (x["art"], f"{x['nr']}. {x['art']}: {x['gehoert']}", x["nr"], bool(korr(x)))
+                for x in ab if x["kap"] == n for i in range(x["i"], x["i"] + x["n"])}
         return f'<h3>{html.escape(n)}{knopf}</h3><p>{markieren(t, ts, flag)}</p>'
     zaehl = {g: sum(len(re.findall(r"(?<!\w)%s(?!\w)" % re.escape(g), t)) for _, t in kapitel) for g in kand}
     zeilen = "".join(
@@ -459,7 +461,7 @@ SEITE = r"""<!doctype html><html lang="de"><head><meta charset="utf-8">
 <style>
 :root{--gold:#b98b2e;--bg:#fafaf7;--fg:#222;--line:#d0d0c8;--box:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#1c1c1e;--fg:#e8e8e8;--line:#444;--box:#2a2a2d}}
-body{margin:0;padding:16px 16px 220px;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,system-ui,sans-serif;max-width:1000px}
+body{margin:0;padding:62px 16px 220px;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,system-ui,sans-serif;max-width:1000px}
 h1{color:var(--gold);font-size:20px;margin:0 0 4px} h2{font-size:16px;margin:22px 0 6px;color:var(--gold)} h3{font-size:14px;margin:18px 0 4px;opacity:.7}
 small,.hinweis{opacity:.75;font-size:13px} .hinweis{color:#c0392b}
 table{border-collapse:collapse;width:100%} td{padding:3px 6px;border-bottom:1px solid var(--line);font-size:14px}
@@ -474,6 +476,10 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #leiste{position:fixed;left:0;right:0;bottom:0;background:var(--box);border-top:3px solid var(--gold);padding:8px 16px;box-shadow:0 -4px 12px #0003}
 #leiste pre{margin:4px 0;max-height:70px;overflow:auto;font-size:12px}
 tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{color:#b0302a;font-size:12px;font-weight:normal}
+#oben{position:fixed;left:0;right:0;top:0;z-index:8;background:var(--box);border-bottom:3px solid var(--gold);padding:6px 16px;box-shadow:0 4px 12px #0002;font-size:14px}
+#oben b{color:var(--gold);margin-right:8px} #oben button.f{border-color:var(--ab,var(--gold))} #oben button.f.aus{opacity:.35;text-decoration:line-through}
+#oben .f .z{font-weight:bold;color:var(--ab,var(--gold))} #ab tr.weg{display:none} mark.ab.aus,mark.ab.weg{background:none;border-bottom:none}
+mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{display:block;margin:2px 0 4px;color:var(--ab)}
 #sp.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} #zahl.offen{color:#b0302a;font-weight:bold} #zahl.gut{color:#2e7d32;font-weight:bold}
 #leiste audio{height:30px;vertical-align:middle;width:min(420px,60vw)} #hoert{font-size:13px;opacity:.8}
 .w[data-e="p"]{background:#b98b2e44;border-bottom:3px solid var(--gold)} .w[data-e="d"]{text-decoration:line-through;opacity:.6}
@@ -486,6 +492,9 @@ mark.ab[class*="ab-"]{background:color-mix(in srgb,var(--ab) 25%,transparent);bo
 .ab-art{color:var(--ab);font-weight:600;white-space:nowrap} .ab-tipp{opacity:.7}
 button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 </style></head><body>
+<div id="oben"><b>Hörprüfung</b> <span id="offen"></span> ·
+<button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
+· <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button></div>
 <h1>Hörprüfung</h1>
 <small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → w</b>, die guten nach «KLINGEN GUT» schieben.
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="w d">deutsch lassen</span></small>
@@ -530,11 +539,13 @@ async function hoeren(o){const e=ent[o],m=document.getElementById('meldung');m.t
  if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}new Audio(URL.createObjectURL(await r.blob())).play();m.textContent=' ▶ '+o}catch(x){m.textContent=' ✖ '+x}}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const o=b.closest('[data-o]').dataset.o;
  if(b.dataset.a==='ok'){passt(b.closest('tr'));return}
+ if(b.dataset.a==='okt'){pop.style.display='none';const tr=document.querySelector('#ab tr[data-nr="'+b.dataset.nr+'"]');if(tr)passt(tr,true);return}
  if(b.dataset.a==='h')hoeren(o);else{setzen(o,b.dataset.a);if(b.closest('#pop'))pop.style.display='none'}});
 const pop=document.getElementById('pop');
-function oeffnen(o,x,y){pop.dataset.o=o;pop.innerHTML='<b>'+o.replace(/</g,'&lt;')+'</b>'+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+knoepfe(o,!!REGELN[o]);pop.style.left=Math.min(x,innerWidth-370)+'px';pop.style.top=(y+14)+'px';pop.style.display='block'}
+function oeffnen(o,x,y,nr){pop.dataset.o=o;const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
+ pop.innerHTML='<b>'+o.replace(/</g,'&lt;')+'</b>'+(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+knoepfe(o,!!REGELN[o])+(tr&&SERVER?' <button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle">✓ passt</button>':'');pop.style.left=Math.min(x,innerWidth-370)+'px';pop.style.top=(y+14)+'px';pop.style.display='block'}
 document.querySelector('.buch').addEventListener('mouseup',e=>{const s=getSelection().toString().trim().replace(/\s+/g,' ');
- if(s&&s.includes(' ')){oeffnen(s,e.pageX,e.pageY);return}const w=e.target.closest('.w');if(w)oeffnen(w.dataset.regel||w.textContent,e.pageX,e.pageY)});
+ if(s&&s.includes(' ')){oeffnen(s,e.pageX,e.pageY);return}const w=e.target.closest('.w'),mk=e.target.closest('mark.ab:not(.weg)');if(w)oeffnen(w.dataset.regel||w.textContent,e.pageX,e.pageY,mk&&mk.dataset.nr)});
 // Mithören: ▶ beim Kapitel – das gesprochene Wort leuchtet, die letzten verblassen über SPUR Sekunden
 const SPUR=20,sp=document.getElementById('spieler');let woerter=[],zeiten=[],an=new Set(),gescrollt=0;
 addEventListener('wheel',()=>gescrollt=Date.now());addEventListener('touchmove',()=>gescrollt=Date.now());
@@ -548,14 +559,32 @@ function leuchten(){requestAnimationFrame(leuchten);if(!zeiten.length)return;con
   woerter[k].style.boxShadow='inset 0 -1.2em 0 rgba(236,190,60,'+a.toFixed(3)+')';woerter[k].classList.toggle('jetzt',k===i)}
  an.forEach(k=>{if(!neu.has(k)){woerter[k].style.boxShadow='';woerter[k].classList.remove('jetzt')}});an=neu;
  const w=woerter[i];if(w&&!sp.paused&&Date.now()-gescrollt>6000){const r=w.getBoundingClientRect();
-  if(r.top<60||r.bottom>innerHeight-180)w.scrollIntoView({block:'center',behavior:'smooth'})}}
+  if(r.top<110||r.bottom>innerHeight-180)w.scrollIntoView({block:'center',behavior:'smooth'})}}
 leuchten();
 // Abhören (3.9.9): ▶ spielt das Kapitel ab 2 s vor der Stelle, ✓ passt merkt sie sich
 document.querySelectorAll('button.ab-play').forEach(b=>b.onclick=()=>{const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]');
  if(!k)return;const t=Math.max(0,+b.dataset.t-2);if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=t;sp.play();return}
  sp.addEventListener('loadedmetadata',()=>{sp.currentTime=t},{once:true});k.click()});
-async function passt(tr){const r=await fetch('/passt',{method:'POST',body:JSON.stringify({k:tr.dataset.k})}),j=await r.json();
- if(j.ok){tr.style.opacity=.35;tr.querySelectorAll('button').forEach(x=>x.disabled=true)}else alert('✖ '+j.fehler)}
+async function passt(tr,weiter){const r=await fetch('/passt',{method:'POST',body:JSON.stringify({k:tr.dataset.k})}),j=await r.json();
+ if(!j.ok){alert('✖ '+j.fehler);return}tr.classList.add('weg');document.querySelectorAll('mark.ab[data-nr="'+tr.dataset.nr+'"]').forEach(m=>m.classList.add('weg'));
+ filtern();if(weiter)naechste()}
+// 3.9.19 (F1–F3, T1–T3): Filter oben, nächste Stelle, ✓ passt direkt im Text
+let aus=new Set(['korr']);try{const f=localStorage.getItem('hp-filter');if(f!==null)aus=new Set(JSON.parse(f))}catch(e){}
+function filtern(){const z={anders:0,fehlt:0,unsicher:0,pause:0,korr:0};let offen=0;
+ document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{if(tr.classList.contains('weg'))return;const k=tr.classList.contains('korr');
+  k?z.korr++:(z[tr.dataset.art]++,offen++);tr.style.display=aus.has(k?'korr':tr.dataset.art)?'none':''});
+ document.querySelectorAll('mark.ab').forEach(m=>m.classList.toggle('aus',aus.has(m.classList.contains('korr')?'korr':m.dataset.art)));
+ document.querySelectorAll('#oben button.f').forEach(b=>{b.classList.toggle('aus',aus.has(b.dataset.f));b.querySelector('.z').textContent=z[b.dataset.f]});
+ document.getElementById('offen').textContent=offen+' offen';try{localStorage.setItem('hp-filter',JSON.stringify([...aus]))}catch(e){}}
+document.querySelectorAll('#oben button.f').forEach(b=>b.onclick=()=>{aus.has(b.dataset.f)?aus.delete(b.dataset.f):aus.add(b.dataset.f);filtern()});
+let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
+function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')];
+ if(!ms.length){document.getElementById('offen').textContent='✓ keine Stelle mehr im Filter';return}
+ const m=(akt&&ms.find(x=>x.dataset.nr!==akt.dataset.nr&&(akt.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)))||ms[0];
+ document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));akt=m;
+ m.classList.add('ziel');m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now();
+ const b=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"] button.ab-play');if(b)b.click()}
+filtern();
 document.addEventListener('mousedown',e=>{if(!e.target.closest('#pop')&&!e.target.closest('.buch'))pop.style.display='none'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.style.display='none'});
 function kopieren(){const t=document.getElementById('zeilen').textContent;if(!t)return;const ok=()=>document.getElementById('meldung').textContent=' ✓ kopiert – in die Aussprache-Liste unter «KLINGEN FALSCH» einfügen (gleiche Wörter dort vorher löschen)';
