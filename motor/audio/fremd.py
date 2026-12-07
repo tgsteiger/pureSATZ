@@ -239,8 +239,18 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
                 return e_
         return None
     kl = lambda x: ' class="korr"' if korr(x) else ""
+    wl0 = {w.lower(): l for g, l in kand.items() for w in WORT.findall(g)}   # 3.9.24 (K4): Fremdwort-Sprache je Stelle
+    def sprache(x):
+        for w in WORT.findall(x["o"]):
+            if w.lower() in wl0:
+                return wl0[w.lower()]
+            m = re.search(r"\{(fr|en|es|it):", regeln.get(w.lower(), ""))
+            if m:
+                return m.group(1)
+        m = re.search(r"\{(fr|en|es|it):", x.get("regel") or "")
+        return m.group(1) if m else "de"
     ab_zeilen = "".join(
-        f'<tr data-o="{html.escape(x["o"])}" data-k="{html.escape(x["k"])}" data-nr="{x["nr"]}" data-art="{x["art"]}"{kl(x)}><td>{x["nr"]}.</td>'
+        f'<tr data-o="{html.escape(x["o"])}" data-k="{html.escape(x["k"])}" data-nr="{x["nr"]}" data-art="{x["art"]}" data-sp="{sprache(x)}"{kl(x)}><td>{x["nr"]}.</td>'
         f'<td><button class="ab-play" data-kap="{html.escape(x["kap"])}" data-t="{x["t"]}" title="{html.escape(x["kap"])}">'
         f'▶ {abhoeren.zeit(x["t"])}</button></td><td><span class="ab-art ab-{x["art"]}">{kurz_[x["art"]]}</span></td>'
         f'<td>«{html.escape(x["text"])}» → {html.escape(x["gehoert"])}<br>'
@@ -258,7 +268,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
             if flag and i in flag:                                 # 3.9.9: Stelle aus dem Abhören (hb → hk)
                 f_ = flag.pop(i)
                 return (f'<mark class="ab ab-{f_[0]}{" korr" if f_[3] else ""}" data-nr="{f_[2]}" data-art="{f_[0]}"'
-                        f' title="{html.escape(f_[1])}">{span0(m, i)}</mark>')
+                        f' data-sp="{f_[4]}" title="{html.escape(f_[1])}">{span0(m, i)}</mark>')
             return span0(m, i)
         def span0(m, i):
             w = m.group(0); k = w.lower()
@@ -287,7 +297,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
                      f'▶ mithören{"" if ts else " ≈"}</button>')
             if neu_k.get(n):                                # 3.9.17 (V1): Regel neuer als der Ton
                 knopf += (f' <small class="alt-ton" title="{html.escape(", ".join(neu_k[n]))}">alter Ton – hb → vp</small>')
-        flag = {i: (x["art"], f"{x['nr']}. {x['art']}: {x['gehoert']}", x["nr"], bool(korr(x)))
+        flag = {i: (x["art"], f"{x['nr']}. {x['art']}: {x['gehoert']}", x["nr"], bool(korr(x)), sprache(x))
                 for x in ab if x["kap"] == n for i in range(x["i"], x["i"] + x["n"])}
         return f'<h3>{html.escape(n)}{knopf}</h3><p>{markieren(t, ts, flag)}</p>'
     zaehl = {g: sum(len(re.findall(r"(?<!\w)%s(?!\w)" % re.escape(g), t)) for _, t in kapitel) for g in kand}
@@ -481,6 +491,8 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{color:#b0302a;font-size:12px;font-weight:normal}
 #oben{position:fixed;left:0;right:0;top:0;z-index:8;background:var(--box);border-bottom:3px solid var(--gold);padding:6px 16px;box-shadow:0 4px 12px #0002;font-size:14px}
 #oben b{color:var(--gold);margin-right:8px} #oben button.f{border-color:var(--ab,var(--gold))} #oben button.f.aus{opacity:.35;text-decoration:line-through}
+#oben button.s.an{background:var(--gold);color:#fff} #oben button.s.leer{display:none} #oben .s .z{font-weight:bold}
+.mal{font-weight:bold;color:var(--gold);margin-left:6px} #ab tr.dupl{display:none!important}
 #oben .f .z{font-weight:bold;color:var(--ab,var(--gold))} #ab tr.weg{display:none} mark.ab.aus,mark.ab.weg{background:none;border-bottom:none}
 mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{display:block;margin:2px 0 4px;color:var(--ab)}
 #sp.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} #zahl.offen{color:#b0302a;font-weight:bold} #zahl.gut{color:#2e7d32;font-weight:bold}
@@ -497,7 +509,9 @@ button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 </style></head><body>
 <div id="oben"><b>Hörprüfung</b> <span id="offen"></span> ·
 <button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
-· <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button></div>
+· <button class="s b-fr" data-s="fr">fr <span class="z"></span></button><button class="s b-en" data-s="en">en <span class="z"></span></button><button class="s b-es" data-s="es">es <span class="z"></span></button><button class="s b-it" data-s="it">it <span class="z"></span></button>
+· <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button>
+<small title="Tastatur">↵ passt · ␣ nochmals · e ✎ · → weiter</small></div>
 <h1>Hörprüfung</h1>
 <small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → hw</b>, die guten nach «KLINGEN GUT» schieben.
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="w d">deutsch lassen</span></small>
@@ -568,20 +582,39 @@ leuchten();
 document.querySelectorAll('button.ab-play').forEach(b=>b.onclick=()=>{const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]');
  if(!k)return;const t=Math.max(0,+b.dataset.t-2);if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=t;sp.play();return}
  sp.addEventListener('loadedmetadata',()=>{sp.currentTime=t},{once:true});k.click()});
-async function passt(tr,weiter){const r=await fetch('/passt',{method:'POST',body:JSON.stringify({k:tr.dataset.k})}),j=await r.json();
- if(!j.ok){alert('✖ '+j.fehler);return}tr.classList.add('weg');document.querySelectorAll('mark.ab[data-nr="'+tr.dataset.nr+'"]').forEach(m=>m.classList.add('weg'));
+// 3.9.24 (K2): gleiches Wort, gleiche Art = eine Zeile «×N»; ✓ passt gilt für alle
+const gruppe={};document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{const g=tr.dataset.art+'|'+tr.dataset.o.toLowerCase();
+ (gruppe[g]=gruppe[g]||[]).push(tr);tr.dataset.g=g});
+Object.values(gruppe).forEach(l=>{if(l.length<2)return;l.slice(1).forEach(t=>t.classList.add('dupl'));
+ const td=l[0].children[3];td.insertAdjacentHTML('afterbegin','');td.firstChild.after(Object.assign(document.createElement('span'),{className:'mal',textContent:'×'+l.length}))});
+async function passt(tr,weiter){const alle=gruppe[tr.dataset.g]||[tr];
+ for(const t of alle){const r=await fetch('/passt',{method:'POST',body:JSON.stringify({k:t.dataset.k})}),j=await r.json();
+  if(!j.ok){alert('✖ '+j.fehler);return}t.classList.add('weg');document.querySelectorAll('mark.ab[data-nr="'+t.dataset.nr+'"]').forEach(m=>m.classList.add('weg'))}
  filtern();if(weiter)naechste()}
 // 3.9.19 (F1–F3, T1–T3): Filter oben, nächste Stelle, ✓ passt direkt im Text
 let aus=new Set(['korr']);try{const f=localStorage.getItem('hp-filter');if(f!==null)aus=new Set(JSON.parse(f))}catch(e){}
-function filtern(){const z={anders:0,fehlt:0,unsicher:0,pause:0,korr:0};let offen=0;
- document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{if(tr.classList.contains('weg'))return;const k=tr.classList.contains('korr');
-  k?z.korr++:(z[tr.dataset.art]++,offen++);tr.style.display=aus.has(k?'korr':tr.dataset.art)?'none':''});
- document.querySelectorAll('mark.ab').forEach(m=>m.classList.toggle('aus',aus.has(m.classList.contains('korr')?'korr':m.dataset.art)));
+let spr=null;try{spr=localStorage.getItem('hp-sprache')||null}catch(e){}
+function filtern(){const z={anders:0,fehlt:0,unsicher:0,pause:0,korr:0},zs={fr:0,en:0,es:0,it:0};let offen=0;
+ document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{if(tr.classList.contains('weg')||tr.classList.contains('dupl'))return;const k=tr.classList.contains('korr');
+  k?z.korr++:(z[tr.dataset.art]++,offen++);if(!k&&tr.dataset.sp in zs)zs[tr.dataset.sp]++;
+  tr.style.display=aus.has(k?'korr':tr.dataset.art)||(spr&&tr.dataset.sp!==spr)?'none':''});
+ document.querySelectorAll('mark.ab').forEach(m=>m.classList.toggle('aus',aus.has(m.classList.contains('korr')?'korr':m.dataset.art)||!!(spr&&m.dataset.sp!==spr)));
+ document.querySelectorAll('#oben button.s').forEach(b=>{b.classList.toggle('an',spr===b.dataset.s);b.querySelector('.z').textContent=zs[b.dataset.s];
+  b.classList.toggle('leer',!zs[b.dataset.s]&&spr!==b.dataset.s)});
+ try{spr?localStorage.setItem('hp-sprache',spr):localStorage.removeItem('hp-sprache')}catch(e){}
  document.querySelectorAll('#oben button.f').forEach(b=>{b.classList.toggle('aus',aus.has(b.dataset.f));b.querySelector('.z').textContent=z[b.dataset.f]});
  document.getElementById('offen').textContent=offen+' offen';try{localStorage.setItem('hp-filter',JSON.stringify([...aus]))}catch(e){}}
 const ARTEN=['anders','fehlt','unsicher','pause','korr'];   // 3.9.21: Klick = nur diese Art · nochmals = alle (ohne korrigierte)
 document.querySelectorAll('#oben button.f').forEach(b=>b.onclick=()=>{const f=b.dataset.f,nur=ARTEN.every(a=>a===f?!aus.has(a):aus.has(a));
  aus=new Set(nur?['korr']:ARTEN.filter(a=>a!==f));filtern()});
+document.querySelectorAll('#oben button.s').forEach(b=>b.onclick=()=>{spr=spr===b.dataset.s?null:b.dataset.s;filtern()});   // K4: nur diese Sprache
+// 3.9.24 (K3): Tastatur – ↵ passt + weiter · Leertaste nochmals · e korrigieren · → nächste
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+ const tr=akt&&document.querySelector('#ab tr[data-nr="'+akt.dataset.nr+'"]');
+ if(e.key==='ArrowRight'||(e.key==='Enter'&&!tr)){e.preventDefault();naechste()}
+ else if(e.key==='Enter'&&tr){e.preventDefault();pop.style.display='none';passt(tr,true)}
+ else if(e.key===' '&&tr){e.preventDefault();const b=tr.querySelector('button.ab-play');if(b)b.click()}
+ else if(e.key==='e'&&tr){e.preventDefault();setzen(tr.dataset.o,'p')}});
 let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
 function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')];
  if(!ms.length){document.getElementById('offen').textContent='✓ keine Stelle mehr im Filter';return}

@@ -15,7 +15,8 @@ Nur Neues: eine MP3 wird nur abgehört, wenn sie neu oder anders ist (Ergebnisse
   sh hb.sh abhoeren folgen     wartet auf vertonen (hb → vp) – läuft vertonen, folgt auch hb → hk von selbst (3.9.13)
 Whisper: faster-whisper (pip – Linux, Windows) oder whisper.cpp (Mac: sudo port install whisper · brew install whisper.cpp).
 Modell: ABHOEREN_MODELL in audio.conf – small (Standard, schnell), medium (genauer, langsamer).
-Weniger Fehlalarme (3.9.12): Zahlen («14» = «vierzehn») und gleich Klingendes (Discos/Diskos) zählen nicht.
+Weniger Fehlalarme (3.9.12): Zahlen («14» = «vierzehn») und gleich Klingendes (Discos/Diskos) zählen nicht;
+ab 3.9.24 auch, was nach Kölner Phonetik gleich klingt (House/Haus, Akne/Agne).
 Tempo (3.9.11): ABHOEREN_THREADS (leer = alle echten Kerne) und ABHOEREN_PARALLEL (leer = ab 6 Kernen 2 Kapitel gleichzeitig).
 """
 import datetime
@@ -213,6 +214,36 @@ def klang(s):
     return re.sub(r"[bdg]$", lambda m: "ptk"["bdg".index(m.group(0))], s)
 
 
+def koeln(w):
+    """3.9.24 (K1): Kölner Phonetik – Klang-Code eines deutschen Worts (House = Haus, Akne = Agne, Dancefloor = Densfloor)."""
+    w = unicodedata.normalize("NFKD", w.lower()); w = "".join(c for c in w if not unicodedata.combining(c))
+    w = re.sub(r"[^a-z]", "", w.replace("ß", "s"))
+    out = []
+    for i, c in enumerate(w):
+        v = w[i-1] if i else ""; n = w[i+1] if i+1 < len(w) else ""
+        if c in "aeijouy": k = "0"
+        elif c == "h": k = ""
+        elif c == "b": k = "1"
+        elif c == "p": k = "3" if n == "h" else "1"
+        elif c in "dt": k = "8" if n in "csz" else "2"
+        elif c in "fvw": k = "3"
+        elif c in "gkq": k = "4"
+        elif c == "c":
+            if i == 0: k = "4" if n in "ahkloqrux" else "8"
+            else: k = "8" if v in "sz" or n not in "ahkoqux" else "4"
+        elif c == "x": k = "8" if v in "ckq" else "48"
+        elif c == "l": k = "5"
+        elif c in "mn": k = "6"
+        elif c == "r": k = "7"
+        elif c in "sz": k = "8"
+        else: k = ""
+        out.append(k)
+    s = ""
+    for k in out:
+        if k and (not s or s[-1] != k[0]): s += k
+    return s[0] + s[1:].replace("0", "") if s else s
+
+
 def zeit(s):
     s = int(s)
     return f"{s // 60}:{s % 60:02d}"
@@ -249,7 +280,8 @@ def vergleichen(name, text, woerter, stillen, regeln=None):
                     neu("unsicher", i1 + k, i1 + k + 1, j1 + k, j1 + k + 1, bw[j1 + k][0])
                     stellen[-1]["gehoert"] = f"{bw[j1 + k][2]} ({bw[j1 + k][3]:.0%} sicher)"
         elif tag == "replace":
-            if klang("".join(a[i1:i2])) != klang("".join(b[j1:j2])):   # «zu Hause» = «zuhause», Discos = Diskos
+            ta, tb = "".join(a[i1:i2]), "".join(b[j1:j2])
+            if klang(ta) != klang(tb) and koeln(ta) != koeln(tb):   # Discos = Diskos · 3.9.24: klingt gleich = kein Fehler
                 neu("anders", i1, i2, j1, j2, t)
         elif tag == "delete":
             neu("fehlt", i1, i2, j1, j1, bw[j1 - 1][1] if 0 < j1 <= len(bw) else t)

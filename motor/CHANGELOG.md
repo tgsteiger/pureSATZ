@@ -3,6 +3,12 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.24 (Dezember 2026) – Weniger Fehlalarme · Gruppen · Tastatur
+- Abhören: was nach Kölner Phonetik gleich klingt, ist kein Fehler mehr (House/Haus, Akne/Agne, Dancefloor/Densfloor) –
+  bei Leben123 168 → rund 60 «anders».
+- Hörprüfung: gleiches Wort, gleiche Art = eine Zeile «×N», ✓ passt gilt für alle. Sprach-Filter oben (fr · en · es · it,
+  nur was vorkommt; Klick = nur diese Sprache). Tastatur: ↵ passt + weiter · Leertaste nochmals · e ✎ · → weiter.
+
 ## 3.9.23 (Dezember 2026) – vp hört wieder ab
 - Behoben: `vp` (vertonen + prüfen) hörte nichts ab, wenn das erste Kapitel beim Start des Abhörens noch nicht fertig
   vertont war (seit 3.9.13). Der Bericht zeigt bei neu vertonten Kapiteln nicht mehr die alten Funde, sondern

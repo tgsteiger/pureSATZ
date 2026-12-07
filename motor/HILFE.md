@@ -1444,6 +1444,9 @@ Neu vertont wird immer nur das Kapitel, in dem sich etwas geändert hat – mit 
 Im Menü `hb` steht dann bei `g` rot «· 7 Kap. warten» (3.9.19).
 **Schneller durch die Liste (3.9.20):** oben in der festen Leiste auf eine Art klicken = nur diese (nochmals = alle), dann
 «↓ nächste Stelle» – springt im Text hin und spielt ab. Wort anklicken → ✎ korrigieren oder **✓ passt** (geht gleich weiter).
+**Mit der Tastatur (3.9.24):** `→` nächste Stelle (spielt ab) · `↵` passt und weiter · `Leertaste` nochmals hören ·
+`e` ✎ korrigieren. Gleiche Wörter stehen nur einmal (×N), ✓ passt gilt für alle. Oben `fr` `en` `es` `it` = nur Fremdwörter
+dieser Sprache. Was gleich klingt (House/Haus), meldet das Abhören gar nicht mehr.
 
 Ins Buch kommt nichts: Die Regeln gelten für jedes Vertonen, auch nach Änderungen im Buch.
 Ohne Server (`sh hb.sh fremd`): Seite `audio/fremdwoerter.html`, Entscheide mit 📋 kopieren und selbst einfügen.
