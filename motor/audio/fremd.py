@@ -131,9 +131,13 @@ def scan(kapitel, regeln, deutsch):
             for w in fremd:
                 if w not in un or ("-" in w and all(x not in un for x in w.split("-") if len(x) >= 2)):
                     sprache.setdefault(w, l)
-        for w in list(sprache):                            # Akzente sind eindeutiger als das Wörterbuch
+        for w in fremd:                                    # Akzente sind eindeutiger als das Wörterbuch
             if re.search(r"[ñ¿¡]", w, re.I):
                 sprache[w] = "es"
+            elif re.search(r"[âçèêëîïôûùÿœ]", w, re.I):       # 3.9.25: Neuchâtel, après = fr, nicht es
+                sprache[w] = "fr"
+            elif w not in sprache and re.search(r"[àé]", w, re.I):
+                sprache[w] = "fr"
         if fehlen:
             hinweis = "Ohne Wörterbuch: " + ", ".join(SPRACHEN[l][1] for l in fehlen) + " – installieren: " + INSTALL
     # Gruppen: Fremdwörter derselben Sprache direkt hintereinander (nur Leerzeichen dazwischen)
@@ -621,7 +625,10 @@ function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):no
  const m=(akt&&ms.find(x=>x.dataset.nr!==akt.dataset.nr&&(akt.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)))||ms[0];
  document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));akt=m;
  m.classList.add('ziel');m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;   // 3.9.21: ~15 s ruhig
- const b=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"] button.ab-play');if(b)b.click()}
+ const b=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"] button.ab-play');if(!b)return;
+ const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]'),t=+b.dataset.t;   // 3.9.25: läuft der Ton schon
+ if(k&&!sp.paused&&sp.src.endsWith(k.dataset.src)&&t>sp.currentTime-1&&t<sp.currentTime+25)return;      // und die Stelle kommt gleich: weiterlaufen
+ b.click()}
 filtern();
 document.addEventListener('mousedown',e=>{if(!e.target.closest('#pop')&&!e.target.closest('.buch'))pop.style.display='none'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.style.display='none'});

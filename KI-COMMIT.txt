@@ -12,3 +12,4 @@ pureSATZ 3.9.21: Hörprüfung – Server bleibt nach 💾 offen (Meldung «da»)
 pureSATZ 3.9.22: Menü hb mit Kürzeln (hp hw hk hu · vf vp vk vt va · pa pr pl · pb fs sv · ei az), alte Tasten gehen weiter
 pureSATZ 3.9.23: vp hört wieder ab, auch wenn das erste Kapitel noch nicht fertig vertont ist; Bericht ohne veraltete Funde
 pureSATZ 3.9.24: Abhören ohne Fehlalarme bei gleichem Klang (Kölner Phonetik); Hörprüfung mit Gruppen ×N, Sprach-Filter fr/en/es/it, Tastatur ↵ ␣ e →
+pureSATZ 3.9.24: Hörprüfung – «nächste Stelle» läuft weiter statt zurückzuspringen; französische Akzente = fr

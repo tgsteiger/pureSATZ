@@ -8,6 +8,8 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
   bei Leben123 168 → rund 60 «anders».
 - Hörprüfung: gleiches Wort, gleiche Art = eine Zeile «×N», ✓ passt gilt für alle. Sprach-Filter oben (fr · en · es · it,
   nur was vorkommt; Klick = nur diese Sprache). Tastatur: ↵ passt + weiter · Leertaste nochmals · e ✎ · → weiter.
+- Hörprüfung: «→ nächste Stelle» springt nicht mehr zurück, wenn der Ton schon läuft und die Stelle gleich kommt –
+  er läuft einfach weiter (kein doppelter Satz). Französische Akzente (â ç è ê ô …, sonst é/à) gelten als fr, nicht es.
 
 ## 3.9.23 (Dezember 2026) – vp hört wieder ab
 - Behoben: `vp` (vertonen + prüfen) hörte nichts ab, wenn das erste Kapitel beim Start des Abhörens noch nicht fertig
