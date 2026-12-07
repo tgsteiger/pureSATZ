@@ -14,3 +14,4 @@ pureSATZ 3.9.23: vp hört wieder ab, auch wenn das erste Kapitel noch nicht fert
 pureSATZ 3.9.24: Abhören ohne Fehlalarme bei gleichem Klang (Kölner Phonetik); Hörprüfung mit Gruppen ×N, Sprach-Filter fr/en/es/it, Tastatur ↵ ␣ e →
 pureSATZ 3.9.24: Hörprüfung – «nächste Stelle» läuft weiter statt zurückzuspringen; französische Akzente = fr
 pureSATZ 3.9.24: Hörprüfung – grauer ▸ vor jedem Absatz spielt ab dort
+pureSATZ 3.9.25: Hörprüfung – ▶ in der Liste springt sofort zum Wort im Text

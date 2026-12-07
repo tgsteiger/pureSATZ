@@ -595,7 +595,9 @@ document.querySelectorAll('.buch p').forEach(p=>{if(!p.previousElementSibling||!
    sp.addEventListener('loadedmetadata',()=>{sp.currentTime=zeit()},{once:true});k.click()}})});
 // Abhören (3.9.9): ▶ spielt das Kapitel ab 2 s vor der Stelle, ✓ passt merkt sie sich
 document.querySelectorAll('button.ab-play').forEach(b=>b.onclick=()=>{const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]');
- if(!k)return;const t=Math.max(0,+b.dataset.t-2);if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=t;sp.play();return}
+ if(!k)return;const tr=b.closest('tr'),m=tr&&document.querySelector('mark.ab[data-nr="'+tr.dataset.nr+'"]');   // 3.9.25: gleich im Text hin
+ if(m&&!(b.dataset.still)){document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));m.classList.add('ziel');
+  akt=m;m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000}const t=Math.max(0,+b.dataset.t-2);if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=t;sp.play();return}
  sp.addEventListener('loadedmetadata',()=>{sp.currentTime=t},{once:true});k.click()});
 // 3.9.24 (K2): gleiches Wort, gleiche Art = eine Zeile «×N»; ✓ passt gilt für alle
 const gruppe={};document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{const g=tr.dataset.art+'|'+tr.dataset.o.toLowerCase();
