@@ -536,8 +536,12 @@ def main():
             stufe_schluessel()                              # Schlüssel der Stufe fürs ▶ hören
         except SystemExit as e:
             print(f"Hinweis: {e} – ▶ hören geht dann nicht.")
-        return subprocess.run([sys.executable, os.path.join(DIR, "fremd.py")] + rest, cwd=DATEN,
-                              env=dict(os.environ, AUDIO_DIR=DATEN)).returncode
+        try:
+            return subprocess.run([sys.executable, os.path.join(DIR, "fremd.py")] + rest, cwd=DATEN,
+                                  env=dict(os.environ, AUDIO_DIR=DATEN)).returncode
+        except KeyboardInterrupt:                           # 3.9.17: Ctrl+C = Hörprüfung beenden, kein Fehler
+            print("\nHörprüfung beendet.")
+            return 0
     if befehl == "abhoeren":                                # 3.9.9: Whisper hört ab → hoerpruefung.md + Prüfseite
         if not glob.glob(os.path.join(DATEN, "txt-md", "*.txt")) and texte():
             return 1
@@ -588,4 +592,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:                               # 3.9.17: Ctrl+C ohne Python-Fehlertext
+        print("\nAbgebrochen (Ctrl+C).")
+        sys.exit(130)

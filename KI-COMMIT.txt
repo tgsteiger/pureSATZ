@@ -4,3 +4,4 @@ pureSATZ 3.9.13: hb → g = vertonen + abhören gleichzeitig, dann Prüfseite (M
 pureSATZ 3.9.14: hb → n Umfang Probe ↔ Buch (nur Kapitel der Leseprobe, hb → g macht gleich die Hörprobe); hb → d Monsterjob Verkauf (F0-Sperre, S0, vertonen + abhören, Pakete, Hörprobe-ZIP, Shop-Bilder, hochladen nach Frage, monsterjob.log); Abhören-Restzeit korrigiert
 pureSATZ 3.9.15: Prüfseite – nach ✎ OK gleich anhören, zuerst neu dann alt («▶ neu · alt»), Entscheid im Popup, Bestätigung nach 💾
 pureSATZ 3.9.16: Prüfseite heisst «Hörprüfung»; ▶ nur Korrektur, Ungespeichertes gold markiert, «✓ gespeichert» ohne Fenster, Nachfrage beim Verlassen
+pureSATZ 3.9.17: Ctrl+C in der Hörprüfung und in hb ohne Python-Fehlertext
