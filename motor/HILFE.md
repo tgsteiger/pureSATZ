@@ -1234,6 +1234,15 @@ ls audio/verkauf/                          # <Buch>-Hoerbuch_<Zeit>.zip: für Sh
 Nach einer Änderung im Buch einfach Schritt 2 wiederholen: Nur Geänderte werden neu vertont.
 Bei einem Fehler hält der Ablauf an – die Meldung lesen, beheben, Schritt 2 nochmals.
 
+**Empfohlen ab 3.9.14 – von der Hörprobe bis zum Verkauf:**
+
+1. **Probe** (`hb` → `n`, neue Bücher starten so): `hb` → `g` vertont und hört nur die Kapitel der Leseprobe ab
+   und spielt gleich die Hörprobe – in wenigen Minuten statt Stunden.
+2. **Korrigieren** in der Hörprüfung (`hb` → `u`): Wort anklicken → ✎ richtig hinschreiben → hören → 💾 speichern.
+3. **Buch** (`hb` → `n`): `hb` → `g` vertont den Rest (die Probe-Kapitel bleiben), dann 2. wiederholen, bis die Liste leer ist.
+   Alles mit F0 – gratis.
+4. **Verkauf** (`hb` → `d`): S0, Pakete, Hörprobe, Shop-Bilder und Hochladen in einem Rutsch (siehe «Weitergeben»).
+
 ## Hörbuch: Was es braucht
 
 Aus dem Buch ein Hörbuch machen: eine MP3 pro Kapitel, vorgelesen von einer KI-Stimme von Microsoft Azure.
@@ -1273,17 +1282,18 @@ Danach zum Ausprobieren: `hb` → `p` (Probe) und `hb` → `w` (Wörter).
 ## Hörbuch: Das Menü hb
 
 ```
- Mein-Buch · pureSATZ 3.2.0 › Hörbuch      Ollie · -8% · 128 kbit · F0
+ Mein-Buch · pureSATZ 3.9.16 › Hörbuch  Ollie · -8% · 192 kbit · Probe · F0
  ── Probieren ─────────────────────   ── Hörbuch ───────────────────────
   p  Probe hören (probe.txt)          a  alles: Texte → vertonen → abhören → Paket
   w  Wörter hören (KLINGEN FALSCH)    t  Texte aus dem Buch (zeigt Geänderte)
-  u  Fremdwörter + Abgehörtes prüfen  v  vertonen: was fehlt + geändert
-  b  abhören: Fehler im Ton finden
+  u  Hörprüfung: hören + korrigieren  v  vertonen: was fehlt + geändert
+  b  abhören: Fehler im Ton finden    g  vertonen + abhören gleichzeitig → prüfen
                                       k  vertonen: Kapitel auswählen …
  ── Weitergeben ───────────────────   ── Bearbeiten · Ordner ──────────
-  f  fertiges Paket: ZIP mit M4B      e  Wörter · Probe · Einstellungen
-  r  Hörprobe (verkauf/)              s  Azure-Schlüssel eingeben
-                                      x  Azure: F0 gratis ↔ S0 bezahlt
+  d  Verkauf: alles automatisch mit S0  e  Wörter · Probe · Einstellungen
+  f  fertiges Paket: Standard + HiFi  s  Azure-Schlüssel eingeben
+  r  Hörprobe (verkauf/)              x  Azure: F0 gratis ↔ S0 bezahlt
+  l  Hörprobe = Leseprobe             n  Umfang: Probe ↔ Buch
                                       $  Terminal in audio/
                                       o  Ordner audio/ öffnen
  ── Weiteres:  h hilfe · c prüfen · ↵ zurück
@@ -1293,9 +1303,11 @@ Danach zum Ausprobieren: `hb` → `p` (Probe) und `hb` → `w` (Wörter).
 |---|---|
 | `p` | `audio/probe.txt` vorlesen – fragt Stimme (Enter = eingestellt, `1`/`2` = Favorit, `l` = alle Stimmen von Azure mit ♀/♂, Nummer oder Name) und Tempo, spielt gleich ab. Danach: «als Standard-Stimme? [j/N]» (siehe «Andere Stimme») |
 | `w` | Wörter unter `## KLINGEN FALSCH` vorlesen: Original, kurze Pause, Aussprache – spielt gleich ab |
-| `u` | Fremdwörter prüfen: Scan + Prüfseite im Browser (siehe «Hörbuch: Fremdwörter»). Zurück ins Menü: Ctrl+C |
+| `u` | **Hörprüfung** (Seite im Browser): Fremdwörter und Abgehörtes ansehen, anhören, korrigieren (siehe «Hörbuch: Fremdwörter» und «Abhören»). Zurück ins Menü: Ctrl+C |
 | `b` | **abhören:** Whisper schreibt die MP3 zurück in Text und vergleicht mit dem Buch → Liste `audio/hoerpruefung.md`, danach die Prüfseite (siehe «Hörbuch: Abhören») |
-| `g` | **vertonen + abhören gleichzeitig:** Whisper nimmt jedes Kapitel, sobald es fertig vertont ist; am Schluss die Prüfseite |
+| `g` | **vertonen + abhören gleichzeitig:** Whisper nimmt jedes Kapitel, sobald es fertig vertont ist; am Schluss die Prüfseite. Bei Umfang Probe vorher die Hörprobe, sie spielt gleich ab |
+| `n` | **Umfang Probe ↔ Buch** (3.9.14): Probe = vertonen und abhören nur die Kapitel der Leseprobe (fehlt sie: «Leseprobe jetzt bauen? [J/n]»). Steht oben in der Kopfzeile |
+| `d` | **Verkauf, alles automatisch** (3.9.14): siehe «Hörbuch: Weitergeben» |
 | `a` | **alles in einem:** Texte → vertonen → abhören (nur neue MP3, ohne Whisper übersprungen) → Paket → Hörprobe. Fragt das Tempo, hält beim ersten Fehler an, spielt am Schluss die Hörprobe |
 | `t` | Texte aus der Buch-MD → `audio/txt-md/`. Nur geänderte werden ersetzt, die Liste steht danach da. Fragt dann «Jetzt vertonen?» (Enter = ja) |
 | `v` | vertonen: MP3 für Kapitel ohne MP3 **oder** mit geändertem Text (Fingerabdruck in `texte.json`, ab 3.9.9 – das Datum zählt nicht mehr). Fertige bleiben. Fragt das Tempo. Abbruch = nochmals `v` |
@@ -1416,9 +1428,13 @@ englisches aber schon, und öffnet eine Prüfseite im Browser. Benachbarte Fremd
 2. `hb` → `u`. Oben die **Kandidaten**, darunter das ganze Buch, Fremdwörter farbig. Jedes Wort ist anklickbar,
    mehrere Wörter: mit der Maus markieren.
 3. Pro Wort: `fr` · `en` · `es` · `it` (in dieser Sprache sprechen) · ✎ (eigene Aussprache) · ✗ deutsch (nie mehr
-   vorschlagen) · ▶ (Original und Entscheid anhören) · – (Entscheid weg).
-4. **💾 in Aussprache-Liste übernehmen**: schreibt unter `## KLINGEN FALSCH` (gleiche Wörter werden ersetzt,
-   Sicherung `.bak`). Dann `w` anhören, die guten nach `## KLINGEN GUT`, dann `v` – die betroffenen Kapitel kommen neu.
+   vorschlagen) · ▶ (Korrektur anhören) · – (Entscheid weg). Nach ✎ OK oder einer Sprache **spielt die Korrektur
+   von selbst** (3.9.15) – klingt es noch nicht, einfach nochmals ✎. Im Popup steht der Entscheid («→ …»).
+4. **💾 speichern**: Solange etwas offen ist, steht unten rot «● 1 noch nicht gespeichert» und der Knopf ist gold;
+   danach grün «✓ gespeichert» (3.9.16). Es kommt unter `## KLINGEN FALSCH` (gleiche Wörter werden ersetzt,
+   Sicherung `.bak`). Dann `g` – die betroffenen Kapitel kommen neu und werden gleich abgehört.
+
+**Kurz:** Wort anklicken → ✎ richtig hinschreiben → hören → 💾 speichern → `hb` → `g`.
 
 Ins Buch kommt nichts: Die Regeln gelten für jedes Vertonen, auch nach Änderungen im Buch.
 Ohne Server (`sh hb.sh fremd`): Seite `audio/fremdwoerter.html`, Entscheide mit 📋 kopieren und selbst einfügen.
@@ -1448,7 +1464,7 @@ mit dem Buch. So findest du Fehler, ohne das ganze Buch anzuhören:
 2. Danach die Prüfseite (`hb` → `u`): oben **Abgehört**, im Text orange. ▶ springt 2 Sekunden vor die Stelle.
    Korrigieren wie bei den Fremdwörtern (`fr`, `en`, ✎ …), **✓ passt** = kommt nicht wieder
    (steht in `audio/hoerpruefung-ok.txt`).
-3. 💾 übernehmen → `v` vertont nur die betroffenen Kapitel → `b` hört nur diese wieder ab. Bis die Liste leer ist.
+3. 💾 speichern → `g` vertont nur die betroffenen Kapitel und hört sie gleich ab. Bis die Liste leer ist.
 
 Grenzen: Whisper versteht manchmal «zu gut» und schreibt das richtige Wort, obwohl es falsch klang – darum bleibt
 der Fremdwörter-Scan nötig. Betonung und Tonhöhe erkennt es nicht. Wörter mit eigener Regel (z. B. `Neuchâtel =
@@ -1560,6 +1576,13 @@ MP3, Texte und ZIPs kommen nicht zu GitHub.
 
 ## Hörbuch: Weitergeben (Paket und Hörprobe)
 
+**Verkauf in einem Rutsch (3.9.14):** `hb` → `d` (`sh hb.sh verkauf`). Startet nur, wenn F0 fertig ist (alles vertont
+und abgehört, Hörprüfung leer, Leseprobe und S0-Schlüssel da), dann: S0 mit Kosten-Frage → vertonen und abhören
+gleichzeitig (neue Stellen = Halt) → Hörbuch Standard + HiFi → Hörprobe MP3 + M4B + ZIP → Shop-Bilder →
+hochladen nach Frage. Bricht er ab, macht nochmals `d` dort weiter. Der Rechner schläft nicht ein; die Dauer jedes
+Schritts steht in `audio/verkauf/monsterjob.log`. Hochladen: in `audio.conf` je ein Befehl, `{datei}` = Pfad, z. B.
+`HOCHLADEN_STANDARD="sh ../../../dersinn-web/dl-server/dl-hochladen.sh dls hoerbuch {datei}"` (auch `_HIFI`, `_HOERPROBE`).
+
 Für den eigenen Shop, als Geschenk oder zum Download. Zuerst Texte aktuell (`t`) und alles vertont (`v`) –
 oder gleich alles mit `hb` → `a`. Die Original-MP3s bleiben unverändert. Fehlt zu einem Text die MP3, bricht
 `paket` ab («zuerst vertonen»); MP3s ohne Text (alte Kapitel) kommen nicht ins Paket.
@@ -1596,7 +1619,8 @@ was noch mit F0 vertont ist – so ist die Verkaufsfassung sicher ganz S0.
 3. `hb` → `x`: umschalten. Oben im Menü steht `F0` oder `S0`, ebenso in jeder Lauf-Linie und in `einstellungen.txt`.
 
 Bei S0 zeigen `v` und `a` vor dem Vertonen die Höchstkosten fürs ganze Buch und fragen `[J/n]`.
-Nach dem Verkaufslauf mit `x` zurück auf F0 – so kostet das Probieren nichts.
+Einfacher: `hb` → `d` (Verkauf) stellt selbst auf S0 – aber erst, wenn mit F0 alles fertig geprüft ist – und lässt
+S0 danach stehen, damit spätere Korrekturen auch verkaufbar sind. Zum Probieren eines neuen Buchs mit `x` auf F0.
 
 ## Hörbuch: Kosten, Rechte, Verkauf
 

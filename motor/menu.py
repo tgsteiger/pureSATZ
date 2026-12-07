@@ -621,7 +621,7 @@ def hoerbuch_schritt(H, audio, hb):
     i_ = k_.rfind(f" {st} ")                          # erst nach dem Ausrichten färben (Farbcodes haben keine Breite)
     print("\n" + (k_[:i_ + 1] + FETT(st) + k_[i_ + 1 + len(st):] if FARBIG and i_ > 0 else k_))
     spalten_zeigen([("Probieren", [("p", "Probe hören (probe.txt)"), ("w", "Wörter hören (KLINGEN FALSCH)"),
-                                   ("u", "Fremdwörter + Abgehörtes prüfen"),
+                                   ("u", "Hörprüfung: hören + korrigieren"),
                                    ("b", "abhören: Fehler im Ton finden")]),
                     ("Hörbuch", [("a", "alles: Texte → vertonen → abhören → Paket"),
                                  ("t", "Texte aus dem Buch (zeigt Geänderte)"), ("v", "vertonen: was fehlt + geändert"),
@@ -772,7 +772,7 @@ def hoerbuch_schritt(H, audio, hb):
         if frage(" Weiter? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
             lauf(hb + ["verkauf"])
     elif k == "u":
-        print(" Fremdwörter: Scan → Prüfseite im Browser. Klick = fr · en · es · it · ✎ · ✗ deutsch · ▶ hören.")
+        print(" Hörprüfung: Fremdwörter + Abgehörtes im Browser. Klick = fr · en · es · it · ✎ · ✗ deutsch · ▶ hören.")
         print(" «💾 übernehmen» schreibt in die Aussprache-Liste. Danach w (anhören) und v. Zurück hierher: Ctrl+C.")
         lauf(hb + ["fremd", "server"])
     elif k == "b":                                    # 3.9.9: Whisper hört ab → Liste + orange auf der Prüfseite

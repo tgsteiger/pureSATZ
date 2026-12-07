@@ -3,6 +3,12 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.16 (Dezember 2026) – Prüfseite: Speichern sichtbar
+- Die Prüfseite heisst jetzt **Hörprüfung** (`hb` → `u`, Menü «Hörprüfung: hören + korrigieren»).
+- `hb` → `u`: ▶ spricht nur noch die Korrektur. Ungespeichertes ist sichtbar («● 1 noch nicht gespeichert», Knopf
+  «💾 1 Änderung speichern» gold); nach dem Speichern grün «✓ gespeichert – wirkt beim nächsten hb → g» statt Fenster;
+  Seite verlassen mit Ungespeichertem fragt nach.
+
 ## 3.9.15 (Dezember 2026) – Prüfseite: Aussprache leichter testen
 - `hb` → `u`: nach ✎ OK (oder fr/en/es/it) spielt die Korrektur sofort – **zuerst neu, dann das Original**.
   Knopf «▶ neu · alt», das Popup zeigt den Entscheid («→ Informatik = …»), nach 💾 klare Bestätigung mit nächstem Schritt.

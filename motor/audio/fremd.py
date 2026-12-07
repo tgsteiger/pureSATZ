@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-fremd.py – Fremdwörter fürs Hörbuch finden und entscheiden (pureSATZ ab 2.73).
+fremd.py – Hörprüfung (3.9.16, früher «Fremdwörter fürs Hörbuch»): Fremdwörter und Abgehörtes finden und entscheiden (ab 2.73).
 Im Ordner audio/:
   sh hb.sh fremd          Scan + Prüfseite fremdwoerter.html – Entscheide kopieren, in die Aussprache-Liste einfügen
   sh hb.sh fremd server   dasselbe mit kleinem Server: «💾 übernehmen» schreibt direkt, ▶ hört ein Wort (Menü hb → u)
@@ -308,10 +308,10 @@ def speichern(eintraege):
 
 
 def hoeren(o, zeile):
-    """Entscheid und Original nacheinander sprechen (3.9.15: neu zuerst), ohne die Aussprache-Liste → MP3-Bytes."""
+    """Nur den Entscheid sprechen (3.9.16 – das Original kennt man vom Anhören), ohne die Aussprache-Liste → MP3-Bytes."""
     m = re.match(r"^ *(.*[^ ]) *= *(.*[^ ]) *$", zeile)
     ersatz = m.group(2) if m else o
-    open(os.path.join(DATEN, "_fremd-hoeren.txt"), "w", encoding="utf-8").write(f"{ersatz}\n\n{o}\n")
+    open(os.path.join(DATEN, "_fremd-hoeren.txt"), "w", encoding="utf-8").write(f"{ersatz}\n")
     open(os.path.join(DATEN, "_fremd-leer.txt"), "w", encoding="utf-8").write("")
     for alt in glob.glob(os.path.join(DATEN, "_fremd-hoeren-*.mp3")):
         os.remove(alt)
@@ -405,7 +405,7 @@ def main():
 
 
 SEITE = r"""<!doctype html><html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Fremdwörter – Hörbuch</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Hörprüfung – Hörbuch</title>
 <style>
 :root{--gold:#b98b2e;--bg:#fafaf7;--fg:#222;--line:#d0d0c8;--box:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#1c1c1e;--fg:#e8e8e8;--line:#444;--box:#2a2a2d}}
@@ -423,6 +423,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #pop b{display:block;margin-bottom:4px}
 #leiste{position:fixed;left:0;right:0;bottom:0;background:var(--box);border-top:3px solid var(--gold);padding:8px 16px;box-shadow:0 -4px 12px #0003}
 #leiste pre{margin:4px 0;max-height:70px;overflow:auto;font-size:12px}
+#sp.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} #zahl.offen{color:#b0302a;font-weight:bold} #zahl.gut{color:#2e7d32;font-weight:bold}
 #leiste audio{height:30px;vertical-align:middle;width:min(420px,60vw)} #hoert{font-size:13px;opacity:.8}
 .w[data-e="p"]{background:#b98b2e44;border-bottom:3px solid var(--gold)} .w[data-e="d"]{text-decoration:line-through;opacity:.6}
 .w[data-e="l"]{text-decoration:line-through #c0392b 2px}
@@ -434,7 +435,7 @@ mark.ab[class*="ab-"]{background:color-mix(in srgb,var(--ab) 25%,transparent);bo
 .ab-art{color:var(--ab);font-weight:600;white-space:nowrap} .ab-tipp{opacity:.7}
 button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 </style></head><body>
-<h1>Fremdwörter fürs Hörbuch</h1>
+<h1>Hörprüfung</h1>
 <small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → w</b>, die guten nach «KLINGEN GUT» schieben.
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="w d">deutsch lassen</span></small>
 <div class="hinweis">{{HINWEIS}}</div>
@@ -456,14 +457,17 @@ const SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={};
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:o+' = {'+a+': '+o+'}'}
 function knoepfe(o,regel){const k=['fr','en','es','it'].map(l=>`<button class="b-${l}" data-a="${l}">${l}</button>`).join('')
  +'<button data-a="p" title="eigene Aussprache">✎</button><button data-a="d" title="deutsch lassen">✗ deutsch</button>'
- +(SERVER?'<button data-a="h" title="zuerst deine Korrektur, dann das Original">▶ neu · alt</button>':'')
+ +(SERVER?'<button data-a="h" title="Korrektur anhören">▶</button>':'')
  +(regel?'<button data-a="l" title="Regel aus der Aussprache-Liste löschen">🗑</button>':'')+'<button data-a="x" title="Entscheid entfernen">–</button>';
  return k}
 document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>{tr.querySelector('.knoepfe').innerHTML=knoepfe(tr.dataset.o,!!tr.dataset.regel)});
 function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');
  const p=prompt('Aussprache für «'+o+'» (z. B. Scha-le · Pause: Wort. [pause] Wort):',ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);if(!p)return;ent[o]={a,p}}else ent[o]={a};zeigen();if(SERVER&&'p fr en es it'.split(' ').includes(a))hoeren(o)}
 function zeigen(){const z=Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p));document.getElementById('zeilen').textContent=z.join('\n');
- document.getElementById('zahl').textContent=z.length?z.length+' entschieden':'Noch nichts entschieden.';document.getElementById('sp').style.display=SERVER&&z.length?'':'none';
+ const zl=document.getElementById('zahl'),sp=document.getElementById('sp');   // 3.9.16: Ungespeichertes sichtbar
+ zl.textContent=z.length?(SERVER?'● '+z.length+' noch nicht gespeichert':z.length+' entschieden'):'Noch nichts entschieden.';
+ zl.className=z.length&&SERVER?'offen':'';sp.style.display=SERVER&&z.length?'':'none';
+ sp.textContent='💾 '+z.length+(z.length===1?' Änderung':' Änderungen')+' speichern';sp.classList.toggle('offen',z.length>0);
  document.querySelectorAll('.w').forEach(s=>{const e=ent[s.dataset.regel||s.textContent];s.classList.toggle('entschieden',!!e);s.dataset.e=e?e.a:''});
  document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>tr.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('an',!!ent[tr.dataset.o]&&ent[tr.dataset.o].a===b.dataset.a)))}
 async function hoeren(o){const e=ent[o],m=document.getElementById('meldung');m.textContent=' ⏳ '+o+' …';
@@ -504,7 +508,10 @@ function kopieren(){const t=document.getElementById('zeilen').textContent;if(!t)
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok);else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}}
 async function speichern(){const eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));
  const r=await fetch('/speichern',{method:'POST',body:JSON.stringify({eintraege})}),j=await r.json();
- if(j.ok){alert('✓ gespeichert – '+j.ok+'\n\nWirkt beim nächsten hb → g (vertont nur die betroffenen Kapitel neu und hört sie ab).');location.reload()}else alert('✖ '+j.fehler)}
+ if(j.ok){for(const k in ent)delete ent[k];sessionStorage.setItem('gespeichert',j.ok);location.reload()}else alert('✖ '+j.fehler)}
+(()=>{const g=sessionStorage.getItem('gespeichert');if(g){sessionStorage.removeItem('gespeichert');const zl=document.getElementById('zahl');
+ zl.textContent='✓ gespeichert – wirkt beim nächsten hb → g';zl.className='gut';zl.title=g}})();
+addEventListener('beforeunload',e=>{if(Object.keys(ent).length){e.preventDefault();e.returnValue=''}});   // 3.9.16: nichts verlieren
 </script></body></html>"""
 
 if __name__ == "__main__":
