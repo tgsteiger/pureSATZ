@@ -654,6 +654,48 @@ def hoerbuch_schritt(H, audio, hb):
         d = [p for p in neu(muster) if os.path.getmtime(p) >= seit - 1]
         if d:
             H.oeffnen(d[-1], abspielen=True)          # mpv, sonst Standard-Player
+    def g_lauf(t_):                                   # 3.9.17: hb → g als Funktion (K3: nach Korrekturen nochmals)
+        """Vertonen + abhören gleichzeitig, dann Hörprüfung. True = dort gespeichert und «nochmals» gewählt."""
+        if H.umfang_jetzt() == "probe" and not H.leseprobe_pdf():   # 3.9.14 (E2): hier fragen, nicht im Hintergrund
+            print(" " + ROT("✗ Umfang Probe braucht die Leseprobe") + GRAU(" – sh build.sh leseprobe oder n = Buch"))
+            return False
+        log = os.path.join(audio, "abhoeren.log")
+        ab = subprocess.Popen(hb + ["abhoeren", "folgen"], cwd=BASE, stdout=open(log, "w", encoding="utf-8"),
+                              stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUNBUFFERED="1"))
+        lauf(hb + ["vertonen"] + ([f"tempo={t_}"] if t_ else []))
+        print(" Abhören (läuft seit dem Start mit):")
+        try:
+            with open(log, encoding="utf-8") as f:
+                while True:
+                    z = f.readline()
+                    if z:
+                        print(" " + z.rstrip(), flush=True)
+                    elif ab.poll() is not None:
+                        break
+                    else:
+                        time.sleep(2)
+        except KeyboardInterrupt:
+            ab.terminate()
+            ab.wait()
+        if H.umfang_jetzt() == "probe":               # 3.9.14 (U3): Probe → gleich die Hörprobe, spielt ab
+            print(" Umfang Probe → Hörprobe aus der Leseprobe:")
+            seit = time.time()
+            if lauf(hb + ["leseprobe"]) == 0:
+                neu_ = sorted(glob.glob(os.path.join(audio, "verkauf", "*-Hoerprobe.mp3")), key=os.path.getmtime)
+                if neu_:
+                    abspielen("verkauf/" + os.path.basename(neu_[-1]), seit)
+        if os.path.exists(os.path.join(audio, "hoerpruefung.json")) and \
+                frage(" Hörprüfung öffnen? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
+            return hoerpruefung()
+        return False
+    def hoerpruefung():                               # 3.9.17 (K3): nach Korrekturen gleich neu vertonen?
+        print(" Hörprüfung: oben «Abgehört» · ▶ springt zur Stelle · ✓ passt · Zurück hierher: Ctrl+C.")
+        seit = time.time()
+        lauf(hb + ["fremd", "server"])
+        if not any(os.path.getmtime(f) > seit for f in glob.glob(os.path.join(audio, "aussprache*.txt"))):
+            return False
+        return frage(f" Korrekturen gespeichert – Ton jetzt neu machen (hb → g, {H.stufe_jetzt()})? [J/n]: ").lower() \
+            not in ("n", "nein", "z", "q")
     if k == "p":
         print(" Probe: liest audio/probe.txt vor und spielt sie ab (neue Datei probe-….mp3).")
         print(f" Stimme – Enter = {name} (eingestellt) · {andere} = {fav[andere]} · l = alle Stimmen zeigen · z = zurück")
@@ -706,42 +748,12 @@ def hoerbuch_schritt(H, audio, hb):
             lauf(hb + ["vertonen"] + ([f"tempo={t_}"] if t_ else []))
     elif k == "g":                                    # 3.9.13: v und b zusammen, am Schluss u
         print(" Vertonen und gleichzeitig abhören: Whisper nimmt jedes Kapitel, sobald es fertig vertont ist.")
-        print(" Am Schluss die Prüfseite. Ctrl+C = Pause (Fertiges bleibt).")
+        print(" Am Schluss die Hörprüfung. Ctrl+C = Pause (Fertiges bleibt).")
         t_ = tempo_frage()
         if t_ is None:
             return True
-        if H.umfang_jetzt() == "probe" and not H.leseprobe_pdf():   # 3.9.14 (E2): hier fragen, nicht im Hintergrund
-            print(" " + ROT("✗ Umfang Probe braucht die Leseprobe") + GRAU(" – sh build.sh leseprobe oder n = Buch"))
-            return True
-        log = os.path.join(audio, "abhoeren.log")
-        ab = subprocess.Popen(hb + ["abhoeren", "folgen"], cwd=BASE, stdout=open(log, "w", encoding="utf-8"),
-                              stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUNBUFFERED="1"))
-        lauf(hb + ["vertonen"] + ([f"tempo={t_}"] if t_ else []))
-        print(" Abhören (läuft seit dem Start mit):")
-        try:
-            with open(log, encoding="utf-8") as f:
-                while True:
-                    z = f.readline()
-                    if z:
-                        print(" " + z.rstrip(), flush=True)
-                    elif ab.poll() is not None:
-                        break
-                    else:
-                        time.sleep(2)
-        except KeyboardInterrupt:
-            ab.terminate()
-            ab.wait()
-        if H.umfang_jetzt() == "probe":               # 3.9.14 (U3): Probe → gleich die Hörprobe, spielt ab
-            print(" Umfang Probe → Hörprobe aus der Leseprobe:")
-            seit = time.time()
-            if lauf(hb + ["leseprobe"]) == 0:
-                neu_ = sorted(glob.glob(os.path.join(audio, "verkauf", "*-Hoerprobe.mp3")), key=os.path.getmtime)
-                if neu_:
-                    abspielen("verkauf/" + os.path.basename(neu_[-1]), seit)
-        if os.path.exists(os.path.join(audio, "hoerpruefung.json")) and \
-                frage(" Prüfseite öffnen? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
-            print(" Prüfseite: oben «Abgehört» · ▶ springt zur Stelle · ✓ passt · Zurück hierher: Ctrl+C.")
-            lauf(hb + ["fremd", "server"])
+        while g_lauf(t_):                            # 3.9.17 (K3): nochmals, solange korrigiert wird
+            t_ = ""
     elif k == "f":
         print(" Paket: Kapitel-MP3s mit Cover + Playlist, je PAKET_KBIT ein ZIP (vbr = Standard, 192 = HiFi) → audio/verkauf/")
         print(" Vorher: Texte aktuell (t) und alles vertont (v). Die Original-MP3s bleiben unverändert.")
@@ -773,17 +785,20 @@ def hoerbuch_schritt(H, audio, hb):
             lauf(hb + ["verkauf"])
     elif k == "u":
         print(" Hörprüfung: Fremdwörter + Abgehörtes im Browser. Klick = fr · en · es · it · ✎ · ✗ deutsch · ▶ hören.")
-        print(" «💾 übernehmen» schreibt in die Aussprache-Liste. Danach w (anhören) und v. Zurück hierher: Ctrl+C.")
-        lauf(hb + ["fremd", "server"])
+        print(" 💾 speichern schreibt in die Aussprache-Liste. Zurück hierher: Ctrl+C.")
+        if hoerpruefung():
+            while g_lauf(""):
+                pass
     elif k == "b":                                    # 3.9.9: Whisper hört ab → Liste + orange auf der Prüfseite
         print(" Abhören: Whisper schreibt die MP3 zurück in Text und vergleicht mit dem Buch – nur neue oder geänderte MP3.")
         print(" Dauert beim ersten Mal (ganzes Buch) eine Weile · Ctrl+C = Pause, nächstes Mal geht es weiter.")
         if frage(" Weiter? [J/n]: ").lower() in ("n", "nein", "z", "q"):
             return True
         if lauf(hb + ["abhoeren"]) == 0 and os.path.exists(os.path.join(audio, "hoerpruefung.json")) and \
-                frage(" Prüfseite öffnen (Stellen anhören und korrigieren)? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
-            print(" Prüfseite: oben «Abgehört» · ▶ springt zur Stelle · ✓ passt · Zurück hierher: Ctrl+C.")
-            lauf(hb + ["fremd", "server"])
+                frage(" Hörprüfung öffnen (Stellen anhören und korrigieren)? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
+            if hoerpruefung():
+                while g_lauf(""):
+                    pass
     elif k == "c":
         lauf(hb + ["pruefen"])
     elif k == "k":

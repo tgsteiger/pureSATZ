@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.18 (Dezember 2026) – Hörprüfung: Korrigiertes sichtbar, Ton gleich neu
+- Hörprüfung (`hb` → `u`): Stellen mit einer Regel, die neuer ist als der Ton, sind grün – «✎ korrigiert → … · wartet auf
+  neuen Ton (hb → g)»; ▶ rechts spricht die Korrektur (auch in Wortgruppen wie «Welt der Informatik»).
+  Beim Kapitel steht «alter Ton – hb → g», wenn darin eine neue Regel greift (Vergleich mit `mp3-…/regeln.json`).
+- Hörprüfung mit Ctrl+C beenden: wurde gespeichert, fragt das Menü «Ton jetzt neu machen (hb → g, F0)? [J/n]» –
+  danach wieder die Hörprüfung, so lange, bis nichts mehr korrigiert wird. Gilt nach `u`, `b` und `g`.
+
 ## 3.9.17 (Dezember 2026) – Ctrl+C ohne Fehlertext
 - Hörprüfung (`hb` → `u`) mit Ctrl+C beenden zeigt «Hörprüfung beendet.» statt eines Python-Fehlertexts; auch sonst
   bricht `hb` bei Ctrl+C ohne Fehlertext ab. Bringt die Umbenennung «Hörprüfung» (3.9.16) in alle Bücher.

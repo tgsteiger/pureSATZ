@@ -208,11 +208,39 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
             "unsicher": "anhören: holprig → ✎ Lautschrift · klingt gut → ✓ passt",
             "pause": "✎ übernimmt den Vorschlag «Wort. [pause] Wort»"}
     ok_knopf = '<button data-a="ok" title="passt – nicht mehr zeigen">✓ passt</button>' if server else ""
+    # 3.9.17 (K1, V1): Regeln, die neuer sind als der Ton eines Kapitels (regeln.json = Stand beim Vertonen)
+    teil = lambda z: re.match(r"^ *(.*[^ ]) *= *(.*[^ ]) *$", z)
+    norm = lambda z: "%s = %s" % teil(z).groups() if teil(z) else z
+    try:
+        beim_vertonen = json.load(open(os.path.join(ordner, "regeln.json"), encoding="utf-8")) if ordner else {}
+    except (OSError, ValueError):
+        beim_vertonen = {}
+    texte_ = dict(kapitel)
+    def neue_regeln(n):
+        """{original klein: ersatz} der Regeln, die im Kapitel greifen, aber noch nicht im Ton sind."""
+        if n not in beim_vertonen or n not in texte_:
+            return {}
+        alt = set(beim_vertonen[n])
+        out = {}
+        for z in regeln.values():
+            m = teil(z)
+            if m and norm(z) not in alt and re.search(r"(?<!\w)%s(?!\w)" % re.escape(m.group(1)), texte_[n], re.I):
+                out[m.group(1).lower()] = m.group(2)
+        return out
+    neu_k = {n: neue_regeln(n) for n in texte_}
+    def korr(x):                                           # auch «Welt der Informatik» → Regel «Informatik»
+        for o_, e_ in neu_k.get(x["kap"], {}).items():
+            if re.search(r"(?<!\w)%s(?!\w)" % re.escape(o_), x["o"] + " " + x["text"], re.I):
+                return e_
+        return None
+    kl = lambda x: ' class="korr"' if korr(x) else ""
     ab_zeilen = "".join(
-        f'<tr data-o="{html.escape(x["o"])}" data-k="{html.escape(x["k"])}"><td>{x["nr"]}.</td>'
+        f'<tr data-o="{html.escape(x["o"])}" data-k="{html.escape(x["k"])}"{kl(x)}><td>{x["nr"]}.</td>'
         f'<td><button class="ab-play" data-kap="{html.escape(x["kap"])}" data-t="{x["t"]}" title="{html.escape(x["kap"])}">'
         f'▶ {abhoeren.zeit(x["t"])}</button></td><td><span class="ab-art ab-{x["art"]}">{kurz_[x["art"]]}</span></td>'
-        f'<td>«{html.escape(x["text"])}» → {html.escape(x["gehoert"])}<br><small class="ab-tipp">{tipp[x["art"]]}</small>'
+        f'<td>«{html.escape(x["text"])}» → {html.escape(x["gehoert"])}<br>'
+        + (f'<small class="ab-korr">✎ korrigiert → {html.escape(korr(x))} · ▶ rechts = neu · wartet auf neuen Ton (hb → g)</small>'
+           if korr(x) else f'<small class="ab-tipp">{tipp[x["art"]]}</small>')
         + (f'<br><small>Regel: {html.escape(x["regel"])}</small>' if x.get("regel") else "") +
         f'</td><td class="knoepfe"></td><td>{ok_knopf}</td></tr>'
         for x in ab)
@@ -251,6 +279,8 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
             src = urllib.parse.quote(os.path.relpath(mp3, DATEN))
             knopf = (f' <button class="play" data-kap="{html.escape(n)}" data-src="{src}" title="{"wortgenau" if ts else "ungefähr – genau nach neuem Vertonen"}">'
                      f'▶ mithören{"" if ts else " ≈"}</button>')
+            if neu_k.get(n):                                # 3.9.17 (V1): Regel neuer als der Ton
+                knopf += (f' <small class="alt-ton" title="{html.escape(", ".join(neu_k[n]))}">alter Ton – hb → g</small>')
         flag = {i: (x["art"], f"{x['nr']}. {x['art']}: {x['gehoert']}") for x in ab if x["kap"] == n for i in range(x["i"], x["i"] + x["n"])}
         return f'<h3>{html.escape(n)}{knopf}</h3><p>{markieren(t, ts, flag)}</p>'
     zaehl = {g: sum(len(re.findall(r"(?<!\w)%s(?!\w)" % re.escape(g), t)) for _, t in kapitel) for g in kand}
@@ -423,6 +453,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #pop b{display:block;margin-bottom:4px}
 #leiste{position:fixed;left:0;right:0;bottom:0;background:var(--box);border-top:3px solid var(--gold);padding:8px 16px;box-shadow:0 -4px 12px #0003}
 #leiste pre{margin:4px 0;max-height:70px;overflow:auto;font-size:12px}
+tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{color:#b0302a;font-size:12px;font-weight:normal}
 #sp.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} #zahl.offen{color:#b0302a;font-weight:bold} #zahl.gut{color:#2e7d32;font-weight:bold}
 #leiste audio{height:30px;vertical-align:middle;width:min(420px,60vw)} #hoert{font-size:13px;opacity:.8}
 .w[data-e="p"]{background:#b98b2e44;border-bottom:3px solid var(--gold)} .w[data-e="d"]{text-decoration:line-through;opacity:.6}
@@ -470,8 +501,11 @@ function zeigen(){const z=Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p));doc
  sp.textContent='💾 '+z.length+(z.length===1?' Änderung':' Änderungen')+' speichern';sp.classList.toggle('offen',z.length>0);
  document.querySelectorAll('.w').forEach(s=>{const e=ent[s.dataset.regel||s.textContent];s.classList.toggle('entschieden',!!e);s.dataset.e=e?e.a:''});
  document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>tr.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('an',!!ent[tr.dataset.o]&&ent[tr.dataset.o].a===b.dataset.a)))}
+function anwenden(o){let t=o;for(const k in REGELN){const i=REGELN[k].indexOf(' = ');if(i<0||k.toLowerCase()===o.toLowerCase())continue;
+ const re=new RegExp('(^|[^\\p{L}\\p{N}])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','giu');t=t.replace(re,(m,v)=>v+REGELN[k].slice(i+3))}
+ return t===o?o:o+' = '+t}
 async function hoeren(o){const e=ent[o],m=document.getElementById('meldung');m.textContent=' ⏳ '+o+' …';
- const z=e?zeile(o,e.a,e.p):(REGELN[o]||o);   // ohne Entscheid: die bestehende Regel
+ const z=e?zeile(o,e.a,e.p):(REGELN[o]||anwenden(o));   // ohne Entscheid: die bestehende Regel (3.9.17: auch in Wortgruppen)
  try{const r=await fetch('/hoeren',{method:'POST',body:JSON.stringify({o,zeile:z})});
  if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}new Audio(URL.createObjectURL(await r.blob())).play();m.textContent=' ▶ '+o}catch(x){m.textContent=' ✖ '+x}}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const o=b.closest('[data-o]').dataset.o;

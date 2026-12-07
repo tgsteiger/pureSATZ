@@ -1434,7 +1434,9 @@ englisches aber schon, und öffnet eine Prüfseite im Browser. Benachbarte Fremd
    danach grün «✓ gespeichert» (3.9.16). Es kommt unter `## KLINGEN FALSCH` (gleiche Wörter werden ersetzt,
    Sicherung `.bak`). Dann `g` – die betroffenen Kapitel kommen neu und werden gleich abgehört.
 
-**Kurz:** Wort anklicken → ✎ richtig hinschreiben → hören → 💾 speichern → `hb` → `g`.
+**Kurz:** Wort anklicken → ✎ richtig hinschreiben → hören → 💾 speichern → Ctrl+C → «Ton jetzt neu machen? [J/n]» ↵.
+Gespeicherte, noch nicht neu vertonte Stellen sind grün («wartet auf neuen Ton»), beim Kapitel steht «alter Ton – hb → g» (3.9.18).
+Neu vertont wird immer nur das Kapitel, in dem sich etwas geändert hat – mit der eingestellten Stufe (F0 gratis).
 
 Ins Buch kommt nichts: Die Regeln gelten für jedes Vertonen, auch nach Änderungen im Buch.
 Ohne Server (`sh hb.sh fremd`): Seite `audio/fremdwoerter.html`, Entscheide mit 📋 kopieren und selbst einfügen.
