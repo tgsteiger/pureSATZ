@@ -10,6 +10,7 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
   nur was vorkommt; Klick = nur diese Sprache). Tastatur: ↵ passt + weiter · Leertaste nochmals · e ✎ · → weiter.
 - Hörprüfung: «→ nächste Stelle» springt nicht mehr zurück, wenn der Ton schon läuft und die Stelle gleich kommt –
   er läuft einfach weiter (kein doppelter Satz). Französische Akzente (â ç è ê ô …, sonst é/à) gelten als fr, nicht es.
+- Hörprüfung: kleiner grauer ▸ vor jedem Absatz = ab hier abspielen (mit Leuchtstift).
 
 ## 3.9.23 (Dezember 2026) – vp hört wieder ab
 - Behoben: `vp` (vertonen + prüfen) hörte nichts ab, wenn das erste Kapitel beim Start des Abhörens noch nicht fertig

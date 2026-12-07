@@ -493,6 +493,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #leiste{position:fixed;left:0;right:0;bottom:0;background:var(--box);border-top:3px solid var(--gold);padding:8px 16px;box-shadow:0 -4px 12px #0003}
 #leiste pre{margin:4px 0;max-height:70px;overflow:auto;font-size:12px}
 tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{color:#b0302a;font-size:12px;font-weight:normal}
+.ab-hier{color:#aaa;cursor:pointer;font-size:12px;margin-right:5px;user-select:none} .ab-hier:hover{color:var(--gold)}
 #oben{position:fixed;left:0;right:0;top:0;z-index:8;background:var(--box);border-bottom:3px solid var(--gold);padding:6px 16px;box-shadow:0 4px 12px #0002;font-size:14px}
 #oben b{color:var(--gold);margin-right:8px} #oben button.f{border-color:var(--ab,var(--gold))} #oben button.f.aus{opacity:.35;text-decoration:line-through}
 #oben button.s.an{background:var(--gold);color:#fff} #oben button.s.leer{display:none} #oben .s .z{font-weight:bold}
@@ -582,6 +583,16 @@ function leuchten(){requestAnimationFrame(leuchten);if(!zeiten.length)return;con
  const w=woerter[i];if(w&&!sp.paused&&Date.now()-gescrollt>6000){const r=w.getBoundingClientRect();
   if(r.top<110||r.bottom>innerHeight-180)w.scrollIntoView({block:'center',behavior:'smooth'})}}
 leuchten();
+// 3.9.24 (D1): grauer ▸ vor jedem Absatz = ab hier abspielen
+document.querySelectorAll('.buch p').forEach(p=>{if(!p.previousElementSibling||!p.previousElementSibling.querySelector('button.play'))return;
+ let br=2;const tw=document.createTreeWalker(p,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT),neu=[];
+ for(let n=tw.nextNode();n;n=tw.nextNode()){if(n.nodeName==='BR')br++;else if(n.nodeType===3){if(n.textContent.trim())br=0}
+  else if(n.classList&&n.classList.contains('w')){if(br>=2)neu.push(n);br=0}}
+ neu.forEach(w=>{const z=document.createElement('span');z.className='ab-hier';z.textContent='▸';z.title='ab hier abspielen';
+  (w.closest('mark')||w).before(z);z.onclick=e=>{e.stopPropagation();const k=p.previousElementSibling.querySelector('button.play');
+   const zeit=()=>w.dataset.t!==undefined?+w.dataset.t:+w.dataset.p*sp.duration;
+   if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=zeit();sp.play();return}
+   sp.addEventListener('loadedmetadata',()=>{sp.currentTime=zeit()},{once:true});k.click()}})});
 // Abhören (3.9.9): ▶ spielt das Kapitel ab 2 s vor der Stelle, ✓ passt merkt sie sich
 document.querySelectorAll('button.ab-play').forEach(b=>b.onclick=()=>{const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]');
  if(!k)return;const t=Math.max(0,+b.dataset.t-2);if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=t;sp.play();return}
