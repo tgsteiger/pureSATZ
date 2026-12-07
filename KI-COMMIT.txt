@@ -10,3 +10,4 @@ pureSATZ 3.9.19: Hörprüfung – Tab schliessen beendet den Server (Menü fragt
 pureSATZ 3.9.20: Hörprüfung – Filterleiste oben (Arten, korrigierte aus, bleibt gespeichert), «↓ nächste Stelle», ✓ passt direkt im Text mit Sprung zur nächsten Stelle
 pureSATZ 3.9.21: Hörprüfung – Server bleibt nach 💾 offen (Meldung «da»), Filter-Klick = nur diese Art, weniger Mitscrollen nach «nächste Stelle»
 pureSATZ 3.9.22: Menü hb mit Kürzeln (hp hw hk hu · vf vp vk vt va · pa pr pl · pb fs sv · ei az), alte Tasten gehen weiter
+pureSATZ 3.9.23: vp hört wieder ab, auch wenn das erste Kapitel noch nicht fertig vertont ist; Bericht ohne veraltete Funde

@@ -319,6 +319,10 @@ def bericht(ordner, kapitel, werkzeug_name):
             ohne += 1
             continue
         d = json.load(open(p, encoding="utf-8"))
+        mp3 = os.path.join(ordner, name + ".mp3")
+        if os.path.exists(mp3) and d.get("mp3") != kennung(mp3):   # 3.9.23: Ton neu, Abgehörtes veraltet → nicht zeigen
+            ohne += 1
+            continue
         for s in vergleichen(name, text, d["woerter"], d.get("stille", []), regeln):
             s["k"] = schluessel(s)
             if s["k"] not in ok:
@@ -343,7 +347,7 @@ def bericht(ordner, kapitel, werkzeug_name):
     print(f"\nHörprüfung: {len(alle)} Stellen (" + ", ".join(f"{n} {a}" for a, n in zahl.items() if n) + ")"
           + f" → audio/{BERICHT}")
     if alle:
-        print("Anhören und korrigieren: Menü hb → hu  (sh hb.sh fremd server)")
+        print("Anhören und korrigieren: Menü hb → hu")
     return 0
 
 
@@ -426,7 +430,7 @@ def main():
     from concurrent.futures import ThreadPoolExecutor, as_completed
     pool = ThreadPoolExecutor(max_workers=PARALLEL)      # 3.9.11: mehrere Kapitel gleichzeitig
     try:
-        while offen:
+        while offen or folgen:                           # 3.9.23: auch warten, wenn noch nichts fertig vertont ist
             auftraege = {pool.submit(eins, n): n for n in offen}
             for i, f in enumerate(as_completed(auftraege), 1):
                 n = auftraege[f]
