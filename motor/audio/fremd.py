@@ -33,7 +33,8 @@ DEUTSCH = ("de_CH", "de_CH_frami", "de_DE", "de_DE_frami", "de_AT", "de")
 ORTE = ("/usr/share/hunspell", "/opt/local/share/hunspell", "/usr/share/myspell", "/usr/share/myspell/dicts", "/Library/Spelling",
         os.path.expanduser("~/Library/Spelling"))
 WORT = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*")
-INSTALL = (("brew install hunspell  (Wörterbücher .dic/.aff nach ~/Library/Spelling)" if shutil.which("brew") else
+MACPORTS = os.path.exists("/opt/local/bin/port") or not shutil.which("brew")   # Mac: MacPorts zuerst (Intel-Mac), sonst Homebrew
+INSTALL = (("brew install hunspell  (Wörterbücher .dic/.aff nach ~/Library/Spelling)" if not MACPORTS else
             "sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES  (fr, it: .dic/.aff nach "
             "~/Library/Spelling)") if sys.platform == "darwin" else
            "hunspell + Wörterbücher – unter Windows vorerst nicht vorgesehen" if os.name == "nt" else

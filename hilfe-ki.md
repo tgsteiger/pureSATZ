@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 3.9.9
+# pureSATZ Hilfe · pureSATZ · Motor 3.9.10
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1206,7 +1206,7 @@ Aus dem Buch ein Hörbuch machen: eine MP3 pro Kapitel, vorgelesen von einer KI-
 - Ein kostenloses Azure-Konto (Tarif F0: 0,5 Mio. Zeichen pro Monat gratis – ein Buch hat etwa 80'000; darüber blockiert Azure, es entstehen keine Kosten).
 - ffmpeg (Pflicht), das Azure-Paket für Python – `hb` → `c` prüft alles. mpv (zum Anhören) ist freiwillig – ohne mpv öffnet sich der Standard-Player.
 - Für die Fremdwörter (`hb` → `u`, freiwillig): hunspell mit Wörterbüchern – Linux `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES` (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
-- Fürs Abhören (`hb` → `b`, freiwillig): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des Buchs: `hb` → `c` installiert es) · Mac `brew install whisper-cpp` (schnell). Lädt beim ersten Mal ein Sprachmodell.
+- Fürs Abhören (`hb` → `b`, freiwillig): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew). Lädt beim ersten Mal ein Sprachmodell.
 - Einmalig etwa 30 Minuten zum Einrichten.
 
 ## Hörbuch: Einrichten (einmalig)

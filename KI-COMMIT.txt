@@ -1,1 +1,1 @@
-pureSATZ 3.9.9: Hörbuch abhören (hb → b, Whisper → hoerpruefung.md + Prüfseite «Abgehört», ✓ passt), Pausen-Prüfung mit ffmpeg; Vertonen mit Text-Fingerabdruck statt Datum; S0 vertont F0-Kapitel neu
+pureSATZ 3.9.10: Mac – Installationshinweise zuerst MacPorts, sonst Homebrew (Whisper: sudo port install whisper)

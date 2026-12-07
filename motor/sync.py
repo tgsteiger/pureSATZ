@@ -79,7 +79,7 @@ def ordner_pruefen():
 def main():
     name = os.path.basename(BASE)
     if not shutil.which("git"):
-        sys.exit("git fehlt. Linux: sudo apt install git · Mac: brew install git · Windows: winget install Git.Git")
+        sys.exit("git fehlt. Linux: sudo apt install git · Mac: sudo port install git (oder brew install git) · Windows: winget install Git.Git")
     if not os.path.isdir(os.path.join(BASE, ".git")):
         sys.exit(f"Dieses Buch ist noch nicht mit GitHub verbunden. Einmalig im Buchordner:\n"
                  f"  git init -b main\n  gh repo create {name.lower()} --private --source . --push")

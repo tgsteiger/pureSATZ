@@ -12,7 +12,7 @@ Nur Neues: eine MP3 wird nur abgehört, wenn sie neu oder anders ist (Ergebnisse
   sh hb.sh abhoeren            was neu oder geändert ist, dann der Bericht (Ctrl+C = Pause, nächstes Mal geht es weiter)
   sh hb.sh abhoeren 0201,03    nur diese Kapitel, immer neu
   sh hb.sh abhoeren bericht    nur den Bericht neu (z. B. nach Änderungen in hoerpruefung-ok.txt)
-Whisper: faster-whisper (pip – Linux, Windows, Mac) oder whisper.cpp (Mac: brew install whisper-cpp, schnell).
+Whisper: faster-whisper (pip – Linux, Windows) oder whisper.cpp (Mac: sudo port install whisper · brew install whisper.cpp).
 Modell: ABHOEREN_MODELL in audio.conf – small (Standard, schnell), medium (genauer, langsamer).
 """
 import datetime
@@ -55,12 +55,15 @@ def werkzeug():
     for p in ("whisper-cli", "whisper-cpp"):
         if shutil.which(p):
             return p
+    for p in ("/opt/local/bin/whisper-cli", "/opt/local/bin/whisper"):     # MacPorts (Port «whisper»)
+        if os.path.exists(p):
+            return p
     return ""
 
 
 def install_hinweis():
-    if sys.platform == "darwin" and shutil.which("brew"):
-        return "brew install whisper-cpp"
+    if sys.platform == "darwin":                       # MacPorts zuerst (Intel-Mac), sonst Homebrew
+        return "sudo port install whisper" if fremd.MACPORTS else "brew install whisper.cpp"
     return f"{os.path.basename(sys.executable)} -m pip install faster-whisper"
 
 

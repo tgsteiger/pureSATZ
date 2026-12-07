@@ -1249,7 +1249,7 @@ Windows (ab 3.9).
   `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES`
   (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
 - Fürs Abhören (`hb` → `b`, freiwillig): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des
-  Buchs: `hb` → `c` installiert es) · Mac `brew install whisper-cpp` (schnell). Lädt beim ersten Mal ein Sprachmodell.
+  Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew). Lädt beim ersten Mal ein Sprachmodell.
 - Einmalig etwa 30 Minuten zum Einrichten.
 
 ## Hörbuch: Einrichten (einmalig)

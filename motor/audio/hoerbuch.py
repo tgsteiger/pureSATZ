@@ -63,7 +63,8 @@ SCHLUESSEL = ("AZURE_SPEECH_KEY", "AZURE_SPEECH_KEY_S0", "AZURE_SPEECH_REGION")
 def install(*prog):
     """Installationsbefehl je System (Hinweise in pruefen)."""
     if sys.platform == "darwin":
-        return ("brew install " if shutil.which("brew") else "sudo port install ") + " ".join(prog)   # Homebrew, sonst MacPorts
+        macports = os.path.exists("/opt/local/bin/port") or not shutil.which("brew")   # 3.9.9: MacPorts zuerst (Intel-Mac)
+        return ("sudo port install " if macports else "brew install ") + " ".join(prog)
     if os.name == "nt":
         ids = {"ffmpeg": "Gyan.FFmpeg", "mpv": "shinchiro.mpv"}
         return "  ·  ".join("winget install " + ids.get(p, p) for p in prog)
@@ -285,7 +286,7 @@ def pruefen():
             befehl = abhoeren.install_hinweis()
             print(f"Fehlt (nur fürs Abhören hb → b): Whisper – installieren mit:  {befehl}")
             if sys.stdin.isatty() and input("  Jetzt installieren? [J/n]: ").strip().lower() not in ("n", "nein"):
-                subprocess.run(befehl.split() if befehl.startswith("brew") else
+                subprocess.run(befehl.split() if befehl.startswith(("brew", "sudo port")) else
                                [sys.executable, "-m", "pip", "install", "faster-whisper"])
     except (Exception, EOFError):
         pass

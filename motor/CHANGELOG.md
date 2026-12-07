@@ -3,6 +3,11 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.10 (Dezember 2026) – Mac: MacPorts zuerst
+- Mac: Installationshinweise nehmen zuerst **MacPorts** (wenn installiert, z. B. auf Intel-Macs), sonst Homebrew.
+  Whisper fürs Abhören: `sudo port install whisper` (MacPorts) bzw. `brew install whisper.cpp` (Homebrew);
+  `hb` → `c` schlägt das Passende vor und installiert es.
+
 ## 3.9.9 (Dezember 2026) – Hörbuch abhören
 - Neu `hb` → `b` (`sh hb.sh abhoeren`): Whisper (lokal, gratis) schreibt jede Kapitel-MP3 zurück in Text, der Vergleich
   mit dem Buch findet: **anders** gesprochene Wörter (z. B. «Neuchâtel»), **fehlende** Wörter, **unsichere** (holprige)
@@ -11,7 +16,7 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
   ▶ springt zur Stelle, korrigieren wie bei den Fremdwörtern, ✓ passt → `audio/hoerpruefung-ok.txt`.
 - Nur Neues: abgehört wird nur eine neue oder geänderte MP3 (`mp3-…/abgehoert/`), Ctrl+C = Pause.
   `sh hb.sh abhoeren 0201` = diese Kapitel neu · `abhoeren bericht` = nur die Liste.
-- Whisper: `faster-whisper` (pip – Linux, Windows, Mac) oder `whisper.cpp` (Mac: `brew install whisper-cpp`);
+- Whisper: `faster-whisper` (pip – Linux, Windows, Mac) oder `whisper.cpp` (Mac: `sudo port install whisper` oder `brew install whisper.cpp`);
   `hb` → `c` prüft und installiert. Modell `ABHOEREN_MODELL` in `audio.conf` (small / medium).
 - `hb` → `a` (komplett): Texte → vertonen → **abhören** → Paket → Hörprobe; ohne Whisper wird Abhören übersprungen.
 - Vertonen erkennt geänderte Texte am **Fingerabdruck** statt am Datum (`mp3-…/texte.json`) – Kopieren oder
