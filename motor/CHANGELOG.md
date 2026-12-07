@@ -3,6 +3,10 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.28 (Dezember 2026) – Hörprüfung: Satz mit Korrekturen hören
+- Hörprüfung: **▶ Satz** im Popup (Taste `s`) spricht den ganzen Satz frisch – mit der Aussprache-Liste und den noch
+  nicht gespeicherten Korrekturen. Doppelklick (alter Ton) zeigt dazu einen Hinweis.
+
 ## 3.9.27 (Dezember 2026) – Update holt auch bei gleicher Nummer
 - `sh update.sh` / `update.sh lokal`: hat der Motor dieselbe Nummer, aber andere Dateien (z. B. zweimal freigegeben),
   zeigt das Update, welche, und spielt ihn nach Frage trotzdem ein.

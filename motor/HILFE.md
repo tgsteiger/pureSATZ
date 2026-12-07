@@ -1447,7 +1447,9 @@ Im Menü `hb` steht dann bei `g` rot «· 7 Kap. warten» (3.9.19).
 **Mit der Tastatur (3.9.24):** `→` nächste Stelle (spielt ab) · `↵` passt und weiter · `Leertaste` nochmals hören ·
 `e` ✎ korrigieren. Gleiche Wörter stehen nur einmal (×N), ✓ passt gilt für alle. Oben `fr` `en` `es` `it` = nur Fremdwörter
 dieser Sprache. Was gleich klingt (House/Haus), meldet das Abhören gar nicht mehr.
-Der kleine graue **▸** vor jedem Absatz spielt ab dort, ein **Doppelklick** auf ein Wort ab genau diesem Wort.
+Der kleine graue **▸** vor jedem Absatz spielt ab dort, ein **Doppelklick** auf ein Wort ab genau diesem Wort. Beides spielt den fertigen (evtl. alten) Ton.
+**▶ Satz** im Popup (Taste `s`) spricht den ganzen Satz **neu** – mit allen Korrekturen, auch ungespeicherten: so hörst du
+sie im Satzfluss, bevor du 💾 drückst.
 
 Ins Buch kommt nichts: Die Regeln gelten für jedes Vertonen, auch nach Änderungen im Buch.
 Ohne Server (`sh hb.sh fremd`): Seite `audio/fremdwoerter.html`, Entscheide mit 📋 kopieren und selbst einfügen.

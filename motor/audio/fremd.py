@@ -379,6 +379,32 @@ def hoeren(o, zeile):
     return daten
 
 
+def satz(text, extra):
+    """3.9.26 (S1): einen Satz frisch sprechen – mit der Aussprache-Liste und den noch nicht gespeicherten Entscheiden."""
+    teil = lambda z: re.match(r"^ *(.*[^ ]) *= *(.*[^ ]) *$", z)
+    p = aussprache_datei()
+    basis = open(p, encoding="utf-8").read().splitlines() if os.path.exists(p) else []
+    neu_o = {teil(z).group(1).lower() for z in extra if teil(z)}
+    zeilen = [z for z in basis if not teil(z) or teil(z).group(1).lower() not in neu_o] + list(extra)
+    open(os.path.join(DATEN, "_fremd-satz-regeln.txt"), "w", encoding="utf-8").write("\n".join(zeilen) + "\n")
+    open(os.path.join(DATEN, "_fremd-hoeren.txt"), "w", encoding="utf-8").write(" ".join(text.split()) + "\n")
+    for alt in glob.glob(os.path.join(DATEN, "_fremd-hoeren-*.mp3")):
+        os.remove(alt)
+    r = subprocess.run([sys.executable, os.path.join(DIR, "probe-azure.py"), "_fremd-hoeren.txt"], cwd=DATEN, capture_output=True,
+                       text=True, env=dict(os.environ, PROBE_REGELN="_fremd-satz-regeln.txt", AUDIO_DIR=DATEN))
+    mp3 = glob.glob(os.path.join(DATEN, "_fremd-hoeren-*.mp3"))
+    weg_ = [os.path.join(DATEN, n) for n in ("_fremd-hoeren.txt", "_fremd-satz-regeln.txt")]
+    if not mp3:
+        for f in weg_:
+            os.path.exists(f) and os.remove(f)
+        aus = r.stdout + r.stderr
+        raise RuntimeError("Azure-Schlüssel fehlt – hb → az" if "AZURE_SPEECH_KEY fehlt" in aus else aus.strip()[-300:] or "keine MP3")
+    daten = open(mp3[0], "rb").read()
+    for f in mp3 + weg_:
+        os.path.exists(f) and os.remove(f)
+    return daten
+
+
 def server():
     import http.server
     import webbrowser
@@ -440,6 +466,8 @@ def server():
                     return self.senden(json.dumps({"ok": abhoeren.passt(daten["k"])}), "application/json")
                 if self.path == "/hoeren":
                     return self.senden(hoeren(daten["o"], daten["zeile"]), "audio/mpeg")
+                if self.path == "/satz":                                # 3.9.26 (S1)
+                    return self.senden(satz(daten["text"], daten.get("extra", [])), "audio/mpeg")
             except Exception as e:                                     # Meldung zur Seite, Server läuft weiter
                 return self.senden(json.dumps({"fehler": str(e)}), "application/json", 500)
             self.senden("nicht gefunden", "text/plain; charset=utf-8", 404)
@@ -516,7 +544,7 @@ button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 <button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
 · <button class="s b-fr" data-s="fr">fr <span class="z"></span></button><button class="s b-en" data-s="en">en <span class="z"></span></button><button class="s b-es" data-s="es">es <span class="z"></span></button><button class="s b-it" data-s="it">it <span class="z"></span></button>
 · <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button>
-<small title="Tastatur">↵ passt · ␣ nochmals · e ✎ · → weiter</small></div>
+<small title="Tastatur">↵ passt · ␣ nochmals · e ✎ · s Satz neu · → weiter</small></div>
 <h1>Hörprüfung</h1>
 <small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → hw</b>, die guten nach «KLINGEN GUT» schieben.
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="w d">deutsch lassen</span></small>
@@ -561,13 +589,14 @@ async function hoeren(o){const e=ent[o],m=document.getElementById('meldung');m.t
  if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}new Audio(URL.createObjectURL(await r.blob())).play();m.textContent=' ▶ '+o}catch(x){m.textContent=' ✖ '+x}}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const o=b.closest('[data-o]').dataset.o;
  if(b.dataset.a==='ok'){passt(b.closest('tr'));return}
+ if(b.dataset.a==='satz'){satzHoeren(letztesWort);return}
  if(b.dataset.a==='okt'){pop.style.display='none';const tr=document.querySelector('#ab tr[data-nr="'+b.dataset.nr+'"]');if(tr)passt(tr,true);return}
  if(b.dataset.a==='h')hoeren(o);else{setzen(o,b.dataset.a);if(b.closest('#pop'))pop.style.display='none'}});
 const pop=document.getElementById('pop');
 function oeffnen(o,x,y,nr){pop.dataset.o=o;const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
- pop.innerHTML='<b>'+o.replace(/</g,'&lt;')+'</b>'+(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+knoepfe(o,!!REGELN[o])+(tr&&SERVER?' <button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle">✓ passt</button>':'');pop.style.left=Math.min(x,innerWidth-370)+'px';pop.style.top=(y+14)+'px';pop.style.display='block'}
+ pop.innerHTML='<b>'+o.replace(/</g,'&lt;')+'</b>'+(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+knoepfe(o,!!REGELN[o])+(SERVER&&letztesWort?' <button data-a="satz" title="ganzen Satz frisch hören – mit Korrekturen, auch ungespeicherten (Taste s)">▶ Satz</button>':'')+(tr&&SERVER?' <button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle">✓ passt</button>':'');pop.style.left=Math.min(x,innerWidth-370)+'px';pop.style.top=(y+14)+'px';pop.style.display='block'}
 document.querySelector('.buch').addEventListener('mouseup',e=>{const s=getSelection().toString().trim().replace(/\s+/g,' ');
- if(s&&s.includes(' ')){oeffnen(s,e.pageX,e.pageY);return}const w=e.target.closest('.w'),mk=e.target.closest('mark.ab:not(.weg)');if(w)oeffnen(w.dataset.regel||w.textContent,e.pageX,e.pageY,mk&&mk.dataset.nr)});
+ if(s&&s.includes(' ')){oeffnen(s,e.pageX,e.pageY);return}const w=e.target.closest('.w'),mk=e.target.closest('mark.ab:not(.weg)');letztesWort=w;if(w)oeffnen(w.dataset.regel||w.textContent,e.pageX,e.pageY,mk&&mk.dataset.nr)});
 // Mithören: ▶ beim Kapitel – das gesprochene Wort leuchtet, die letzten verblassen über SPUR Sekunden
 const SPUR=20,sp=document.getElementById('spieler');let woerter=[],zeiten=[],an=new Set(),gescrollt=0;
 addEventListener('wheel',()=>gescrollt=Date.now());addEventListener('touchmove',()=>gescrollt=Date.now());
@@ -593,12 +622,25 @@ document.querySelectorAll('.buch p').forEach(p=>{if(!p.previousElementSibling||!
    const zeit=()=>w.dataset.t!==undefined?+w.dataset.t:+w.dataset.p*sp.duration;
    if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=zeit();sp.play();return}
    sp.addEventListener('loadedmetadata',()=>{sp.currentTime=zeit()},{once:true});k.click()}})});
+// 3.9.26 (S1–S3): ganzen Satz frisch sprechen – mit Aussprache-Liste und ungespeicherten Entscheiden
+let letztesWort=null;
+function satzVon(w){const p=w.closest('p');let txt='',pos=-1;const tw=document.createTreeWalker(p,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
+ for(let n=tw.nextNode();n;n=tw.nextNode()){if(n===w)pos=txt.length;if(n.nodeName==='BR')txt+='\n';
+  else if(n.nodeType===3&&!(n.parentElement&&n.parentElement.classList.contains('ab-hier')))txt+=n.textContent}
+ if(pos<0)return w.textContent;let a=pos;while(a>0&&!(/[.!?…]/.test(txt[a-1])&&/\s/.test(txt[a]||' '))&&txt[a-1]!=='\n')a--;
+ let e=pos;while(e<txt.length&&txt[e]!=='\n'&&!(/[.!?…]/.test(txt[e])&&/\s/.test(txt[e+1]||' ')))e++;return txt.slice(a,e+1).replace(/\s+/g,' ').trim()}
+async function satzHoeren(w){if(!w||!SERVER)return;const m=document.getElementById('meldung'),t=satzVon(w);sp.pause();
+ m.textContent=' ⏳ Satz mit Korrekturen …';
+ try{const r=await fetch('/satz',{method:'POST',body:JSON.stringify({text:t,extra:Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p))})});
+  if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}new Audio(URL.createObjectURL(await r.blob())).play();
+  m.textContent=' ▶ Satz (neu): '+t.slice(0,60)+(t.length>60?' …':'')}catch(x){m.textContent=' ✖ '+x}}
 function abWort(w){const p=w.closest('p'),k=p&&p.previousElementSibling&&p.previousElementSibling.querySelector('button.play');if(!k)return;
  const zeit=()=>w.dataset.t!==undefined?+w.dataset.t:+w.dataset.p*sp.duration;gescrollt=Date.now();
  if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=zeit();sp.play();return}
  sp.addEventListener('loadedmetadata',()=>{sp.currentTime=zeit()},{once:true});k.click()}
 document.querySelector('.buch').addEventListener('dblclick',e=>{const w=e.target.closest('.w');if(!w)return;   // 3.9.25: Doppelklick = ab diesem Wort
- getSelection().removeAllRanges();pop.style.display='none';abWort(w)});
+ getSelection().removeAllRanges();pop.style.display='none';abWort(w);const h=w.closest('p').previousElementSibling;   // S3: Hinweis
+ if(SERVER&&(Object.keys(ent).length||(h&&h.querySelector('.alt-ton'))))document.getElementById('meldung').textContent=' alter Ton – Korrektur im Satz hören: ▶ Satz (Taste s)'});
 // Abhören (3.9.9): ▶ spielt das Kapitel ab 2 s vor der Stelle, ✓ passt merkt sie sich
 document.querySelectorAll('button.ab-play').forEach(b=>b.onclick=()=>{const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]');
  if(!k)return;const tr=b.closest('tr'),m=tr&&document.querySelector('mark.ab[data-nr="'+tr.dataset.nr+'"]');   // 3.9.25: gleich im Text hin
@@ -637,7 +679,8 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e
  if(e.key==='ArrowRight'||(e.key==='Enter'&&!tr)){e.preventDefault();naechste()}
  else if(e.key==='Enter'&&tr){e.preventDefault();pop.style.display='none';passt(tr,true)}
  else if(e.key===' '&&tr){e.preventDefault();const b=tr.querySelector('button.ab-play');if(b)b.click()}
- else if(e.key==='e'&&tr){e.preventDefault();setzen(tr.dataset.o,'p')}});
+ else if(e.key==='e'&&tr){e.preventDefault();setzen(tr.dataset.o,'p')}
+ else if(e.key==='s'&&(akt||letztesWort)){e.preventDefault();satzHoeren(akt?akt.querySelector('.w')||akt:letztesWort)}});
 let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
 function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')];
  if(!ms.length){document.getElementById('offen').textContent='✓ keine Stelle mehr im Filter';return}
