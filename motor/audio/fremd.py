@@ -593,6 +593,12 @@ document.querySelectorAll('.buch p').forEach(p=>{if(!p.previousElementSibling||!
    const zeit=()=>w.dataset.t!==undefined?+w.dataset.t:+w.dataset.p*sp.duration;
    if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=zeit();sp.play();return}
    sp.addEventListener('loadedmetadata',()=>{sp.currentTime=zeit()},{once:true});k.click()}})});
+function abWort(w){const p=w.closest('p'),k=p&&p.previousElementSibling&&p.previousElementSibling.querySelector('button.play');if(!k)return;
+ const zeit=()=>w.dataset.t!==undefined?+w.dataset.t:+w.dataset.p*sp.duration;gescrollt=Date.now();
+ if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=zeit();sp.play();return}
+ sp.addEventListener('loadedmetadata',()=>{sp.currentTime=zeit()},{once:true});k.click()}
+document.querySelector('.buch').addEventListener('dblclick',e=>{const w=e.target.closest('.w');if(!w)return;   // 3.9.25: Doppelklick = ab diesem Wort
+ getSelection().removeAllRanges();pop.style.display='none';abWort(w)});
 // Abhören (3.9.9): ▶ spielt das Kapitel ab 2 s vor der Stelle, ✓ passt merkt sie sich
 document.querySelectorAll('button.ab-play').forEach(b=>b.onclick=()=>{const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]');
  if(!k)return;const tr=b.closest('tr'),m=tr&&document.querySelector('mark.ab[data-nr="'+tr.dataset.nr+'"]');   // 3.9.25: gleich im Text hin
