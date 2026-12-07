@@ -162,11 +162,25 @@ def main():
             print(f"Dein Motor ist NEUER als der {wo}. Bitte die Korrektur in pureSATZ übernehmen "
                   "und dort hochladen – sonst geht sie beim nächsten Update verloren.")
             return
-        if vtuple(neu) == vtuple(alt):
-            print("Der Motor ist aktuell – nichts zu tun.")
-            return
+        gleich_nr = vtuple(neu) == vtuple(alt)
+        if gleich_nr:                     # 3.9.27 (U1): gleiche Nummer, aber andere Dateien? (z. B. zweimal freigegeben)
+            import filecmp
+            anders = []
+            for wurzel, ordner, dateien in os.walk(neu_motor):
+                ordner[:] = [o for o in ordner if o != "__pycache__"]
+                for d in dateien:
+                    q = os.path.join(wurzel, d)
+                    z = os.path.join(MOTOR, os.path.relpath(q, neu_motor))
+                    if d.endswith(".pyc") or (os.path.exists(z) and filecmp.cmp(q, z, shallow=False)):
+                        continue
+                    anders.append(os.path.relpath(q, neu_motor))
+            if not anders:
+                print("Der Motor ist aktuell – nichts zu tun.")
+                return
+            print(f"Gleiche Nummer {neu}, aber {len(anders)} Datei(en) anders: " + ", ".join(sorted(anders)[:5])
+                  + (" …" if len(anders) > 5 else ""))
 
-        liste = neuerungen(os.path.join(neu_motor, "CHANGELOG.md"), alt)
+        liste = [] if gleich_nr else neuerungen(os.path.join(neu_motor, "CHANGELOG.md"), alt)
         if liste:
             print("\nNeu seit " + alt + ":")
             for z in liste[:40]:
