@@ -12,6 +12,7 @@ Nur Neues: eine MP3 wird nur abgehört, wenn sie neu oder anders ist (Ergebnisse
   sh hb.sh abhoeren            was neu oder geändert ist, dann der Bericht (Ctrl+C = Pause, nächstes Mal geht es weiter)
   sh hb.sh abhoeren 0201,03    nur diese Kapitel, immer neu
   sh hb.sh abhoeren bericht    nur den Bericht neu (z. B. nach Änderungen in hoerpruefung-ok.txt)
+  sh hb.sh abhoeren folgen     wartet auf vertonen (hb → g) – läuft vertonen, folgt auch hb → b von selbst (3.9.13)
 Whisper: faster-whisper (pip – Linux, Windows) oder whisper.cpp (Mac: sudo port install whisper · brew install whisper.cpp).
 Modell: ABHOEREN_MODELL in audio.conf – small (Standard, schnell), medium (genauer, langsamer).
 Weniger Fehlalarme (3.9.12): Zahlen («14» = «vierzehn») und gleich Klingendes (Discos/Diskos) zählen nicht.
@@ -355,7 +356,7 @@ def main():
     if not ordner:
         sys.exit("Noch kein Hörbuch – zuerst vertonen (Menü hb → v).")
     kapitel = [(n, t) for n, t in fremd.texte() if os.path.exists(os.path.join(ordner, n + ".mp3"))]
-    codes = [c.replace(".", "") for x in a if not nur_bericht for c in x.split(",") if c.strip()]
+    codes = [c.replace(".", "") for x in a if not nur_bericht and x != "folgen" for c in x.split(",") if c.strip()]
     wahl = [n for n, _ in kapitel if any(kuerzel(n).startswith(c) for c in codes)]
     if codes and not wahl:
         sys.exit("Nicht gefunden: " + ", ".join(codes) + "  – Kürzel: sh hb.sh liste")
@@ -373,17 +374,42 @@ def main():
         d = json.load(open(p, encoding="utf-8"))
         return d.get("mp3") == kennung(os.path.join(ordner, n + ".mp3")) and d.get("modell", "").endswith(":" + modell)
 
-    offen = wahl or ([] if nur_bericht else [n for n, _ in kapitel if not aktuell(n)])
+    def vertonen_offen():                                # 3.9.13: läuft vertonen? → Kapitel, die noch kommen
+        p = os.path.join(ordner, "vertonen.laeuft")
+        if not os.path.exists(p) or time.time() - os.path.getmtime(p) > 30 * 60:   # alt = liegengeblieben
+            return None
+        try:
+            return set(json.load(open(p, encoding="utf-8")).get("offen", []))
+        except (OSError, ValueError):
+            return set()                                 # gerade geschrieben – nächste Runde
+
+    def bereit():
+        alle = [(n, t) for n, t in fremd.texte() if os.path.exists(os.path.join(ordner, n + ".mp3"))]
+        kommt = vertonen_offen() or set()
+        return alle, [n for n, _ in alle if n not in kommt and not aktuell(n)]
+
+    folgen = a[:1] == ["folgen"]
+    if folgen and vertonen_offen() is None:              # hb → g: kurz warten, bis vertonen die Marke legt
+        print("Warte auf vertonen …", flush=True)
+        for _ in range(24):
+            time.sleep(5)
+            if vertonen_offen() is not None:
+                break
+    kapitel, offen = bereit()
+    offen = wahl or ([] if nur_bericht else offen)
+    folgen = not wahl and not nur_bericht and vertonen_offen() is not None
     if offen and not wz:
         print(f"Abhören braucht Whisper – einmal installieren:  {install_hinweis()}   (oder Menü hb → c)")
         if not glob.glob(os.path.join(cache, "*.json")):
             return 1
         print("Bericht aus dem, was schon abgehört ist:")
-        offen = []
-    if offen:
+        offen, folgen = [], False
+    if folgen:
+        print("Vertonen läuft – ich höre jedes Kapitel ab, sobald es fertig ist (Ctrl+C = Pause).", flush=True)
+    elif offen:
         print(f"Abhören: {len(offen)} von {len(kapitel)} Kapiteln · {wz} · Modell {modell} · "
               f"{PARALLEL} Kapitel gleichzeitig à {max(1, THREADS // PARALLEL)} Threads · Ctrl+C = Pause", flush=True)
-    start, ton = time.time(), 0.0
+    start, ton, fertig = time.time(), 0.0, 0
 
     def eins(n):                                         # ein Kapitel: abhören, Stille messen, merken
         mp3 = os.path.join(ordner, n + ".mp3")
@@ -396,23 +422,33 @@ def main():
     from concurrent.futures import ThreadPoolExecutor, as_completed
     pool = ThreadPoolExecutor(max_workers=PARALLEL)      # 3.9.11: mehrere Kapitel gleichzeitig
     try:
-        auftraege = {pool.submit(eins, n): n for n in offen}
-        for i, f in enumerate(as_completed(auftraege), 1):
-            n = auftraege[f]
-            try:
-                w, dauer = f.result()
-            except Exception as e:                       # ein Kapitel geht schief: melden, weiter
-                print(f"  [{i}/{len(offen)}] {n}  ✗ {e}", flush=True)
-                continue
-            ton += w[-1][1] if w else 0
-            rest = (time.time() - start) / i * (len(offen) - i)
-            print(f"  [{i}/{len(offen)}] {n}  ✓ {len(w)} Wörter, {dauer:.0f} s"
-                  + (f" · noch ca. {rest / 60:.0f} Min." if i < len(offen) else ""), flush=True)
+        while offen:
+            auftraege = {pool.submit(eins, n): n for n in offen}
+            for i, f in enumerate(as_completed(auftraege), 1):
+                n = auftraege[f]
+                try:
+                    w, dauer = f.result()
+                except Exception as e:                   # ein Kapitel geht schief: melden, weiter
+                    print(f"  [{i}/{len(offen)}] {n}  ✗ {e}", flush=True)
+                    continue
+                ton += w[-1][1] if w else 0
+                fertig += 1
+                rest = (time.time() - start) / i * (len(offen) - i)
+                print(f"  [{fertig}] {n}  ✓ {len(w)} Wörter, {dauer:.0f} s"
+                      + (f" · noch ca. {rest / 60:.0f} Min." if i < len(offen) and not folgen else ""), flush=True)
+            offen = []
+            while folgen:                                # 3.9.13: auf die nächsten fertig vertonten Kapitel warten
+                kapitel, offen = bereit()
+                if offen or vertonen_offen() is None:
+                    kapitel, offen = bereit()
+                    folgen = vertonen_offen() is not None
+                    break
+                time.sleep(10)
         pool.shutdown()
     except KeyboardInterrupt:
         pool.shutdown(wait=False, cancel_futures=True)
         print("\nPause – nächstes Mal geht es hier weiter (Fertiges bleibt).")
-    if offen and ton:
+    if fertig and ton:
         print(f"Abgehört: {ton / 60:.0f} Min. Ton in {(time.time() - start) / 60:.0f} Min.")
     return bericht(ordner, kapitel, wz)
 

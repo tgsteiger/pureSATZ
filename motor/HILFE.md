@@ -1295,6 +1295,7 @@ Danach zum Ausprobieren: `hb` → `p` (Probe) und `hb` → `w` (Wörter).
 | `w` | Wörter unter `## KLINGEN FALSCH` vorlesen: Original, kurze Pause, Aussprache – spielt gleich ab |
 | `u` | Fremdwörter prüfen: Scan + Prüfseite im Browser (siehe «Hörbuch: Fremdwörter»). Zurück ins Menü: Ctrl+C |
 | `b` | **abhören:** Whisper schreibt die MP3 zurück in Text und vergleicht mit dem Buch → Liste `audio/hoerpruefung.md`, danach die Prüfseite (siehe «Hörbuch: Abhören») |
+| `g` | **vertonen + abhören gleichzeitig:** Whisper nimmt jedes Kapitel, sobald es fertig vertont ist; am Schluss die Prüfseite |
 | `a` | **alles in einem:** Texte → vertonen → abhören (nur neue MP3, ohne Whisper übersprungen) → Paket → Hörprobe. Fragt das Tempo, hält beim ersten Fehler an, spielt am Schluss die Hörprobe |
 | `t` | Texte aus der Buch-MD → `audio/txt-md/`. Nur geänderte werden ersetzt, die Liste steht danach da. Fragt dann «Jetzt vertonen?» (Enter = ja) |
 | `v` | vertonen: MP3 für Kapitel ohne MP3 **oder** mit geändertem Text (Fingerabdruck in `texte.json`, ab 3.9.9 – das Datum zählt nicht mehr). Fertige bleiben. Fragt das Tempo. Abbruch = nochmals `v` |

@@ -3,6 +3,11 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.13 (Dezember 2026) – Hörbuch: vertonen und abhören gleichzeitig
+- Neu `hb` → `g`: vertonen und abhören **gleichzeitig** – Whisper nimmt jedes Kapitel, sobald es fertig vertont ist,
+  am Schluss die Prüfseite. Vertonen legt dazu `mp3-…/vertonen.laeuft` (offene Kapitel); läuft vertonen,
+  folgt auch `hb` → `b` von selbst. `sh hb.sh abhoeren folgen` wartet auf vertonen.
+
 ## 3.9.12 (Dezember 2026) – Abhören: weniger Fehlalarme · Pause nach «:» · Farben
 - Abhören vergleicht Zahlen: «14», «4.», «3,5», «4000er» von Whisper = «vierzehn», «vierten», «dreieinhalb»,
   «Viertausender» im Buch (vorher «fehlt»). «%» = «Prozent».

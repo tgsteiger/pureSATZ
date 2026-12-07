@@ -23,6 +23,7 @@ KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
   Prüfen
     sh hb.sh abhoeren                 Whisper hört ab, was neu ist → hoerpruefung.md + Prüfseite (hb → b, dann u)
     sh hb.sh abhoeren 0201            diese Kapitel neu abhören   ·   abhoeren bericht = nur die Liste neu
+    sh hb.sh abhoeren folgen          wartet auf vertonen, hört jedes fertige Kapitel gleich ab (Menü hb → g)
   Weitergeben (→ audio/verkauf/)
     sh hb.sh paket                    ZIP wie eine LP: Kapitel-MP3s mit Cover, Playlist – je PAKET_KBIT eins (vbr = Standard, 192 = HiFi)
     sh hb.sh hoerprobe                Ansage + erste Minuten eines Kapitels (HOERPROBE in audio.conf)

@@ -319,7 +319,12 @@ sys.path.insert(0, DIR)
 import textvor                                  # Text zum Vorlesen (früher text-vorbereiten.sh)
 tmp_dir = tempfile.mkdtemp(prefix="tts-azure-")  # Zwischenstücke (früher /tmp/tts-azure-…)
 erzeugt = []
-for t in todo:
+# 3.9.13: Marke «vertonen.laeuft» mit den noch offenen Kapiteln – Abhören (hb → b, hb → g) nimmt nur fertige
+MARKE = os.path.join(mp3_dir, "vertonen.laeuft")
+import atexit
+atexit.register(lambda: os.path.exists(MARKE) and os.remove(MARKE))
+for nr_todo, t in enumerate(todo):
+    json.dump({"offen": [name_von(x) for x in todo[nr_todo:]]}, open(MARKE, "w", encoding="utf-8"), ensure_ascii=False)
     name = os.path.splitext(os.path.basename(t))[0]
     mp3 = mp3_von(t)
     text = textvor.vorbereiten(t, DATEN, aussprache)

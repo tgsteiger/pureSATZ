@@ -1,2 +1,3 @@
 pureSATZ 3.9.11: Abhören schneller (alle Kerne, 2 Kapitel gleichzeitig); Mac-Paketverwaltung fest pro Computer (MAC_PAKETE in ~/.config/pureSATZ/pureSATZ.conf)
 pureSATZ 3.9.12: Abhören ohne Fehlalarme bei Zahlen und gleich Klingendem; AZURE_TRENNPAUSE (Pause nach : ; · –, vertont nur betroffene Kapitel neu); Prüfseite färbt Stellen nach Art
+pureSATZ 3.9.13: hb → g = vertonen + abhören gleichzeitig, dann Prüfseite (Marke mp3-…/vertonen.laeuft); hb → b folgt von selbst, wenn vertonen läuft
