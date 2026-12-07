@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Hörbuch: liest mit einer Azure-Stimme vor (pureSATZ, Linux, Mac, Windows). Meist über hoerbuch.py / Menü «hb».
-# Aufruf: python3 txt2mp3-azure.py [pdf|md]                 vertonen: was fehlt oder geändert ist (Text neuer als MP3)
+# Aufruf: python3 txt2mp3-azure.py [pdf|md]                 vertonen: was fehlt oder geändert ist (Text anders als beim
+#                                                           Vertonen; Stufe S0: auch was noch mit F0 vertont ist)
 #         python3 txt2mp3-azure.py [pdf|md] liste           Kapitel mit Kürzel und Zeichen anzeigen
 #         python3 txt2mp3-azure.py [pdf|md] 050208,0406     nur diese (Kürzel), immer neu
 #         python3 txt2mp3-azure.py [pdf|md] datei.txt ...   nur diese Dateien, immer neu
@@ -10,7 +11,7 @@
 # Jeder Lauf wird in einstellungen.txt angehängt (Zeit, Aufruf, Einstellungen, Aussprache-Liste).
 # Ganzes Buch (ohne Auswahl): ZIP mit Textordner, Aussprache-Liste und audio.conf in audio/
 # Braucht: AZURE_SPEECH_KEY und AZURE_SPEECH_REGION (hoerbuch.py holt sie aus ~/.config/pureSATZ/azure.conf)
-import os, sys, glob, re, json, subprocess, zipfile, datetime, tempfile, shutil
+import os, sys, glob, re, json, subprocess, zipfile, datetime, tempfile, shutil, hashlib
 from xml.sax.saxutils import escape
 
 SPRACHEN = {"fr": "fr-FR", "en": "en-GB", "es": "es-ES", "it": "it-IT", "de": "de-DE"}
@@ -116,10 +117,27 @@ if args and not nur:
     print("Nichts ausgewählt. Kürzel anzeigen: python3 txt2mp3-azure.py %s liste" % quelle)
     sys.exit(1)
 
-# was zu tun ist: Auswahl immer neu, sonst fehlende MP3 und solche mit neuerem Text
+# was zu tun ist: Auswahl immer neu, sonst fehlende MP3 und solche mit anderem Text
 mp3_von = lambda t: os.path.join(mp3_dir, os.path.splitext(os.path.basename(t))[0] + ".mp3")
-todo = nur or [t for t in alle_dateien
-               if not os.path.exists(mp3_von(t)) or os.path.getmtime(mp3_von(t)) < os.path.getmtime(t)]
+# 3.9.9: Fingerabdruck des Textes und Azure-Stufe pro MP3 in texte.json – Datum nur noch für MP3 von vorher
+stufe_jetzt = os.environ.get("AZURE_STUFE", "F0")
+kenn_pfad = os.path.join(mp3_dir, "texte.json")
+try:
+    kenn = json.load(open(kenn_pfad, encoding="utf-8"))
+except (OSError, ValueError):
+    kenn = {}
+text_kennung = lambda t: hashlib.sha1(open(t, "rb").read()).hexdigest()[:16]
+name_von = lambda t: os.path.splitext(os.path.basename(t))[0]
+def geaendert(t):
+    k = kenn.get(name_von(t))
+    return k["text"] != text_kennung(t) if k else os.path.getmtime(mp3_von(t)) < os.path.getmtime(t)
+todo = nur or [t for t in alle_dateien if not os.path.exists(mp3_von(t)) or geaendert(t)]
+if os.path.isdir(mp3_dir):
+    ausgang = [t for t in alle_dateien if t not in todo and os.path.exists(mp3_von(t)) and name_von(t) not in kenn]
+    for t in ausgang:                           # MP3 von vor 3.9.9: Text gilt als vertont, Stufe unbekannt
+        kenn[name_von(t)] = {"text": text_kennung(t), "stufe": "?"}
+    if ausgang:
+        json.dump(kenn, open(kenn_pfad, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 # Aussprache geändert? Pro MP3 steht in regeln.json, welche Regeln in ihrem Text gegriffen haben (ab 2.73).
 # Hat sich davon etwas geändert (neu, anders, gelöscht), wird das Kapitel neu vertont.
 def regeln_lesen():
@@ -155,6 +173,14 @@ if not nur and os.path.isdir(mp3_dir):
         w = sorted(woerter, key=str.lower)
         print("Aussprache geändert (%s%s) → %d Kapitel neu" % (", ".join(w[:6]), " …" if len(w) > 6 else "", len(neu_regel)))
         todo = [t for t in alle_dateien if t in todo or t in neu_regel]
+
+# Stufe S0 (bezahlt = Verkaufsrecht): was noch mit F0 vertont ist, kommt dazu
+if stufe_jetzt == "S0" and not nur:
+    f0 = [t for t in alle_dateien if t not in todo and os.path.exists(mp3_von(t))
+          and kenn.get(name_von(t), {}).get("stufe") != "S0"]
+    if f0:
+        print("Stufe S0 (Verkauf): %d Kapitel noch mit F0 vertont → neu" % len(f0))
+        todo = [t for t in alle_dateien if t in todo or t in f0]
 
 ziel = os.path.relpath(mp3_dir)
 namen = {os.path.splitext(os.path.basename(t))[0] for t in alle_dateien}
@@ -320,6 +346,8 @@ for t in todo:
     json.dump(zeiten, open(mp3[:-4] + ".zeiten.json", "w", encoding="utf-8"), ensure_ascii=False)   # Leuchtstift (hb → u)
     stand[name] = abdruck(t)                    # welche Regeln jetzt drin sind (für den nächsten Vergleich)
     json.dump(stand, open(regeln_pfad, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    kenn[name] = {"text": text_kennung(t), "stufe": stufe_jetzt}      # 3.9.9: Text und Stufe dieser MP3
+    json.dump(kenn, open(kenn_pfad, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 shutil.rmtree(tmp_dir, ignore_errors=True)
 print("Fertig: %d neue Datei(en) in %s" % (len(erzeugt), ziel))
 for n in erzeugt[:10]:

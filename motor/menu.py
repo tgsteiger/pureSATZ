@@ -620,8 +620,9 @@ def hoerbuch_schritt(H, audio, hb):
     i_ = k_.rfind(f" {st} ")                          # erst nach dem Ausrichten färben (Farbcodes haben keine Breite)
     print("\n" + (k_[:i_ + 1] + FETT(st) + k_[i_ + 1 + len(st):] if FARBIG and i_ > 0 else k_))
     spalten_zeigen([("Probieren", [("p", "Probe hören (probe.txt)"), ("w", "Wörter hören (KLINGEN FALSCH)"),
-                                   ("u", "Fremdwörter prüfen (Browser)")]),
-                    ("Hörbuch", [("a", "alles: Texte → vertonen → Paket → Hörprobe"),
+                                   ("u", "Fremdwörter + Abgehörtes prüfen"),
+                                   ("b", "abhören: Fehler im Ton finden")]),
+                    ("Hörbuch", [("a", "alles: Texte → vertonen → abhören → Paket"),
                                  ("t", "Texte aus dem Buch (zeigt Geänderte)"), ("v", "vertonen: was fehlt + geändert"),
                                  ("k", "vertonen: Kapitel auswählen …")]),
                     ("Weitergeben", [("f", "fertiges Paket: Standard + HiFi"), ("r", "Hörprobe (verkauf/)"),
@@ -687,7 +688,7 @@ def hoerbuch_schritt(H, audio, hb):
                  " [J/n]: ").lower() not in ("n", "nein", "z", "q"):
             lauf(hb + ["vertonen"])
     elif k == "a":
-        print(" Alles in einem: Texte aus dem Buch → vertonen (was fehlt + geändert) → Paket → Hörprobe.")
+        print(" Alles in einem: Texte aus dem Buch → vertonen (was fehlt + geändert) → abhören (neue MP3) → Paket → Hörprobe.")
         print(" Hält beim ersten Fehler an. Am Schluss spielt die Hörprobe. Ergebnis: audio/verkauf/")
         t_ = tempo_frage()
         if t_ is not None:
@@ -724,6 +725,15 @@ def hoerbuch_schritt(H, audio, hb):
         print(" Fremdwörter: Scan → Prüfseite im Browser. Klick = fr · en · es · it · ✎ · ✗ deutsch · ▶ hören.")
         print(" «💾 übernehmen» schreibt in die Aussprache-Liste. Danach w (anhören) und v. Zurück hierher: Ctrl+C.")
         lauf(hb + ["fremd", "server"])
+    elif k == "b":                                    # 3.9.9: Whisper hört ab → Liste + orange auf der Prüfseite
+        print(" Abhören: Whisper schreibt die MP3 zurück in Text und vergleicht mit dem Buch – nur neue oder geänderte MP3.")
+        print(" Dauert beim ersten Mal (ganzes Buch) eine Weile · Ctrl+C = Pause, nächstes Mal geht es weiter.")
+        if frage(" Weiter? [J/n]: ").lower() in ("n", "nein", "z", "q"):
+            return True
+        if lauf(hb + ["abhoeren"]) == 0 and os.path.exists(os.path.join(audio, "hoerpruefung.json")) and \
+                frage(" Prüfseite öffnen (Stellen anhören und korrigieren)? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
+            print(" Prüfseite: oben «Abgehört» · ▶ springt zur Stelle · ✓ passt · Zurück hierher: Ctrl+C.")
+            lauf(hb + ["fremd", "server"])
     elif k == "c":
         lauf(hb + ["pruefen"])
     elif k == "k":

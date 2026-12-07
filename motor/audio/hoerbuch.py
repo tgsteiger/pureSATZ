@@ -6,7 +6,7 @@ Im Menü: hb. Im Ordner audio/ des Buchs:  sh hb.sh <befehl>  (Windows: hb.bat <
 KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
 
   Alles in einem
-    sh hb.sh komplett                 texte → vertonen → paket → hoerprobe (tempo=-5% geht auch)
+    sh hb.sh komplett                 texte → vertonen → abhören → paket → hoerprobe (tempo=-5% geht auch)
   Probieren
     sh hb.sh probe                    probe.txt mit der eingestellten Stimme
     sh hb.sh probe 2 -10%             Stimme 2, Tempo −10 %      (l = Stimmen-Liste, alle = alle Stimmen)
@@ -20,6 +20,9 @@ KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
     sh hb.sh vertonen tempo=-5%       dasselbe mit anderem Tempo (eigener Ordner …-t-5-k…)
     sh hb.sh liste                    Kapitel mit Kürzel
     sh hb.sh 0201,0304                diese Kapitel neu vertonen (04 = ganzer Teil 4, stimme=2, tempo=-5%)
+  Prüfen
+    sh hb.sh abhoeren                 Whisper hört ab, was neu ist → hoerpruefung.md + Prüfseite (hb → b, dann u)
+    sh hb.sh abhoeren 0201            diese Kapitel neu abhören   ·   abhoeren bericht = nur die Liste neu
   Weitergeben (→ audio/verkauf/)
     sh hb.sh paket                    ZIP wie eine LP: Kapitel-MP3s mit Cover, Playlist – je PAKET_KBIT eins (vbr = Standard, 192 = HiFi)
     sh hb.sh hoerprobe                Ansage + erste Minuten eines Kapitels (HOERPROBE in audio.conf)
@@ -273,6 +276,19 @@ def pruefen():
             print("OK  Wörterbücher de, fr, es, it, en (Fremdwörter)")
     except Exception:
         pass
+    try:                                                    # 3.9.9: Whisper nur fürs Abhören (hb → b), kein Muss
+        import abhoeren
+        wz = abhoeren.werkzeug()
+        if wz:
+            print(f"OK  Whisper ({wz}) fürs Abhören")
+        else:
+            befehl = abhoeren.install_hinweis()
+            print(f"Fehlt (nur fürs Abhören hb → b): Whisper – installieren mit:  {befehl}")
+            if sys.stdin.isatty() and input("  Jetzt installieren? [J/n]: ").strip().lower() not in ("n", "nein"):
+                subprocess.run(befehl.split() if befehl.startswith("brew") else
+                               [sys.executable, "-m", "pip", "install", "faster-whisper"])
+    except (Exception, EOFError):
+        pass
     st = stufe_jetzt()
     for name, s in (("AZURE_SPEECH_KEY", "F0"), ("AZURE_SPEECH_KEY_S0", "S0")):
         aktiv = "  ← eingestellt" if s == st else ""
@@ -374,15 +390,19 @@ def komplett(rest):
     stufe_schluessel()
     _, var = buch()
     env = umgebung(var)
-    schritte = [("1/4 Texte", None),
-                ("2/4 Vertonen", [os.path.join(DIR, "txt2mp3-azure.py"), "md"] + rest),
-                ("3/4 Paket", [os.path.join(DIR, "paket.py"), "paket"]),
-                ("4/4 Hörprobe", [os.path.join(DIR, "paket.py"), "hoerprobe"])]
+    schritte = [("1/5 Texte", None),
+                ("2/5 Vertonen", [os.path.join(DIR, "txt2mp3-azure.py"), "md"] + rest),
+                ("3/5 Abhören", [os.path.join(DIR, "abhoeren.py")]),
+                ("4/5 Paket", [os.path.join(DIR, "paket.py"), "paket"]),
+                ("5/5 Hörprobe", [os.path.join(DIR, "paket.py"), "hoerprobe"])]
     for name, cmd in schritte:
         print(f"\n── {name} ──")
-        if name.startswith("2/4") and not kosten_frage():
+        if name.startswith("2/5") and not kosten_frage():
             print("Abgebrochen – nichts vertont."); return 1
-        rc = texte() if cmd is None else subprocess.run([sys.executable] + cmd, cwd=DATEN, env=env).returncode
+        rc = texte() if cmd is None else subprocess.run([sys.executable] + cmd, cwd=DATEN,
+                                                        env=dict(env, AUDIO_DIR=DATEN)).returncode
+        if rc and name.startswith("3/5"):                   # Abhören ist kein Muss (Whisper fehlt) – weiter
+            print("Abhören übersprungen – weiter."); rc = 0
         if rc:
             print(f"Abgebrochen bei «{name[4:]}» – Meldung oben. Danach wieder:  sh hb.sh komplett")
             return rc
@@ -432,6 +452,11 @@ def main():
         except SystemExit as e:
             print(f"Hinweis: {e} – ▶ hören geht dann nicht.")
         return subprocess.run([sys.executable, os.path.join(DIR, "fremd.py")] + rest, cwd=DATEN,
+                              env=dict(os.environ, AUDIO_DIR=DATEN)).returncode
+    if befehl == "abhoeren":                                # 3.9.9: Whisper hört ab → hoerpruefung.md + Prüfseite
+        if not glob.glob(os.path.join(DATEN, "txt-md", "*.txt")) and texte():
+            return 1
+        return subprocess.run([sys.executable, os.path.join(DIR, "abhoeren.py")] + rest, cwd=DATEN,
                               env=dict(os.environ, AUDIO_DIR=DATEN)).returncode
     if befehl == "komplett":                                # Ablauf in einem: texte → vertonen → paket → hoerprobe
         return komplett(rest)

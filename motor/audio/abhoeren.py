@@ -1,0 +1,360 @@
+#!/usr/bin/env python3
+"""
+abhoeren.py – Hörbuch maschinell abhören (pureSATZ ab 3.9.9). Menü: hb → b · im Ordner audio/: sh hb.sh abhoeren
+Jede Kapitel-MP3 wird zurück in Text geschrieben (Whisper, lokal, gratis) und mit dem Buchtext verglichen:
+  A anders    Whisper hört ein anderes Wort (z. B. «Neuchâtel» → «Neuschatel») – Aussprache prüfen
+  F fehlt     ein Wort ist im Ton nicht zu hören
+  U unsicher  Whisper ist sich bei einem Wort unsicher – oft holprig gesprochen
+  P Pause     nach «·», «–», «:» oder einem Zeilenumbruch fast keine Stille (gemessen mit ffmpeg)
+Ergebnis: hoerpruefung.md (nummerierte Liste) und orange Stellen auf der Prüfseite (hb → u, oben «Abgehört»).
+«✓ passt» auf der Prüfseite merkt sich eine Stelle in hoerpruefung-ok.txt – sie kommt nicht wieder.
+Nur Neues: eine MP3 wird nur abgehört, wenn sie neu oder anders ist (Ergebnisse in mp3-…/abgehoert/).
+  sh hb.sh abhoeren            was neu oder geändert ist, dann der Bericht (Ctrl+C = Pause, nächstes Mal geht es weiter)
+  sh hb.sh abhoeren 0201,03    nur diese Kapitel, immer neu
+  sh hb.sh abhoeren bericht    nur den Bericht neu (z. B. nach Änderungen in hoerpruefung-ok.txt)
+Whisper: faster-whisper (pip – Linux, Windows, Mac) oder whisper.cpp (Mac: brew install whisper-cpp, schnell).
+Modell: ABHOEREN_MODELL in audio.conf – small (Standard, schnell), medium (genauer, langsamer).
+"""
+import datetime
+import difflib
+import glob
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unicodedata
+
+DIR = os.path.dirname(os.path.abspath(__file__))
+DATEN = os.environ.get("AUDIO_DIR") or os.getcwd()
+sys.path.insert(0, DIR)
+import fremd  # noqa: E402  (WORT, konf, texte, mp3_ordner, regeln_lesen)
+
+UNSICHER = 0.35                  # Whisper-Sicherheit darunter = «unsicher»
+PAUSE_ZEICHEN = 0.25             # Sekunden Stille, die nach «·», «–», «:», «;» mindestens da sein sollten
+PAUSE_ZEILE = 0.30               # … nach einem Zeilenumbruch im Absatz
+TRENNER = re.compile(r"[·–—:;]")
+ART = {"anders": "A", "fehlt": "F", "unsicher": "U", "pause": "P"}
+BERICHT = "hoerpruefung.md"
+STELLEN = "hoerpruefung.json"
+OK = "hoerpruefung-ok.txt"
+
+
+# ── Whisper ─────────────────────────────────────────────────────────────────────────────────────────────
+def werkzeug():
+    """faster-whisper (Python) oder whisper.cpp (Programm) – "" = keins da."""
+    try:
+        import faster_whisper  # noqa: F401
+        return "faster-whisper"
+    except ImportError:
+        pass
+    for p in ("whisper-cli", "whisper-cpp"):
+        if shutil.which(p):
+            return p
+    return ""
+
+
+def install_hinweis():
+    if sys.platform == "darwin" and shutil.which("brew"):
+        return "brew install whisper-cpp"
+    return f"{os.path.basename(sys.executable)} -m pip install faster-whisper"
+
+
+_modell = None
+
+
+def hoeren_fw(mp3, modell):
+    """faster-whisper → [[start, ende, wort, sicherheit], …]"""
+    global _modell
+    from faster_whisper import WhisperModel
+    if _modell is None:
+        print(f"  Modell «{modell}» laden (beim ersten Mal Download, einige 100 MB) …", flush=True)
+        _modell = WhisperModel(modell, device="auto", compute_type="int8")
+    segs, _ = _modell.transcribe(mp3, language="de", word_timestamps=True, beam_size=5,
+                                 condition_on_previous_text=False)
+    return [[round(w.start, 2), round(w.end, 2), w.word.strip(), round(w.probability, 3)]
+            for s in segs for w in (s.words or []) if w.word.strip()]
+
+
+def ggml(modell):
+    """Modell-Datei für whisper.cpp (einmal laden nach ~/.cache/pureSATZ/)."""
+    ordner = os.path.join(os.path.expanduser("~"), ".cache", "pureSATZ")
+    p = os.path.join(ordner, f"ggml-{modell}.bin")
+    if not os.path.exists(p):
+        import urllib.request
+        os.makedirs(ordner, exist_ok=True)
+        url = f"https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-{modell}.bin"
+        print(f"  Modell «{modell}» laden (einmal, einige 100 MB) …", flush=True)
+        urllib.request.urlretrieve(url, p + ".teil")
+        os.replace(p + ".teil", p)
+    return p
+
+
+def hoeren_cpp(prog, mp3, modell):
+    """whisper.cpp (whisper-cli) → [[start, ende, wort, sicherheit], …]"""
+    tmp = tempfile.mkdtemp(prefix="abhoeren-")
+    try:
+        wav = os.path.join(tmp, "a.wav")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-ar", "16000", "-ac", "1", wav], check=True)
+        r = subprocess.run([prog, "-m", ggml(modell), "-l", "de", "-ml", "1", "-sow", "-ojf",
+                            "-of", os.path.join(tmp, "a"), "-f", wav], capture_output=True, text=True, errors="replace")
+        if r.returncode or not os.path.exists(os.path.join(tmp, "a.json")):
+            raise RuntimeError((r.stderr or r.stdout).strip()[-300:] or f"{prog} ohne Ergebnis")
+        j = json.load(open(os.path.join(tmp, "a.json"), encoding="utf-8", errors="replace"))
+        aus = []
+        for s in j.get("transcription", []):
+            w = s.get("text", "").strip()
+            if not w:
+                continue
+            p = [t.get("p", 1.0) for t in s.get("tokens", []) if not t.get("text", "").startswith("[")]
+            aus.append([s["offsets"]["from"] / 1000, s["offsets"]["to"] / 1000, w, round(min(p), 3) if p else 1.0])
+        return aus
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def stille(mp3):
+    """Stille-Stellen [[von, bis], …] (ffmpeg silencedetect)."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", mp3, "-af", "silencedetect=noise=-40dB:d=0.1",
+                        "-f", "null", "-"], capture_output=True, text=True, errors="replace")
+    aus, von = [], None
+    for z in r.stderr.splitlines():
+        m = re.search(r"silence_start: (-?[\d.]+)", z)
+        if m:
+            von = max(0.0, float(m.group(1)))
+        m = re.search(r"silence_end: ([\d.]+)", z)
+        if m and von is not None:
+            aus.append([round(von, 3), round(float(m.group(1)), 3)])
+            von = None
+    return aus
+
+
+def kennung(mp3):
+    h = hashlib.sha1()
+    with open(mp3, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()[:16]
+
+
+# ── Vergleich ───────────────────────────────────────────────────────────────────────────────────────────
+def norm(w):
+    w = unicodedata.normalize("NFD", w.lower().replace("ß", "ss"))
+    return re.sub(r"[-'’]", "", "".join(c for c in w if not unicodedata.combining(c)))
+
+
+def zeit(s):
+    s = int(s)
+    return f"{s // 60}:{s % 60:02d}"
+
+
+def vergleichen(name, text, woerter, stillen, regeln=None):
+    """Stellen eines Kapitels: [{kap, t, art, text, gehoert, i, n, o, v}] – i/n = Wortnummer/-anzahl im Text (Prüfseite)."""
+    regeln = regeln or {}
+    tt = list(fremd.WORT.finditer(text))
+    a = [norm(m.group(0)) for m in tt]
+    b, bw = [], []                                       # gehörte Wörter, je mit [start, ende, wort, sicherheit]
+    for w in woerter:
+        for x in fremd.WORT.findall(w[2]):
+            b.append(norm(x)); bw.append([w[0], w[1], x, w[3]])
+    stellen, zuordnung = [], {}
+
+    def neu(art, i1, i2, j1, j2, t):
+        o = text[tt[i1].start():tt[i2 - 1].end()] if i2 > i1 else ""
+        g = " ".join(x[2] for x in bw[j1:j2])
+        geregelt = [regeln[k] for k in (o.lower(), *(m.group(0).lower() for m in tt[i1:i2])) if k in regeln]
+        stellen.append({"kap": name, "t": round(max(0.0, t), 2), "art": art, "text": o[:80], "gehoert": g[:80],
+                        "i": i1, "n": max(1, i2 - i1), "o": o if len(o) <= 60 else tt[i1].group(0),
+                        "regel": geregelt[0] if geregelt else ""})
+
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        t = bw[j1][0] if j1 < len(bw) else (bw[-1][1] if bw else 0)
+        if tag == "equal":
+            for k in range(i2 - i1):
+                zuordnung[i1 + k] = j1 + k
+                if bw[j1 + k][3] < UNSICHER and len(a[i1 + k]) >= 4:
+                    neu("unsicher", i1 + k, i1 + k + 1, j1 + k, j1 + k + 1, bw[j1 + k][0])
+                    stellen[-1]["gehoert"] = f"{bw[j1 + k][2]} ({bw[j1 + k][3]:.0%} sicher)"
+        elif tag == "replace":
+            if "".join(a[i1:i2]) != "".join(b[j1:j2]):      # «zu Hause» = «zuhause»: kein Fehler
+                neu("anders", i1, i2, j1, j2, t)
+        elif tag == "delete":
+            neu("fehlt", i1, i2, j1, j1, bw[j1 - 1][1] if 0 < j1 <= len(bw) else t)
+        # insert (Whisper hört mehr, z. B. Zahlen als Wörter) = kein Fehler
+    for k in range(len(tt) - 1):                         # Pausen nach Trennzeichen und Zeilenumbruch
+        zw = text[tt[k].end():tt[k + 1].start()]
+        if "\n\n" in zw or re.search(r"[.!?…]", zw):
+            continue                                     # Absatz und Satzende pausiert Azure selbst
+        soll = PAUSE_ZEICHEN if TRENNER.search(zw) else PAUSE_ZEILE if "\n" in zw else 0
+        if not soll or k not in zuordnung or k + 1 not in zuordnung:
+            continue
+        e, s = bw[zuordnung[k]][1], bw[zuordnung[k + 1]][0]
+        lo, hi = e - 0.25, s + 0.25
+        ist = max((min(bis, hi) - max(von, lo) for von, bis in stillen if bis > lo and von < hi), default=0.0)
+        if ist < soll:
+            o = text[tt[k].start():tt[k + 1].end()]
+            neu("pause", k, k + 2, zuordnung[k], zuordnung[k + 1] + 1, e)
+            stellen[-1]["text"] = " ".join(o.split())
+            stellen[-1]["o"] = " ".join(o.split())
+            stellen[-1]["gehoert"] = f"{ist:.2f} s Stille"
+            stellen[-1]["v"] = f"{tt[k].group(0)}. [pause] {tt[k + 1].group(0)}"
+    stellen.sort(key=lambda x: x["t"])
+    return stellen
+
+
+def schluessel(s):
+    """Eine Zeile in hoerpruefung-ok.txt."""
+    return f"{s['kap']} | {s['art']} | {s['text']}" + (f" → {s['gehoert']}" if s["art"] == "anders" else "")
+
+
+def ok_lesen():
+    p = os.path.join(DATEN, OK)
+    return {z.strip() for z in open(p, encoding="utf-8")} if os.path.exists(p) else set()
+
+
+def passt(zeile):
+    """Stelle als «passt» merken (Prüfseite ✓)."""
+    p = os.path.join(DATEN, OK)
+    neu_ = not os.path.exists(p)
+    with open(p, "a", encoding="utf-8") as f:
+        if neu_:
+            f.write("# Hörprüfung: Stellen, die passen – kommen im Bericht nicht wieder (Zeile löschen = wieder zeigen)\n")
+        f.write(zeile.strip() + "\n")
+    return "✓ gemerkt"
+
+
+def stellen():
+    """Für die Prüfseite: Stellen aus hoerpruefung.json ohne die bestätigten."""
+    p = os.path.join(DATEN, STELLEN)
+    if not os.path.exists(p):
+        return []
+    ok = ok_lesen()
+    return [s for s in json.load(open(p, encoding="utf-8")) if s.get("k") not in ok]
+
+
+# ── Ablauf ──────────────────────────────────────────────────────────────────────────────────────────────
+def kuerzel(name):
+    return re.sub(r"\D", "", name.split("_", 1)[0])
+
+
+def bericht(ordner, kapitel, werkzeug_name):
+    regeln, _ = fremd.regeln_lesen()
+    ok, alle, ohne = ok_lesen(), [], 0
+    for name, text in kapitel:
+        p = os.path.join(ordner, "abgehoert", name + ".json")
+        if not os.path.exists(p):
+            ohne += 1
+            continue
+        d = json.load(open(p, encoding="utf-8"))
+        for s in vergleichen(name, text, d["woerter"], d.get("stille", []), regeln):
+            s["k"] = schluessel(s)
+            if s["k"] not in ok:
+                alle.append(s)
+    for nr, s in enumerate(alle, 1):
+        s["nr"] = nr
+    json.dump(alle, open(os.path.join(DATEN, STELLEN), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    zahl = {a: sum(1 for s in alle if s["art"] == a) for a in ART}
+    z = [f"# Hörprüfung – {datetime.datetime.now():%d.%m.%Y %H:%M}",
+         f"{len(alle)} Stellen · " + " · ".join(f"{ART[a]} {a} {n}" for a, n in zahl.items())
+         + f" · bestätigt (passt): {len(ok)}" + (f" · noch nicht abgehört: {ohne} Kapitel" if ohne else ""),
+         f"MP3: {os.path.basename(ordner)}" + (f" · {werkzeug_name}" if werkzeug_name else ""),
+         "Anhören und korrigieren: Menü hb → u (Prüfseite, oben «Abgehört»: ▶ springt zur Stelle, ✓ passt = nicht mehr zeigen)", ""]
+    kap = None
+    for s in alle:
+        if s["kap"] != kap:
+            kap = s["kap"]
+            z += ["", f"## {kap}"]
+        z.append(f"- {s['nr']:>3}. {zeit(s['t'])} {ART[s['art']]} «{s['text']}» → {s['gehoert']}"
+                 + (f"   (Regel: {s['regel']})" if s["regel"] else "") + (f"   Vorschlag: {s['v']}" if s.get("v") else ""))
+    open(os.path.join(DATEN, BERICHT), "w", encoding="utf-8").write("\n".join(z) + "\n")
+    print(f"\nHörprüfung: {len(alle)} Stellen (" + ", ".join(f"{n} {a}" for a, n in zahl.items() if n) + ")"
+          + f" → audio/{BERICHT}")
+    if alle:
+        print("Anhören und korrigieren: Menü hb → u  (sh hb.sh fremd server)")
+    return 0
+
+
+def main():
+    a = sys.argv[1:]
+    if a[:1] == ["selbsttest"]:
+        return selbsttest()
+    nur_bericht = a[:1] == ["bericht"]
+    ordner = fremd.mp3_ordner()
+    if not ordner:
+        sys.exit("Noch kein Hörbuch – zuerst vertonen (Menü hb → v).")
+    kapitel = [(n, t) for n, t in fremd.texte() if os.path.exists(os.path.join(ordner, n + ".mp3"))]
+    codes = [c.replace(".", "") for x in a if not nur_bericht for c in x.split(",") if c.strip()]
+    wahl = [n for n, _ in kapitel if any(kuerzel(n).startswith(c) for c in codes)]
+    if codes and not wahl:
+        sys.exit("Nicht gefunden: " + ", ".join(codes) + "  – Kürzel: sh hb.sh liste")
+    modell = fremd.konf().get("ABHOEREN_MODELL", "small") or "small"
+    wz = werkzeug()
+    cache = os.path.join(ordner, "abgehoert")
+    os.makedirs(cache, exist_ok=True)
+
+    def aktuell(n):
+        p = os.path.join(cache, n + ".json")
+        if not os.path.exists(p):
+            return False
+        d = json.load(open(p, encoding="utf-8"))
+        return d.get("mp3") == kennung(os.path.join(ordner, n + ".mp3")) and d.get("modell", "").endswith(":" + modell)
+
+    offen = wahl or ([] if nur_bericht else [n for n, _ in kapitel if not aktuell(n)])
+    if offen and not wz:
+        print(f"Abhören braucht Whisper – einmal installieren:  {install_hinweis()}   (oder Menü hb → c)")
+        if not glob.glob(os.path.join(cache, "*.json")):
+            return 1
+        print("Bericht aus dem, was schon abgehört ist:")
+        offen = []
+    if offen:
+        print(f"Abhören: {len(offen)} von {len(kapitel)} Kapiteln · {wz} · Modell {modell} · Ctrl+C = Pause", flush=True)
+    start, ton = time.time(), 0.0
+    try:
+        for i, n in enumerate(offen, 1):
+            mp3 = os.path.join(ordner, n + ".mp3")
+            print(f"  [{i}/{len(offen)}] {n}", end="", flush=True)
+            t0 = time.time()
+            try:
+                w = hoeren_fw(mp3, modell) if wz == "faster-whisper" else hoeren_cpp(wz, mp3, modell)
+            except Exception as e:                       # ein Kapitel geht schief: melden, weiter
+                print(f"  ✗ {e}")
+                continue
+            json.dump({"mp3": kennung(mp3), "modell": f"{wz}:{modell}", "woerter": w, "stille": stille(mp3)},
+                      open(os.path.join(cache, n + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
+            ton += w[-1][1] if w else 0
+            rest = (time.time() - start) / i * (len(offen) - i)
+            print(f"  ✓ {len(w)} Wörter, {time.time() - t0:.0f} s" + (f" · noch ca. {rest / 60:.0f} Min." if i < len(offen) else ""),
+                  flush=True)
+    except KeyboardInterrupt:
+        print("\nPause – nächstes Mal geht es hier weiter (Fertiges bleibt).")
+    if offen and ton:
+        print(f"Abgehört: {ton / 60:.0f} Min. Ton in {(time.time() - start) / 60:.0f} Min.")
+    return bericht(ordner, kapitel, wz)
+
+
+def selbsttest():
+    """Vergleich ohne Whisper prüfen (läuft im Selbsttest von pureSATZ)."""
+    text = "Vorwort.\n\nIch wohnte ein Jahr in Neuchâtel, eine schöne Zeit zu Hause.\nLeben 1.0 der Suchende · Leben 2.0 im Aussen"
+    gehoert = ["Vorwort", "Ich", "wohnte", "ein", "Jahr", "in", "Neuschatel", "eine", "schöne", "Zeit", "zuhause",
+               "Leben", "1.0", "der", "Suchende", "Leben", "2.0", "Aussen"]
+    woerter, t = [], 0.0
+    for w in gehoert:
+        woerter.append([t, t + 0.4, w, 0.2 if w == "wohnte" else 0.9])
+        t += 0.45 if w != "Vorwort" else 1.5
+    stillen = [[0.4, 1.5]]                               # nach dem Titel Stille, beim «·» keine
+    s = vergleichen("test", text, woerter, stillen)
+    arten = sorted(x["art"] for x in s)
+    erwartet = ["anders", "fehlt", "pause", "unsicher"]
+    if arten != erwartet:
+        print("FEHLER abhoeren:", arten, "statt", erwartet, json.dumps(s, ensure_ascii=False, indent=1))
+        return 1
+    print("abhoeren: Selbsttest OK (" + ", ".join(f"{x['art']} «{x['text']}»" for x in s) + ")")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

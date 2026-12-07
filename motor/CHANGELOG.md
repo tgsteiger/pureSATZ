@@ -3,6 +3,22 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.9 (Dezember 2026) – Hörbuch abhören
+- Neu `hb` → `b` (`sh hb.sh abhoeren`): Whisper (lokal, gratis) schreibt jede Kapitel-MP3 zurück in Text, der Vergleich
+  mit dem Buch findet: **anders** gesprochene Wörter (z. B. «Neuchâtel»), **fehlende** Wörter, **unsichere** (holprige)
+  Stellen und fehlende **Pausen** nach `·`, `–`, `:` oder Zeilenumbruch (Stille gemessen mit ffmpeg). Ergebnis:
+  `audio/hoerpruefung.md` (nummeriert) und auf der Prüfseite (`hb` → `u`) oben «Abgehört» und orange im Text:
+  ▶ springt zur Stelle, korrigieren wie bei den Fremdwörtern, ✓ passt → `audio/hoerpruefung-ok.txt`.
+- Nur Neues: abgehört wird nur eine neue oder geänderte MP3 (`mp3-…/abgehoert/`), Ctrl+C = Pause.
+  `sh hb.sh abhoeren 0201` = diese Kapitel neu · `abhoeren bericht` = nur die Liste.
+- Whisper: `faster-whisper` (pip – Linux, Windows, Mac) oder `whisper.cpp` (Mac: `brew install whisper-cpp`);
+  `hb` → `c` prüft und installiert. Modell `ABHOEREN_MODELL` in `audio.conf` (small / medium).
+- `hb` → `a` (komplett): Texte → vertonen → **abhören** → Paket → Hörprobe; ohne Whisper wird Abhören übersprungen.
+- Vertonen erkennt geänderte Texte am **Fingerabdruck** statt am Datum (`mp3-…/texte.json`) – Kopieren oder
+  Synchronisieren löst kein unnötiges (bei S0 bezahltes) Neu-Vertonen mehr aus.
+- Jede MP3 merkt sich ihre Azure-Stufe: Ist **S0** eingestellt, vertont `v` alles neu, was noch mit F0 entstand
+  (nur Ton aus der bezahlten Stufe darf verkauft werden).
+
 ## 3.9.8 (Dezember 2026) – Shop-Bilder als Schablonen
 - `sh build.sh mockup` (und `final`) machen neu auch Shop-Bilder, 1080 × 1080: `…_Shop-E-Book.jpg` (Vorderseite auf einem
   Tablet), `…_Shop-PDF.jpg` (Blatt mit rotem «PDF»), `…_Shop-Hoerbuch.jpg` und `…_Shop-Hoerprobe.jpg` (Foto oben, Porträt

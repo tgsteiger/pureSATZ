@@ -54,6 +54,7 @@ def main():
     # Hallo-Buch (2.14): erster Blick, ohne Fragen
     lauf([sys.executable, os.path.join("setup", "hallo.py"), "--nicht-oeffnen"] + (["--ohne-venv"] if OHNE_VENV else []), lb)
     lauf([sys.executable, os.path.join("motor", "hilfe.py")], lb)
+    lauf([sys.executable, os.path.join("motor", "audio", "abhoeren.py"), "selbsttest"], lb)   # 3.9.9: Abhören-Vergleich
     if OHNE_VENV:
         py = sys.executable
     else:
