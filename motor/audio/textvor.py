@@ -131,7 +131,7 @@ def absaetze(text):
         r = r[:-1] if r.endswith("\n") else r
         if not r:
             continue
-        r = r.replace("\n", " ")
+        r = re.sub(r"(?<![.!?:;…,\"»«)–—-])\n", ",\n", r).replace("\n", " ")   # 3.9.37 (Z): Zeilenende ohne Satzzeichen = kurze Pause
         aus.append(r if SATZENDE.search(r) else r + ".")
     return aus
 

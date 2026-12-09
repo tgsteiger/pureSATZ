@@ -7,6 +7,8 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - Oben läuft beim Scrollen eine graue Zeile mit: Kapitel (K12), Titel, «Kapitel 12 / 40» und Balken; vor jedem Kapiteltitel ein kleines K-Schild.
 - Ziffern direkt vor Buchstaben gehören zum Wort («8ung», «4000er»): anklickbar als Ganzes, Aussprache-Regel z. B. «8ung = Achtung».
 - Webadressen werden vorgelesen: «thomasgsteiger.ch/buch» → «thomasgsteiger Punkt c h Schrägstrich buch» (www und Endung buchstabiert).
+- Zeilenumbruch im Absatz ohne Satzzeichen (Liedzeilen, Gedichte) = kurze Pause beim Vorlesen (Komma nur im Hörtext).
+- Rechts unter ▶ zwei Knöpfe «✓ passt» (wie ↵) und «→ weiter» (wie →); erledigte Stellen bleiben grün markiert.
 
 ## 3.9.36 (Dezember 2026) – Hörprüfung: Aussprache-Liste zum Durchhören
 - «Schon in der Aussprache-Liste»: Klick auf einen Eintrag = anhören + bearbeiten (gleiches Popup wie im Text, mit 💾),

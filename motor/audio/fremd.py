@@ -611,6 +611,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 {{FARBEN}}
 #pp{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:9;text-align:center;width:110px}
 #pp-k{width:64px;height:64px;border-radius:50%;font-size:26px;background:var(--gold);color:#fff;border:none;box-shadow:0 4px 14px #0004;cursor:pointer}
+#pp .pp-b{display:block;width:100%;margin:6px 0 0;font-size:13px} mark.ab.weg:not(.aus){background:#2e7d3218!important;border-bottom:2px solid #2e7d32!important}   /* 3.9.37 (P) */
 #pp-was{display:block;margin-top:6px;font-size:12px;line-height:1.3} #pp-was.alt{color:#b0302a} #pp-was.neu{color:#2e7d32;font-weight:bold}
 #pop .pop-sp{margin-top:8px;background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold}
 #pop b.wort{cursor:pointer} #pop b.wort:hover{color:var(--gold)}
@@ -667,7 +668,8 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="
 <h2>Schon in der Aussprache-Liste</h2>
 <small>Klick auf einen Eintrag = anhören + bearbeiten · ×N = zur Stelle im Text</small><br>
 <input id="rg-such" placeholder="suchen …" autocomplete="off"><ul id="rg">{{BESTEHEND}}</ul>
-<div id="pp"><button id="pp-k" onclick="toggle()" title="Pause / weiter (Leertaste)">▶</button><small id="pp-was"></small></div>
+<div id="pp"><button id="pp-k" onclick="toggle()" title="Pause / weiter (Leertaste)">▶</button><small id="pp-was"></small>
+<button class="pp-b" onclick="ppPasst()" title="passt (↵) – bei «fremd»: so lassen">✓ passt</button><button class="pp-b" onclick="naechste()" title="nächste Stelle ohne Entscheid (→)">→ weiter</button></div>
 <div id="pop"></div>
 <div id="leiste"><span id="zahl">Noch nichts entschieden.</span>
 <button onclick="kopieren()">📋 kopieren</button><button id="sp" onclick="speichern()" style="display:none">💾 in Aussprache-Liste übernehmen</button>
@@ -837,6 +839,8 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e
  else if(e.key===' '){e.preventDefault();toggle()}   // 3.9.29 (A7): Leertaste = Pause/weiter
  else if(e.key==='e'&&tr){e.preventDefault();setzen(tr.dataset.o,'p')}
  else if(e.key==='s'&&(akt||letztesWort)){e.preventDefault();satzSpielen(akt?akt.querySelector('.w')||akt:letztesWort)}});
+function ppPasst(){const tr=akt&&document.querySelector('#ab tr[data-nr="'+akt.dataset.nr+'"]');   // 3.9.37 (P): Knopf rechts = ↵
+ if(tr){pop.style.display='none';passt(tr,true)}else naechste()}
 let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
 function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')];
  if(!ms.length){document.getElementById('offen').textContent='✓ keine Stelle mehr im Filter';return}
