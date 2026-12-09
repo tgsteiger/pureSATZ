@@ -268,7 +268,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         f'<td><button class="ab-play" data-kap="{html.escape(x["kap"])}" data-t="{x["t"]}" title="{html.escape(x["kap"])}">'
         f'▶ {abhoeren.zeit(x["t"])}</button></td><td><span class="ab-art ab-{x["art"]}">{kurz_[x["art"]]}</span></td>'
         f'<td>«{html.escape(x["text"])}» → {html.escape(x["gehoert"])}<br>'
-        + (f'<small class="ab-korr">✎ korrigiert → {html.escape(korr(x))} · ▶ rechts = neu · wartet auf neuen Ton (hb → vp)</small>'
+        + (f'<small class="ab-korr">✎ korrigiert → {html.escape(korr(x))} · ▶ rechts = neu · wartet auf den Schlusslauf (hb → 2)</small>'
            if korr(x) else f'<small class="ab-tipp">{tipp[x["art"]]}</small>')
         + (f'<br><small>Regel: {html.escape(x["regel"])}</small>' if x.get("regel") else "") +
         f'</td><td class="knoepfe"></td><td>{ok_knopf}</td></tr>'
@@ -311,7 +311,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
             knopf = (f' <button class="play" data-kap="{html.escape(n)}" data-src="{src}" title="{"wortgenau" if ts else "ungefähr – genau nach neuem Vertonen"}">'
                      f'▶ mithören{"" if ts else " ≈"}</button>')
             if neu_k.get(n):                                # 3.9.17 (V1): Regel neuer als der Ton
-                knopf += (f' <small class="alt-ton" title="{html.escape(", ".join(neu_k[n]))}">alter Ton – hb → vp</small>')
+                knopf += (f' <small class="alt-ton" title="{html.escape(", ".join(neu_k[n]))}">alter Ton – Schlusslauf hb → 2</small>')
         flag = {i: (x["art"], f"{x['nr']}. {x['art']}: {x['gehoert']}", x["nr"], bool(korr(x)), sprache(x))
                 for x in ab if x["kap"] == n for i in range(x["i"], x["i"] + x["n"])}
         if fremd_l:                                        # 3.9.29 (E2): Fremdwörter im Text wie Abhör-Stellen
@@ -542,8 +542,7 @@ def server():
             daten = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             try:
                 if self.path == "/speichern":
-                    ok = speichern(daten.get("eintraege", []))
-                    nachvertonen()
+                    ok = speichern(daten.get("eintraege", []))   # 3.9.37 (S1): nur speichern – vertont wird im Schlusslauf (hb → 2)
                     return self.senden(json.dumps({"ok": ok}), "application/json")
                 if self.path == "/stand":                              # 3.9.29 (V5)
                     return self.senden(json.dumps(job_stand()), "application/json")
@@ -661,7 +660,7 @@ button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="w d">deutsch lassen</span></small>
 <div class="hinweis">{{HINWEIS}}</div>
 <h2>Liste ({{AB_ANZAHL}})</h2>
-<small><span class="ab-art ab-anders">anders</span> · <span class="ab-art ab-fehlt">fehlt</span> · <span class="ab-art ab-unsicher">unsicher</span> · <span class="ab-art ab-pause">Pause?</span> · <span class="ab-art ab-fremd">fremd</span> (Fremdwort-Scan) · <span class="lg-o">orange</span> = noch speichern · <span class="lg-g">grün</span> = gespeichert, wird neu vertont – im Text gleich gefärbt · ▶ springt hin · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md</small>
+<small><span class="ab-art ab-anders">anders</span> · <span class="ab-art ab-fehlt">fehlt</span> · <span class="ab-art ab-unsicher">unsicher</span> · <span class="ab-art ab-pause">Pause?</span> · <span class="ab-art ab-fremd">fremd</span> (Fremdwort-Scan) · <span class="lg-o">orange</span> = noch speichern · <span class="lg-g">grün</span> = gespeichert, kommt beim Schlusslauf (hb → 2) in den Ton – im Text gleich gefärbt · ▶ springt hin · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md</small>
 <table id="ab">{{AB_ZEILEN}}</table>
 <h2>Im Text – jedes Wort anklickbar, mehrere Wörter: mit der Maus markieren</h2>
 <div class="buch">{{BUCH}}</div>
@@ -717,7 +716,7 @@ let buchText=null;function stellen(o){   // 3.9.37 (N): wie viele Stellen eine R
  return n>1?'gilt für alle '+n+' Stellen im Buch':n===1?'gilt für 1 Stelle im Buch':'kommt im Buch nicht vor'}
 function oeffnen(o,x,y,nr){popArgs=[o,x,y,nr];pop.dataset.o=o;const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
  pop.innerHTML=(SERVER?'<b class="wort" title="nur das Wort hören (mit Korrektur)">▶ ':'<b>')+o.replace(/</g,'&lt;')+'</b>'+(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small><br>':'')+knoepfe(o,!!REGELN[o])+(tr&&SERVER?' <button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle">✓ passt</button>':'')
- +(SERVER&&Object.keys(ent).length?'<br><button class="pop-sp" onclick="speichern()" title="alle Änderungen in die Wortliste – danach wird neu vertont">💾 '+Object.keys(ent).length+(Object.keys(ent).length===1?' Änderung':' Änderungen')+' speichern</button>':'');/* 3.9.35 */pop.style.left=Math.min(x,innerWidth-370)+'px';pop.style.top=(y+14)+'px';pop.style.display='block'}
+ +(SERVER&&Object.keys(ent).length?'<br><button class="pop-sp" onclick="speichern()" title="alle Änderungen in die Wortliste – in den Ton kommen sie beim Schlusslauf (hb → 2)">💾 '+Object.keys(ent).length+(Object.keys(ent).length===1?' Änderung':' Änderungen')+' speichern</button>':'');/* 3.9.35 */pop.style.left=Math.min(x,innerWidth-370)+'px';pop.style.top=(y+14)+'px';pop.style.display='block'}
 document.querySelector('.buch').addEventListener('mouseup',e=>{if(e.detail>1)return;const s=getSelection().toString().trim().replace(/\s+/g,' ');
  if(s&&s.includes(' ')){oeffnen(s,e.pageX,e.pageY);return}const w=e.target.closest('.w'),mk=e.target.closest('mark.ab:not(.weg)');letztesWort=w;
  if(w){oeffnen(w.dataset.regel||w.textContent,e.pageX,e.pageY,mk&&mk.dataset.nr);if(mk)akt=mk;satzSpielen(w)}});   // 3.9.29 (K1): Klick = Satz + Popup
@@ -863,9 +862,9 @@ function kopieren(){const t=document.getElementById('zeilen').textContent;if(!t)
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok);else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}}
 async function speichern(){const eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));
  const r=await fetch('/speichern',{method:'POST',body:JSON.stringify({eintraege})}),j=await r.json();
- if(j.ok){for(const k in ent)delete ent[k];sessionStorage.setItem('gespeichert',j.ok);sessionStorage.setItem('vertont','warte');location.reload()}else alert('✖ '+j.fehler)}
+ if(j.ok){for(const k in ent)delete ent[k];sessionStorage.setItem('gespeichert',j.ok);location.reload()}else alert('✖ '+j.fehler)}
 (()=>{const g=sessionStorage.getItem('gespeichert');if(g){sessionStorage.removeItem('gespeichert');const zl=document.getElementById('zahl');
- zl.textContent=g==="neu vertont"?"✓ neu vertont – die Korrekturen sind jetzt im Ton":"✓ gespeichert – wird jetzt neu vertont (F0)";zl.className='gut';zl.title=g}})();
+ zl.textContent=g==="neu vertont"?"✓ neu vertont – die Korrekturen sind jetzt im Ton":"✓ gespeichert – kommt beim Schlusslauf in den Ton (hb → 2) · jetzt anhören: s";zl.className='gut';zl.title=g}})();
 async function stand(){if(!SERVER)return;try{const j=await (await fetch('/stand',{method:'POST',body:'{}'})).json(),m=document.getElementById('meldung');   // 3.9.29 (V5)
  if(j.laeuft){m.textContent=' ⏳ vertont neu (F0): '+j.zeile;setTimeout(stand,3000);return}
  if(j.info)m.textContent=' '+j.info;
