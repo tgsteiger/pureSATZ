@@ -11,6 +11,13 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - ✓ passt beim Fremdwort = deutsch lassen (nach 💾 kommt es nicht wieder).
 - Steht ein Wort schon als abgehörte Stelle in der Liste, gibt es keine zweite Zeile.
 - Scan: Bindestrich-Wörter mit deutschem letztem Teil (Mini-Trampolin, VIP-Gäste, ur-ur-uralt) gelten als deutsch.
+- Immer das Korrigierte hören: steht im Satz ein korrigiertes Wort (gespeichert, aber noch nicht vertont, oder
+  ungespeichert), spielen ▶ in der Liste, ↓, ␣ und Doppelklick den Satz **neu** statt des alten Tons.
+- Nach fr/en/✎ kommt gleich der ganze Satz neu (statt nur das Wort). Unten steht rot «alter Ton» bzw. grün «neu».
+- ▶ Satz spricht zuverlässig mit Korrektur: Wort und Satz laufen nacheinander, ungespeicherte Entscheide gelten zuerst.
+- Nach 💾 vertont die Seite die geänderten Kapitel im Hintergrund neu (nur F0, gratis; bei S0 im Menü hb → vp),
+  danach lädt sie sich neu. Tab schliessen wartet, bis das Vertonen fertig ist. Log: audio/vertonen-hintergrund.log
+- Der graue ▸ vor jedem Absatz fällt weg (Doppelklick macht dasselbe).
 
 ## 3.9.28 (Dezember 2026) – Hörprüfung: Satz mit Korrekturen hören
 - Hörprüfung: **▶ Satz** im Popup (Taste `s`) spricht den ganzen Satz frisch – mit der Aussprache-Liste und den noch

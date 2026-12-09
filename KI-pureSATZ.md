@@ -103,6 +103,8 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   /weg + /da: Tab zu beendet den Server. abhoeren.koeln() = Kölner Phonetik gegen Fehlalarme.
 - 3.9.29: eine Liste – Scan-Fremdwörter = Zeilen data-art="fremd" (data-nr f1…, im Text mark.ab mit data-j je Stelle,
   naechste() unterscheidet nr|j), ✓ passt = «# deutsch:», kein Eintrag, wenn das Wort schon in einer Abhör-Stelle steht.
+  V4: h3[data-neu] = Regeln neuer als der Ton → korrigiert(w) spielt Satz neu statt alter Ton; AZURE_SPERRE (Lock) für /hoeren + /satz;
+  V5: /speichern startet nachvertonen() (hoerbuch.py vertonen, nur F0), /stand pollt, Server wartet am Ende auf den Lauf.
   Pro Buch ist audio/aussprache-<stimme>.txt die Korrekturliste (Regeln + «# deutsch:»), von Hand in ein nächstes Buch kopierbar.
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.
 

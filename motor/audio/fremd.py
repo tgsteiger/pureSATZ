@@ -324,7 +324,8 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
                     j = stelle[w] = stelle.get(w, 0) + 1
                     for i in range(i0, i0 + len(WORT.findall(w))):
                         flag.setdefault(i, ("fremd", f"fremd: {w} ({SPRACHEN[l][1]}?)", fnr[w], False, l, j))
-        return f'<h3>{html.escape(n)}{knopf}</h3><p>{markieren(t, ts, flag)}</p>'
+        neu_ = html.escape(json.dumps(sorted(neu_k.get(n, {})), ensure_ascii=False))   # 3.9.29 (V4)
+        return f'<h3 data-neu="{neu_}">{html.escape(n)}{knopf}</h3><p>{markieren(t, ts, flag)}</p>'
     zaehl = {g: sum(len(re.findall(r"(?<!\w)%s(?!\w)" % re.escape(g), t)) for _, t in kapitel) for g in kand}
     ab_o = " | ".join(x["o"] for x in ab)                  # 3.9.29 (E6): schon abgehört (auch in Wortgruppe) = keine zweite Zeile
     fremd_l = [(w, l) for w, l in sorted(kand.items(), key=lambda x: (x[1], x[0].lower()))
@@ -389,7 +390,56 @@ def speichern(eintraege):
     return f"{len(regel)} Regel(n) unter «KLINGEN FALSCH», {len(deutsch)}× deutsch lassen → {os.path.basename(p)} (Sicherung .bak)"
 
 
+import threading
+AZURE_SPERRE = threading.Lock()                            # 3.9.29 (K1): Wort und Satz nie gleichzeitig (gleiche Arbeitsdateien)
+JOB = {"p": None, "nochmal": False, "fertig": 0.0, "info": ""}   # 3.9.29 (V5): Nach-Vertonen im Hintergrund
+
+
+def nachvertonen():
+    """3.9.29 (V5): nach 💾 die geänderten Kapitel neu vertonen – nur bei F0 (gratis); läuft schon eins: danach nochmals."""
+    if konf().get("AZURE_STUFE", "F0").upper() == "S0":
+        JOB["info"] = "S0 (bezahlt): neu vertonen im Menü (hb → vp)"
+        return
+    if JOB["p"] and JOB["p"].poll() is None:
+        JOB["nochmal"] = True
+        return
+    JOB["nochmal"], JOB["info"] = False, ""
+    log = open(os.path.join(DATEN, "vertonen-hintergrund.log"), "w", encoding="utf-8")
+    JOB["p"] = subprocess.Popen([sys.executable, os.path.join(DIR, "hoerbuch.py"), "vertonen"], stdin=subprocess.DEVNULL,
+                                stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUNBUFFERED="1"))
+
+
+def job_stand():
+    """{"laeuft": bool, "fertig": Zeit, "zeile": letzte Logzeile, "info": …} – startet bei Bedarf den nächsten Lauf."""
+    p = JOB["p"]
+    if p and p.poll() is not None:
+        JOB["p"] = None
+        JOB["fertig"] = time.time()
+        if p.returncode:
+            JOB["info"] = "✖ Vertonen mit Fehler – audio/vertonen-hintergrund.log"
+        if JOB["nochmal"]:
+            nachvertonen()
+    zeile = ""
+    try:
+        z = [x.strip() for x in open(os.path.join(DATEN, "vertonen-hintergrund.log"), encoding="utf-8", errors="replace")
+             .read().replace("\r", "\n").splitlines() if x.strip()]
+        zeile = z[-1][:120] if z else ""
+    except OSError:
+        pass
+    return {"laeuft": bool(JOB["p"]), "fertig": JOB["fertig"], "zeile": zeile, "info": JOB["info"]}
+
+
 def hoeren(o, zeile):
+    with AZURE_SPERRE:
+        return _hoeren(o, zeile)
+
+
+def satz(text, extra):
+    with AZURE_SPERRE:
+        return _satz(text, extra)
+
+
+def _hoeren(o, zeile):
     """Nur den Entscheid sprechen (3.9.16 – das Original kennt man vom Anhören), ohne die Aussprache-Liste → MP3-Bytes."""
     m = re.match(r"^ *(.*[^ ]) *= *(.*[^ ]) *$", zeile)
     ersatz = m.group(2) if m else o
@@ -410,13 +460,13 @@ def hoeren(o, zeile):
     return daten
 
 
-def satz(text, extra):
+def _satz(text, extra):
     """3.9.26 (S1): einen Satz frisch sprechen – mit der Aussprache-Liste und den noch nicht gespeicherten Entscheiden."""
     teil = lambda z: re.match(r"^ *(.*[^ ]) *= *(.*[^ ]) *$", z)
     p = aussprache_datei()
     basis = open(p, encoding="utf-8").read().splitlines() if os.path.exists(p) else []
     neu_o = {teil(z).group(1).lower() for z in extra if teil(z)}
-    zeilen = [z for z in basis if not teil(z) or teil(z).group(1).lower() not in neu_o] + list(extra)
+    zeilen = list(extra) + [z for z in basis if not teil(z) or teil(z).group(1).lower() not in neu_o]   # 3.9.29 (K2): zuerst
     open(os.path.join(DATEN, "_fremd-satz-regeln.txt"), "w", encoding="utf-8").write("\n".join(zeilen) + "\n")
     open(os.path.join(DATEN, "_fremd-hoeren.txt"), "w", encoding="utf-8").write(" ".join(text.split()) + "\n")
     for alt in glob.glob(os.path.join(DATEN, "_fremd-hoeren-*.mp3")):
@@ -491,7 +541,11 @@ def server():
             daten = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             try:
                 if self.path == "/speichern":
-                    return self.senden(json.dumps({"ok": speichern(daten.get("eintraege", []))}), "application/json")
+                    ok = speichern(daten.get("eintraege", []))
+                    nachvertonen()
+                    return self.senden(json.dumps({"ok": ok}), "application/json")
+                if self.path == "/stand":                              # 3.9.29 (V5)
+                    return self.senden(json.dumps(job_stand()), "application/json")
                 if self.path == "/passt":                          # 3.9.9: Abhör-Stelle passt
                     import abhoeren
                     return self.senden(json.dumps({"ok": abhoeren.passt(daten["k"])}), "application/json")
@@ -516,6 +570,13 @@ def server():
             print("Hörprüfung beendet (Seite geschlossen).")
     except KeyboardInterrupt:
         print("\nHörprüfung beendet.")
+    try:                                                         # 3.9.29 (V5): Nach-Vertonen fertig laufen lassen
+        while job_stand()["laeuft"]:
+            print("Warte, bis das Neu-Vertonen fertig ist … (audio/vertonen-hintergrund.log)", flush=True)
+            JOB["p"].wait()
+    except KeyboardInterrupt:
+        if JOB["p"]:
+            JOB["p"].terminate()
     return 0
 
 
@@ -560,6 +621,7 @@ tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{
 #oben .f .z{font-weight:bold;color:var(--ab,var(--gold))} #ab tr.weg{display:none} mark.ab.aus,mark.ab.weg{background:none;border-bottom:none}
 mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{display:block;margin:2px 0 4px;color:var(--ab)}
 #sp.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} #zahl.offen{color:#b0302a;font-weight:bold} #zahl.gut{color:#2e7d32;font-weight:bold}
+#hoert.alt{color:#b0302a;font-weight:bold} #hoert.neu{color:#2e7d32;font-weight:bold}
 #leiste audio{height:30px;vertical-align:middle;width:min(420px,60vw)} #hoert{font-size:13px;opacity:.8}
 .w[data-e="p"]{background:#b98b2e44;border-bottom:3px solid var(--gold)} .w[data-e="d"]{text-decoration:line-through;opacity:.6}
 .w[data-e="l"]{text-decoration:line-through #c0392b 2px}
@@ -601,7 +663,10 @@ function knoepfe(o,regel){const k=['fr','en','es','it'].map(l=>`<button class="b
  return k}
 document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>{tr.querySelector('.knoepfe').innerHTML=knoepfe(tr.dataset.o,!!tr.dataset.regel)});
 function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');
- const p=prompt('Aussprache für «'+o+'» (z. B. Scha-le · Pause: Wort. [pause] Wort):',ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);if(!p)return;ent[o]={a,p}}else ent[o]={a};zeigen();if(SERVER&&'p fr en es it'.split(' ').includes(a))hoeren(o)}
+ const p=prompt('Aussprache für «'+o+'» (z. B. Scha-le · Pause: Wort. [pause] Wort):',ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);if(!p)return;ent[o]={a,p}}else ent[o]={a};zeigen();if(SERVER&&'p fr en es it'.split(' ').includes(a)){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}}   // 3.9.29 (V2)
+function wortFuer(o){const passt=x=>x&&o.toLowerCase().includes(x.textContent.toLowerCase());if(passt(letztesWort))return letztesWort;
+ const a=akt&&(akt.querySelector('.w')||akt);if(passt(a))return a;const f=o.split(/\s+/)[0].toLowerCase();
+ return [...document.querySelectorAll('.buch .w')].find(x=>x.textContent.toLowerCase()===f)||null}
 function zeigen(){const z=Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p));document.getElementById('zeilen').textContent=z.join('\n');
  const zl=document.getElementById('zahl'),sp=document.getElementById('sp');   // 3.9.16: Ungespeichertes sichtbar
  zl.textContent=z.length?(SERVER?'● '+z.length+' noch nicht gespeichert':z.length+' entschieden'):'Noch nichts entschieden.';
@@ -615,7 +680,7 @@ function anwenden(o){let t=o;for(const k in REGELN){const i=REGELN[k].indexOf(' 
 async function hoeren(o){const e=ent[o],m=document.getElementById('meldung');m.textContent=' ⏳ '+o+' …';
  const z=e?zeile(o,e.a,e.p):(REGELN[o]||anwenden(o));   // ohne Entscheid: die bestehende Regel (3.9.17: auch in Wortgruppen)
  try{const r=await fetch('/hoeren',{method:'POST',body:JSON.stringify({o,zeile:z})});
- if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}new Audio(URL.createObjectURL(await r.blob())).play();m.textContent=' ▶ '+o}catch(x){m.textContent=' ✖ '+x}}
+ if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}neuSpielen(await r.blob(),o);m.textContent=' ▶ '+o}catch(x){m.textContent=' ✖ '+x}}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const o=b.closest('[data-o]').dataset.o;
  if(b.dataset.a==='ok'){passt(b.closest('tr'));return}
  if(b.dataset.a==='satz'){satzHoeren(letztesWort);return}
@@ -631,7 +696,7 @@ const SPUR=20,sp=document.getElementById('spieler');let woerter=[],zeiten=[],an=
 addEventListener('wheel',()=>gescrollt=Date.now());addEventListener('touchmove',()=>gescrollt=Date.now());
 document.querySelectorAll('button.play').forEach(b=>b.onclick=()=>{const p=b.parentElement.nextElementSibling;
  woerter=[...p.querySelectorAll('.w')];zeiten=[];sp.src=b.dataset.src;document.getElementById('mit').style.display='';
- document.getElementById('hoert').textContent=b.parentElement.firstChild.textContent+(b.textContent.includes('≈')?' (ungefähr)':'');
+ document.getElementById('hoert').dataset.k=b.parentElement.firstChild.textContent+(b.textContent.includes('≈')?' (ungefähr)':'');
  sp.onloadedmetadata=()=>{zeiten=woerter.map(w=>w.dataset.t!==undefined?+w.dataset.t:+w.dataset.p*sp.duration)};sp.play()});
 function leuchten(){requestAnimationFrame(leuchten);if(!zeiten.length)return;const t=sp.currentTime;
  let lo=0,hi=zeiten.length-1,i=-1;while(lo<=hi){const m=(lo+hi)>>1;if(zeiten[m]<=t){i=m;lo=m+1}else hi=m-1}
@@ -641,16 +706,11 @@ function leuchten(){requestAnimationFrame(leuchten);if(!zeiten.length)return;con
  const w=woerter[i];if(w&&!sp.paused&&Date.now()-gescrollt>6000){const r=w.getBoundingClientRect();
   if(r.top<110||r.bottom>innerHeight-180)w.scrollIntoView({block:'center',behavior:'smooth'})}}
 leuchten();
-// 3.9.24 (D1): grauer ▸ vor jedem Absatz = ab hier abspielen
-document.querySelectorAll('.buch p').forEach(p=>{if(!p.previousElementSibling||!p.previousElementSibling.querySelector('button.play'))return;
- let br=2;const tw=document.createTreeWalker(p,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT),neu=[];
- for(let n=tw.nextNode();n;n=tw.nextNode()){if(n.nodeName==='BR')br++;else if(n.nodeType===3){if(n.textContent.trim())br=0}
-  else if(n.classList&&n.classList.contains('w')){if(br>=2)neu.push(n);br=0}}
- neu.forEach(w=>{const z=document.createElement('span');z.className='ab-hier';z.textContent='▸';z.title='ab hier abspielen';
-  (w.closest('mark')||w).before(z);z.onclick=e=>{e.stopPropagation();const k=p.previousElementSibling.querySelector('button.play');
-   const zeit=()=>w.dataset.t!==undefined?+w.dataset.t:+w.dataset.p*sp.duration;
-   if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=zeit();sp.play();return}
-   sp.addEventListener('loadedmetadata',()=>{sp.currentTime=zeit()},{once:true});k.click()}})});
+// 3.9.29 (V1): unten steht, was läuft – alter Ton (rot) oder neu (grün)
+const hoert=document.getElementById('hoert');function anzeigen(neu,t){hoert.className=neu?'neu':'alt';hoert.textContent=neu?'▶ neu · '+t:'alter Ton · '+(hoert.dataset.k||'')}
+sp.addEventListener('play',()=>{if(na)na.pause();anzeigen(false)});let na=null;
+function neuSpielen(blob,t){sp.pause();if(na)na.pause();na=new Audio(URL.createObjectURL(blob));na.play();document.getElementById('mit').style.display='';anzeigen(true,t)}
+// 3.9.29 (V3): ▸ vor jedem Absatz entfernt – Doppelklick macht dasselbe
 // 3.9.26 (S1–S3): ganzen Satz frisch sprechen – mit Aussprache-Liste und ungespeicherten Entscheiden
 let letztesWort=null;
 function satzVon(w){const p=w.closest('p');let txt='',pos=-1;const tw=document.createTreeWalker(p,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
@@ -661,9 +721,12 @@ function satzVon(w){const p=w.closest('p');let txt='',pos=-1;const tw=document.c
 async function satzHoeren(w){if(!w||!SERVER)return;const m=document.getElementById('meldung'),t=satzVon(w);sp.pause();
  m.textContent=' ⏳ Satz mit Korrekturen …';
  try{const r=await fetch('/satz',{method:'POST',body:JSON.stringify({text:t,extra:Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p))})});
-  if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}new Audio(URL.createObjectURL(await r.blob())).play();
+  if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}neuSpielen(await r.blob(),'Satz mit Korrektur');
   m.textContent=' ▶ Satz (neu): '+t.slice(0,60)+(t.length>60?' …':'')}catch(x){m.textContent=' ✖ '+x}}
-function abWort(w){const p=w.closest('p'),k=p&&p.previousElementSibling&&p.previousElementSibling.querySelector('button.play');if(!k)return;
+function korrigiert(w){if(!SERVER||!w.closest('p'))return false;const h=w.closest('p').previousElementSibling,t=satzVon(w);   // 3.9.29 (V4)
+ let neu=[];try{neu=JSON.parse(h&&h.dataset.neu||'[]')}catch(e){}
+ return neu.concat(Object.keys(ent)).some(o=>new RegExp('(^|[^\\p{L}\\p{N}])'+o.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','iu').test(t))}
+function abWort(w){if(korrigiert(w)){satzHoeren(w);return}const p=w.closest('p'),k=p&&p.previousElementSibling&&p.previousElementSibling.querySelector('button.play');if(!k)return;
  const zeit=()=>w.dataset.t!==undefined?+w.dataset.t:+w.dataset.p*sp.duration;gescrollt=Date.now();
  if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=zeit();sp.play();return}
  sp.addEventListener('loadedmetadata',()=>{sp.currentTime=zeit()},{once:true});k.click()}
@@ -673,6 +736,8 @@ document.querySelector('.buch').addEventListener('dblclick',e=>{const w=e.target
 // Abhören (3.9.9): ▶ spielt das Kapitel ab 2 s vor der Stelle, ✓ passt merkt sie sich
 document.querySelectorAll('button.ab-play').forEach(b=>b.onclick=()=>{const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]');
  if(!k)return;const tr=b.closest('tr'),m=tr&&document.querySelector('mark.ab[data-nr="'+tr.dataset.nr+'"]');   // 3.9.25: gleich im Text hin
+ const mw=m&&(m.querySelector('.w')||m);if(mw&&korrigiert(mw)){document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));
+  m.classList.add('ziel');akt=m;m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;satzHoeren(mw);return}   // 3.9.29 (V4)
  if(m&&!(b.dataset.still)){document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));m.classList.add('ziel');
   akt=m;m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000}const t=Math.max(0,+b.dataset.t-2);if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=t;sp.play();return}
  sp.addEventListener('loadedmetadata',()=>{sp.currentTime=t},{once:true});k.click()});
@@ -736,11 +801,16 @@ function kopieren(){const t=document.getElementById('zeilen').textContent;if(!t)
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok);else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}}
 async function speichern(){const eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));
  const r=await fetch('/speichern',{method:'POST',body:JSON.stringify({eintraege})}),j=await r.json();
- if(j.ok){for(const k in ent)delete ent[k];sessionStorage.setItem('gespeichert',j.ok);location.reload()}else alert('✖ '+j.fehler)}
+ if(j.ok){for(const k in ent)delete ent[k];sessionStorage.setItem('gespeichert',j.ok);sessionStorage.setItem('vertont','warte');location.reload()}else alert('✖ '+j.fehler)}
 (()=>{const g=sessionStorage.getItem('gespeichert');if(g){sessionStorage.removeItem('gespeichert');const zl=document.getElementById('zahl');
- zl.textContent='✓ gespeichert – wirkt beim nächsten hb → vp';zl.className='gut';zl.title=g}})();
+ zl.textContent=g==="neu vertont"?"✓ neu vertont – die Korrekturen sind jetzt im Ton":"✓ gespeichert – wird jetzt neu vertont (F0)";zl.className='gut';zl.title=g}})();
+async function stand(){if(!SERVER)return;try{const j=await (await fetch('/stand',{method:'POST',body:'{}'})).json(),m=document.getElementById('meldung');   // 3.9.29 (V5)
+ if(j.laeuft){m.textContent=' ⏳ vertont neu (F0): '+j.zeile;setTimeout(stand,3000);return}
+ if(j.info)m.textContent=' '+j.info;
+ if(j.fertig&&sessionStorage.getItem('vertont')==='warte'){sessionStorage.removeItem('vertont');
+  if(Object.keys(ent).length)m.textContent=' ✓ neu vertont – Seite neu laden (F5), wenn du gespeichert hast';else{sessionStorage.setItem('gespeichert','neu vertont');location.reload()}}}catch(e){}}
 addEventListener('pagehide',()=>{if(SERVER)navigator.sendBeacon('/weg')});
-addEventListener('load',()=>{if(SERVER)fetch('/da',{method:'POST'})});   // 3.9.21: neu geladen = Server bleibt   // 3.9.18 (B1): Tab zu → Server aus
+addEventListener('load',()=>{if(SERVER){fetch('/da',{method:'POST'});stand()}});   // 3.9.21: neu geladen = Server bleibt   // 3.9.18 (B1): Tab zu → Server aus
 addEventListener('beforeunload',e=>{if(Object.keys(ent).length){e.preventDefault();e.returnValue=''}});   // 3.9.16: nichts verlieren
 </script></body></html>"""
 
