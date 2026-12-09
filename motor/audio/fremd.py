@@ -629,6 +629,10 @@ mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{displa
 #leiste audio{height:30px;vertical-align:middle;width:min(420px,60vw)} #hoert{font-size:13px;opacity:.8}
 .w[data-e="p"]{background:#b98b2e44;border-bottom:3px solid var(--gold)} .w[data-e="d"]{text-decoration:line-through;opacity:.6}
 .w[data-e="l"]{text-decoration:line-through #c0392b 2px}
+.w.gespeichert{outline:2px solid #2e7d32;outline-offset:1px;border-radius:3px}   /* 3.9.33 (G2): gespeichert, wartet auf Ton */
+.w.entschieden{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px}  /* 3.9.33 (O): noch nicht gespeichert */
+.lg-o,.lg-g{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px;padding:0 2px} .lg-g{outline-color:#2e7d32}
+#ab tr.e-offen td:first-child{box-shadow:inset 4px 0 0 #e67e22}
 .jetzt{outline:2px solid var(--gold);outline-offset:1px;font-weight:600}
 button.play{font-size:12px;margin-left:8px;vertical-align:1px} li .knoepfe{margin-left:6px}
 .buch p{margin:0 0 6px} mark.ab{background:#e67e2244;border-bottom:2px solid #e67e22;color:inherit;border-radius:3px}
@@ -647,7 +651,7 @@ button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="w d">deutsch lassen</span></small>
 <div class="hinweis">{{HINWEIS}}</div>
 <h2>Liste ({{AB_ANZAHL}})</h2>
-<small><span class="ab-art ab-anders">anders</span> · <span class="ab-art ab-fehlt">fehlt</span> · <span class="ab-art ab-unsicher">unsicher</span> · <span class="ab-art ab-pause">Pause?</span> · <span class="ab-art ab-fremd">fremd</span> (Fremdwort-Scan) – im Text gleich gefärbt · ▶ springt hin · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md</small>
+<small><span class="ab-art ab-anders">anders</span> · <span class="ab-art ab-fehlt">fehlt</span> · <span class="ab-art ab-unsicher">unsicher</span> · <span class="ab-art ab-pause">Pause?</span> · <span class="ab-art ab-fremd">fremd</span> (Fremdwort-Scan) · <span class="lg-o">orange</span> = noch speichern · <span class="lg-g">grün</span> = gespeichert, wird neu vertont – im Text gleich gefärbt · ▶ springt hin · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md</small>
 <table id="ab">{{AB_ZEILEN}}</table>
 <h2>Im Text – jedes Wort anklickbar, mehrere Wörter: mit der Maus markieren</h2>
 <div class="buch">{{BUCH}}</div>
@@ -677,7 +681,8 @@ function zeigen(){const z=Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p));doc
  zl.className=z.length&&SERVER?'offen':'';sp.style.display=SERVER&&z.length?'':'none';
  sp.textContent='💾 '+z.length+(z.length===1?' Änderung':' Änderungen')+' speichern';sp.classList.toggle('offen',z.length>0);
  document.querySelectorAll('.w').forEach(s=>{const e=ent[s.dataset.regel||s.textContent];s.classList.toggle('entschieden',!!e);s.dataset.e=e?e.a:''});
- document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>tr.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('an',!!ent[tr.dataset.o]&&ent[tr.dataset.o].a===b.dataset.a)))}
+ document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>{tr.classList.toggle('e-offen',!!ent[tr.dataset.o]);   // 3.9.33 (O)
+  tr.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('an',!!ent[tr.dataset.o]&&ent[tr.dataset.o].a===b.dataset.a))})}
 function anwenden(o){let t=o;for(const k in REGELN){const i=REGELN[k].indexOf(' = ');if(i<0||k.toLowerCase()===o.toLowerCase())continue;
  const re=new RegExp('(^|[^\\p{L}\\p{N}])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','giu');t=t.replace(re,(m,v)=>v+REGELN[k].slice(i+3))}
  return t===o?o:o+' = '+t}
@@ -739,6 +744,10 @@ function satzBereich(w){const p=w.closest('p');if(!p)return null;const h=p.previ
 function satzSpielen(w){if(!w)return;letztesWort=w;const b=satzBereich(w);if(!b)return;   // 3.9.29 (A3): Korrektur im Satz → neu, sonst alter Ton genau dieser Satz
  if(korrigiert(w)){satzHoeren(w);return}
  if(b.k)altSpielen(b.k,()=>zeitVon(b.a)-.15,b.n?()=>zeitVon(b.n)-.05:null)}
+// 3.9.33 (G2): grün = gespeichert, aber noch nicht im Ton (verschwindet nach dem Neu-Vertonen)
+document.querySelectorAll('.buch h3[data-neu]').forEach(h=>{let neu=[];try{neu=JSON.parse(h.dataset.neu)}catch(e){}if(!neu.length)return;
+ const w_=new Set(neu.flatMap(o=>o.toLowerCase().split(/[^\p{L}\p{N}'’-]+/u).filter(Boolean)));
+ const p=h.nextElementSibling;if(p)p.querySelectorAll('.w').forEach(w=>{if(w_.has(w.textContent.toLowerCase()))w.classList.add('gespeichert')})});
 // 3.9.29 (V3): ▸ vor jedem Absatz entfernt – Klick auf ein Wort spielt den Satz
 // 3.9.26 (S1–S3): ganzen Satz frisch sprechen – mit Aussprache-Liste und ungespeicherten Entscheiden
 let letztesWort=null;
