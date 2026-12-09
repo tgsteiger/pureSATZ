@@ -1402,6 +1402,17 @@ Regeln:
 - **In einer anderen Sprache sprechen:** `La Chaux-de-Fonds = {fr: La Chaux-de-Fonds}` – die Stimme spricht das Wort
   französisch. Kürzel: `fr`, `en`, `es`, `it` (oder genau, z. B. `fr-CH`). Gilt für Multilingual-Stimmen wie Ollie und
   Florian. Gibt es für das Wort schon eine Zeile (`Chalet = Scha-le`), diese ersetzen, nicht eine zweite dazuschreiben.
+  Lateinamerikanisches Spanisch: `{es-MX: Orishas llegó}`.
+- **Lautschrift (IPA, ab 3.9.37):** wenn keine Schreibweise klappt, Laut für Laut vorgeben:
+  `La Bambele = {ipa: la ˈbambɛlɛ|La Bambele}` (vor dem `|` die Lautschrift, danach das Wort, falls die Stimme sie
+  nicht kennt). Zeichen: `ˈ` Betonung (vor der Silbe) · `ə` dumpfes e · `ɛ` offenes e · `æ` ä · `ʃ` sch · `ç` ich ·
+  `x` ach · `ː` lang. Gut für Namen, Liedtitel und Berner Wörter (`Bärndütsch`, `Gümligen`). In der Hörprüfung:
+  Knopf **IPA** im Popup. Ausprobieren: mehrere Varianten in eine Probedatei (`L eins. {ipa: …}`, Leerzeile dazwischen),
+  dann `sh hb.sh probe probe-namen.txt`.
+- **Ganze Zeile als Regel** (z. B. Liedtitel): die Zeile wie im Buch links, rechts so, wie sie klingen soll:
+  `Werde stark: Stand Up And B Strong – Prince = Werde stark. {en: Stand Up And Be Strong}, von {en: Prince}.`
+  Punkte = Pausen, `[pause 250ms]` = genaue Pause. Solche Zeilen zuoberst in die Liste (lange vor kurzen).
+  Was in `{en: …}`, `{ipa: …}` steht, ändern spätere Regeln nicht mehr (3.9.37).
 
 Was bei Ollie Korrektur brauchte (Beispiele aus «Leben 1.0, 2.0, 3.0»):
 
@@ -1431,14 +1442,16 @@ englisches aber schon, und öffnet eine Prüfseite im Browser. Benachbarte Fremd
    (ohne: Scan nur nach Akzenten wie é, ñ).
 2. `hb` → `hu`. Oben die **Kandidaten**, darunter das ganze Buch, Fremdwörter farbig. Jedes Wort ist anklickbar,
    mehrere Wörter: mit der Maus markieren.
-3. Pro Wort: `fr` · `en` · `es` · `it` (in dieser Sprache sprechen) · ✎ (eigene Aussprache) · ✗ deutsch (nie mehr
-   vorschlagen) · ▶ (Korrektur anhören) · – (Entscheid weg). Nach ✎ OK oder einer Sprache **spielt die Korrektur
+3. Pro Wort: `de` (deutsch lassen, nie mehr vorschlagen) · `fr` · `es-MX` · `en` · `it` (in dieser Sprache sprechen) ·
+   ✎ (eigene Aussprache) · `IPA` (Lautschrift, 3.9.37) · ▶ (Korrektur anhören) · – (Entscheid weg). Nach ✎ OK oder einer Sprache **spielt die Korrektur
    von selbst** (3.9.15) – klingt es noch nicht, einfach nochmals ✎. Im Popup steht der Entscheid («→ …»).
 4. **💾 speichern**: Solange etwas offen ist, steht unten rot «● 1 noch nicht gespeichert» und der Knopf ist gold;
    danach grün «✓ gespeichert» (3.9.16). Es kommt unter `## KLINGEN FALSCH` (gleiche Wörter werden ersetzt,
    Sicherung `.bak`). Dann `g` – die betroffenen Kapitel kommen neu und werden gleich abgehört.
 
-**Kurz:** Wort anklicken → ✎ richtig hinschreiben → hören → 💾 speichern → Tab schliessen (oder Ctrl+C) → «Ton jetzt neu machen? [J/n]» ↵.
+**Kurz (ab 3.9.37):** Wort anklicken → ✎ / IPA / Sprache → `s` hören → 💾 speichern → weiter. 💾 vertont nichts mehr –
+bist du durch, einmal `hb` → **4 Schlusslauf**: alle geänderten Kapitel neu vertonen + abhören, danach wieder `3`.
+Ein Kapitel einzeln neu und anhören: `sh hb.sh 0703` im Ordner `audio/`, dann `afplay` (Mac) bzw. `mpv` (Linux).
 Gespeicherte, noch nicht neu vertonte Stellen sind grün («wartet auf neuen Ton»), beim Kapitel steht «alter Ton – hb → vp» (3.9.18).
 Neu vertont wird immer nur das Kapitel, in dem sich etwas geändert hat – mit der eingestellten Stufe (F0 gratis).
 Im Menü `hb` steht dann bei `g` rot «· 7 Kap. warten» (3.9.19).

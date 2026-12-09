@@ -22,7 +22,7 @@ def sprachen(text, haupt, rate, stimme=""):
     <lang> nur bei Multilingual-Stimmen (ab 2.74) – andere sprechen das Wort einfach in ihrer Sprache."""
     mehr = not stimme or "multilingual" in stimme.lower()
     text = re.sub(r"\{ipa:\s*([^{}|]+?)\s*(?:\|\s*([^{}]+?))?\s*\}",   # 3.9.37 (L): {ipa: la ˈbambələ|La Bambele} = Lautschrift
-                  lambda m: '<phoneme alphabet="ipa" ph="%s">%s</phoneme>' % (m.group(1).replace('"', ''), m.group(2) or "x"), text)
+                  lambda m: '<phoneme alphabet="ipa" ph="%s">%s</phoneme>' % (re.sub(r'<[^>]*>|"', '', m.group(1)), m.group(2) or "x"), text)
     teile = re.split(r"\{([a-z]{2}(?:-[A-Z]{2})?):\s*([^{}]+?)\s*\}", text)    # Text, Code, Wort, Text, …
     aus = []
     for i in range(0, len(teile), 3):
@@ -63,8 +63,8 @@ cover     = cover if cover and os.path.exists(cover) else ""
 hoch      = kbit >= 192                         # Produktion: verlustfrei von Azure, 44,1 kHz, Lautstärke angeglichen
 satzpause = int(conf.get("AZURE_SATZPAUSE", "0") or 0)   # 0 = aus, wie bisher
 trennpause = conf.get("AZURE_TRENNPAUSE", "")    # 3.9.12: Pause nach «:», «;», «·», «–» im Satz – leer = aus, wie bisher
-TRENN = re.compile(r"(&\w+;|\{[a-z]{2}(?:-[A-Z]{2})?:)|(?<=\w)([:;])\s+|\s+([·–—])\s+")
-trenn_soll = lambda t: trennpause if trennpause and TRENN.search(re.sub(r"&\w+;|\{[a-z]{2}(?:-[A-Z]{2})?:", "", open(t, encoding="utf-8").read())) else ""
+TRENN = re.compile(r"(&\w+;|\{[a-z]{2,3}(?:-[A-Z]{2})?:)|(?<=\w)([:;])\s+|\s+([·–—])\s+")
+trenn_soll = lambda t: trennpause if trennpause and TRENN.search(re.sub(r"&\w+;|\{[a-z]{2,3}(?:-[A-Z]{2})?:", "", open(t, encoding="utf-8").read())) else ""
 
 # Aufruf auswerten
 args = sys.argv[1:]
@@ -379,6 +379,6 @@ for nr_todo, t in enumerate(todo):
 shutil.rmtree(tmp_dir, ignore_errors=True)
 print("Fertig: %d neue Datei(en) in %s" % (len(erzeugt), ziel))
 for n in erzeugt[:10]:
-    print("  mpv %s/%s" % (ziel, n.replace(" ", "\\ ")))
+    print("  %s %s/%s" % ("afplay" if sys.platform == "darwin" else "mpv", ziel, n.replace(" ", "\\ ")))   # 3.9.37 (M): Mac = afplay
 if len(erzeugt) > 10:
     print("  … und %d weitere" % (len(erzeugt) - 10))

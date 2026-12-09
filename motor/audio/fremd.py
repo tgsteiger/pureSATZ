@@ -258,10 +258,10 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         for w in WORT.findall(x["o"]):
             if w.lower() in wl0:
                 return wl0[w.lower()]
-            m = re.search(r"\{(fr|en|es|it):", regeln.get(w.lower(), ""))
+            m = re.search(r"\{(fr|en|es|it)(?:-[A-Z]{2})?:", regeln.get(w.lower(), ""))
             if m:
                 return m.group(1)
-        m = re.search(r"\{(fr|en|es|it):", x.get("regel") or "")
+        m = re.search(r"\{(fr|en|es|it)(?:-[A-Z]{2})?:", x.get("regel") or "")
         return m.group(1) if m else "de"
     ab_zeilen = "".join(
         f'<tr data-o="{html.escape(x["o"])}" data-k="{html.escape(x["k"])}" data-nr="{x["nr"]}" data-art="{x["art"]}" data-sp="{sprache(x)}"{kl(x)}><td>{x["nr"]}.</td>'
@@ -625,7 +625,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #pop .anz{opacity:.7} #pp .pp-b{display:block;width:100%;margin:6px 0 0;font-size:13px} mark.ab.weg:not(.aus){background:#2e7d3218!important;border-bottom:2px solid #2e7d32!important}   /* 3.9.37 (P) */
 #pp-was{display:block;margin-top:6px;font-size:12px;line-height:1.3} #pp-was.alt{color:#b0302a} #pp-was.neu{color:#2e7d32;font-weight:bold}
 #pop .pop-sp{margin-top:8px;background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold}
-#pop b.wort{cursor:pointer} #pop b.wort:hover{color:var(--gold)}
+#pop button[data-a="okt"]{font-weight:bold} #pop .pop-pp{font-size:15px;min-width:38px} #pop b.wort{cursor:pointer} #pop b.wort:hover{color:var(--gold)}
 #pop{position:absolute;display:none;z-index:9;background:var(--box);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;padding:8px;max-width:360px}
 #pop b{display:block;margin-bottom:4px}
 #leiste{position:fixed;left:0;right:0;bottom:0;background:var(--box);border-top:3px solid var(--gold);padding:8px 16px;box-shadow:0 -4px 12px #0003}
@@ -642,7 +642,7 @@ mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{displa
 #hoert.alt{color:#b0302a;font-weight:bold} #hoert.neu{color:#2e7d32;font-weight:bold}
 #leiste audio{height:30px;vertical-align:middle;width:min(420px,60vw)} #hoert{font-size:13px;opacity:.8}
 .w[data-e="p"],.w[data-e="i"]{background:#b98b2e44;border-bottom:3px solid var(--gold)} .w[data-e="d"]{text-decoration:line-through;opacity:.6}
-.w[data-e="l"]{text-decoration:line-through #c0392b 2px}
+.w[data-e="l"]{text-decoration:line-through #c0392b 2px} .w[data-e="es-MX"]{background:#c0392b55;border-bottom:3px solid #c0392b} .b-de{border-color:#777;color:#555}
 .w.gespeichert{outline:2px solid #2e7d32;outline-offset:1px;border-radius:3px}   /* 3.9.33 (G2): gespeichert, wartet auf Ton */
 .w.entschieden{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px}  /* 3.9.33 (O): noch nicht gespeichert */
 .lg-o,.lg-g{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px;padding:0 2px} .lg-g{outline-color:#2e7d32}
@@ -689,14 +689,15 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="
 <script>
 const SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={};
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:a==='i'?o+' = {ipa: '+p+'|'+o+'}':o+' = {'+a+': '+o+'}'}   // 3.9.37 (L): i = Lautschrift
-function knoepfe(o,regel){const k=['fr','en','es','it'].map(l=>`<button class="b-${l}" data-a="${l}">${l}</button>`).join('')
- +'<button data-a="p" title="eigene Aussprache">✎</button><button data-a="i" title="Lautschrift (IPA): Laut für Laut, z. B. la ˈbambɛlɛ">IPA</button><button data-a="d" title="deutsch lassen">✗ deutsch</button>'
+function knoepfe(o,regel){const k='<button class="b-de" data-a="d" title="deutsch lassen (nie mehr vorschlagen)">de</button>'   // 3.9.37: de fr es-MX en it
+ +[['fr','fr'],['es-MX','es'],['en','en'],['it','it']].map(([l,c])=>`<button class="b-${c}" data-a="${l}" title="${l==='es-MX'?'spanisch (Lateinamerika)':l}">${l}</button>`).join('')
+ +'<button data-a="p" title="eigene Aussprache">✎</button><button data-a="i" title="Lautschrift (IPA): Laut für Laut, z. B. la ˈbambɛlɛ">IPA</button>'
  +(regel?'<button data-a="l" title="Regel aus der Aussprache-Liste löschen">🗑</button>':'')+'<button data-a="x" title="Entscheid entfernen">–</button>';
  return k}
 document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>{const k_=tr.querySelector('.knoepfe');if(k_)k_.innerHTML=knoepfe(tr.dataset.o,!!tr.dataset.regel)});
 function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');
  const p=prompt('Aussprache für «'+o+'» (z. B. Scha-le · Pause: Wort. [pause] Wort):',ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);if(!p)return;ent[o]={a,p}}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
- const p=prompt('Lautschrift (IPA) für «'+o+'» – ˈ Betonung davor · ə dumpfes e · ɛ offenes e · æ ä · ʃ sch · ç ich · x ach · ː lang · Beispiel: la ˈbambɛlɛ',ent[o]&&ent[o].a==='i'?ent[o].p:m?m[1].trim():o.toLowerCase());if(!p)return;ent[o]={a,p}}else ent[o]={a};zeigen();if(SERVER&&'p i fr en es it'.split(' ').includes(a)){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}}   // 3.9.29 (V2)
+ const p=prompt('Lautschrift (IPA) für «'+o+'» – ˈ Betonung davor · ə dumpfes e · ɛ offenes e · æ ä · ʃ sch · ç ich · x ach · ː lang · Beispiel: la ˈbambɛlɛ',ent[o]&&ent[o].a==='i'?ent[o].p:m?m[1].trim():o.toLowerCase());if(!p)return;ent[o]={a,p}}else ent[o]={a};zeigen();if(SERVER&&'p i fr en es es-MX it'.split(' ').includes(a)){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}}   // 3.9.29 (V2)
 function wortFuer(o){const passt=x=>x&&o.toLowerCase().includes(x.textContent.toLowerCase());if(passt(letztesWort))return letztesWort;
  const a=akt&&(akt.querySelector('.w')||akt);if(passt(a))return a;const f=o.split(/\s+/)[0].toLowerCase();
  return [...document.querySelectorAll('.buch .w')].find(x=>x.textContent.toLowerCase()===f)||null}
@@ -728,7 +729,7 @@ let buchText=null;function stellen(o){   // 3.9.37 (N): wie viele Stellen eine R
  const n=(buchText.match(new RegExp('(^|[^\\p{L}\\p{N}])'+o.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','giu'))||[]).length;
  return n>1?'gilt für alle '+n+' Stellen im Buch':n===1?'gilt für 1 Stelle im Buch':'kommt im Buch nicht vor'}
 function oeffnen(o,x,y,nr){popArgs=[o,x,y,nr];pop.dataset.o=o;const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
- pop.innerHTML=(SERVER?'<b class="wort" title="nur das Wort hören (mit Korrektur)">▶ ':'<b>')+o.replace(/</g,'&lt;')+'</b>'+(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small><br>':'')+knoepfe(o,!!REGELN[o])+(tr&&SERVER?' <button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle">✓ passt</button>':'')
+ pop.innerHTML=(SERVER?'<b class="wort" title="nur das Wort hören (mit Korrektur)">▶ ':'<b>')+o.replace(/</g,'&lt;')+'</b>'+(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small><br>':'')+knoepfe(o,!!REGELN[o])+' <button class="pop-pp" onclick="toggle()" title="Pause / weiter (Leertaste)">⏯</button>'+(tr&&SERVER?' <button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle">✓ passt</button>':'')
  +(SERVER&&Object.keys(ent).length?'<br><button class="pop-sp" onclick="speichern()" title="alle Änderungen in die Wortliste – in den Ton kommen sie beim Schlusslauf (hb → 4)">💾 '+Object.keys(ent).length+(Object.keys(ent).length===1?' Änderung':' Änderungen')+' speichern</button>':'');/* 3.9.35 */pop.style.left=Math.min(x,innerWidth-370)+'px';pop.style.top=(y+14)+'px';pop.style.display='block'}
 document.querySelector('.buch').addEventListener('mouseup',e=>{if(e.detail>1)return;const s=getSelection().toString().trim().replace(/\s+/g,' ');
  if(s&&s.includes(' ')){oeffnen(s,e.pageX,e.pageY);return}const w=e.target.closest('.w'),mk=e.target.closest('mark.ab:not(.weg)');letztesWort=w;
