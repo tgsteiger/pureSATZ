@@ -717,10 +717,25 @@ def hoerbuch_schritt(H, audio, hb):
                   + (GRUEN("   ← empfohlen") if t_ == next((x for x, o, _ in e_ if not o), None) else ""))
     empf = next((t_ for t_, ok_, _ in e_ if not ok_), None) or \
         ("1" if not texte_ else "2" if warten or not mp3_ else "3" if offen else "4")
-    print(" " + GRAU("── Hörbuch ") + GRAU("─" * 50))
-    for t_, txt_ in (("1", "Texte aus dem Buch"), ("2", "vertonen + prüfen" + (ROT(f" · {warten} warten") if warten else "")),
-                     ("3", "Hörprüfung" + (f" · {offen} offen" if offen else "")), ("4", f"Verkauf S0 · alles automatisch")):
-        print(f"  {FETT(t_)}  {txt_}" + (GRUEN("   ← empfohlen") if t_ == empf else ""))
+    # 3.9.31: je Schritt Stand (✓ erledigt · ▶ hier weiter · ○ später) und grau, was passiert
+    datum = lambda muster: (lambda l: time.strftime("%d.%m.", time.localtime(max(map(os.path.getmtime, l)))) if l else "")(
+        glob.glob(os.path.join(audio, muster)))
+    n_kap = len(glob.glob(os.path.join(audio, "txt-md", "*.txt")))
+    zip_ = datum(os.path.join("verkauf", "*Hoerbuch*.zip"))
+    weg = [("1", "Texte aus dem Buch", f"{n_kap} Kapitel · {datum(os.path.join('txt-md', '*.txt'))}" if texte_ else "noch keine",
+            texte_, "holt die Kapitel aus dem Buch – nur Geändertes; nach Buch-Änderungen wieder"),
+           ("2", "vertonen + prüfen", ROT(f"{warten} Kapitel warten") if warten else ("alles vertont" if mp3_ else "noch nicht"),
+            mp3_ and not warten, f"spricht die Kapitel ({st} {'gratis' if st == 'F0' else 'bezahlt'}) und hört sie ab – nur Geändertes"),
+           ("3", "Hörprüfung", f"{offen} Stellen offen" if offen else ("keine offen" if mp3_ else "nach 2"),
+            mp3_ and not offen and not warten, "im Browser: anhören, falsche Wörter korrigieren, 💾 = neu vertonen"),
+           ("4", "Verkauf (S0, bezahlt)", f"zuletzt {zip_}" if zip_ else "noch nicht", False,
+            "Endfassung mit S0 · Pakete · Hörprobe · hochladen – fragt vorher, kostet")]
+    print(" " + GRAU("── Hörbuch: der Weg ") + GRAU("─" * 41))
+    for t_, titel, stand, fertig, was in weg:
+        zeichen = FETT("▶") if t_ == empf else GRUEN("✓") if fertig else GRAU("○")
+        print(f"  {zeichen} {FETT(t_)}  {titel:<24}{stand}" + (FETT("   ← hier weiter") if t_ == empf else ""))
+        print("       " + GRAU(was))
+    print("  " + GRAU("Ausprobieren ist sicher: jeder Schritt fragt zuerst, z = zurück."))
     print(" " + GRAU("─" * 61))
     print(f"  {FETT('m')} mehr …   {FETT('fs')} {st} ↔ {'S0' if st == 'F0' else 'F0'}   {FETT('h')} hilfe   {FETT('z')} zurück")
     k = frage(f" Wahl [↵ = {empf}]: ").lower().strip() or empf
@@ -894,7 +909,7 @@ def hoerbuch_schritt(H, audio, hb):
     elif k == "d":                                    # 3.9.14: Monsterjob Verkauf (verkauf.py)
         print(" Verkauf in einem Rutsch: prüft F0 → S0 → vertonen + abhören → Pakete → Hörprobe → Bilder → hochladen.")
         print(" Hält bei Problemen an; nochmals d = macht dort weiter. Zeiten: audio/verkauf/monsterjob.log")
-        if frage(" Weiter? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
+        if frage(" Kostet (S0) – wirklich starten? [j/N]: ").lower() in ("j", "ja", "y"):   # 3.9.31: nie mit zweimal ↵
             lauf(hb + ["verkauf"])
     elif k == "u":
         print(" Hörprüfung im Browser: Klick auf ein Wort = Satz hören + korrigieren · ⏯ / Leertaste = Pause.")
