@@ -25,6 +25,7 @@ def web(m):
     return " Punkt ".join(teile) + "".join(" Schrägstrich " + x for x in pfad.split("/") if x)
 
 
+SPRACHTEIL = re.compile(r"(\{[a-z]{2}(?:-[A-Z]{2})?:[^{}]*\})")
 KLASSEN = {"alpha": r"^\W\d_", "digit": r"\d", "alnum": r"^\W_", "space": r"\s", "upper": "A-ZÄÖÜ",
            "lower": "a-zäöüß", "punct": r"!-/:-@\[-`{-~", "blank": r" \t"}
 
@@ -147,9 +148,11 @@ def vorbereiten(datei, daten=None, aussprache_datei=None):
     jahr = not re.search(r"^# *jahreszahlen *: *aus", open(regeln_pfad, **ENC).read(), re.I | re.M)
     zeilen = []
     for z in absaetze(open(datei, **ENC).read()):
-        z = WEB.sub(web, z)
-        for rx, fn in regeln:
-            z = rx.sub(fn, z)
+        for rx, fn in regeln:                           # 3.9.37: Text in {en: …} bleibt, wie die Regel ihn gesetzt hat
+            z = "".join(t if i % 2 else rx.sub(fn, t) for i, t in enumerate(SPRACHTEIL.split(z)))
+        z = WEB.sub(web, z)                             # 3.9.37 (C): nach den Regeln – eigene Regeln für Adressen gehen vor
+        z = re.sub(r"(\b[a-z] [a-z])/(?=\w)", r"\1, Schrägstrich ", z)   # «c h/buch» aus eigener Regel → «c h, Schrägstrich buch»
+        z = re.sub(r"([.!?:;])\s*,(?=\s)", r"\1", z)    # «Vier., » → «Vier. » (Zeilenende-Komma nach Regel mit Punkt)
         if jahr:
             for rx, e in JAHRE:
                 z = re.sub(rx, e, z)

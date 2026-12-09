@@ -275,7 +275,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         for x in ab)
     vorschlag_js = json.dumps({x["o"]: x["v"] for x in ab if x.get("v")}, ensure_ascii=False).replace("</", "<\\/")
     wl = {x: l for g, l in kand.items() for x in WORT.findall(g)}      # Wörter in Kandidaten (auch in Gruppen)
-    in_regel = {x.lower(): z for o, z in regeln.items() if " " in o for x in WORT.findall(o)}   # «Trance Healing = …»
+    in_regel = {x.lower(): z for o, z in regeln.items() if " " in o and len(WORT.findall(o)) <= 4 for x in WORT.findall(o)}   # 3.9.37: lange Zeilen-Regeln nicht auf jedes «und»   # «Trance Healing = …»
     orig = lambda z: re.match(r"^ *(.*[^ ]) *= *", z).group(1)                               # Original einer Regel
     def markieren(text, ts, flag=None):
         def span(m, i):
