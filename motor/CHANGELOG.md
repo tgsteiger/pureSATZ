@@ -3,6 +3,15 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.30 (Dezember 2026) – Hörbuch-Menü: der Weg 1–4
+- Hörbuch-Menü zeigt nur noch den Weg: 1 Texte · 2 vertonen + prüfen · 3 Hörprüfung · 4 Verkauf, mit Stand
+  («3 warten», «231 offen») und Empfehlung: ↵ = der nächste sinnvolle Schritt. z = zurück.
+- Einrichtung (Programme, Azure-Schlüssel, Stimme + Probe, Wortliste von früherem Buch) steht oben nur, solange etwas fehlt.
+- Neu: wl = Wortliste (aussprache-*.txt) eines früheren Buchs übernehmen – gleiche Wörter bleiben, Sicherung .bak;
+  «n» = nicht mehr fragen (holen über m → wl).
+- Alle Einzelschritte unter m mehr …; alle alten Kürzel (hu, vp, sv …) gehen weiter.
+- Texte beim Start der Hörprüfung nachgeführt (Klick = Satz, ⏯ = Pause, 💾 vertont neu).
+
 ## 3.9.29 (Dezember 2026) – Hörprüfung: eine Liste für alles
 - Fremdwörter aus dem Scan stehen jetzt in derselben Liste wie die abgehörten Stellen (Art **fremd**, Filter oben).
   Die Tabelle «Kandidaten» fällt weg; fr/en/es/it oben zählen die Fremdwörter mit.

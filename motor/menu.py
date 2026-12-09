@@ -588,6 +588,78 @@ def einordnen(extra=None):
     print(f"  Ins Buch (ab Zeile {pos + 2}, «{kopf}»): " + ", ".join(fehlt) + "\n  → ansehen: s schnell, dann p")
 
 
+def einrichtung(H, audio, c):
+    """3.9.30 (M1): offene Einrichtungs-Schritte [(Taste, ok, Text)] – leer, sobald alles steht und vertont wurde."""
+    import importlib.util
+    H.schluessel_laden()
+    st = H.stufe_jetzt()
+    prog = bool(importlib.util.find_spec("azure")) and bool(shutil.which("ffmpeg"))
+    key = bool(os.environ.get("AZURE_SPEECH_KEY_S0" if st == "S0" else "AZURE_SPEECH_KEY"))
+    gestartet = bool(glob.glob(os.path.join(audio, "mp3-*", "*.mp3")))
+    liste = bool(wortlisten_andere(audio)) and not wortliste_erledigt(audio)
+    if prog and key and gestartet and not liste:
+        return []
+    e = [("c", prog, "Programme prüfen / installieren"), ("az", key, f"Azure-Schlüssel ({st} gratis zum Testen)")]
+    if liste:
+        e.append(("wl", False, "Wortliste von früherem Buch übernehmen?  (n = nein, nicht mehr zeigen)"))
+    if not gestartet:
+        e.append(("hp", False, "Stimme wählen + Probe hören"))
+    return e
+
+
+def wortlisten_andere(audio):
+    """Aussprache-Listen anderer Bücher (Geschwister-Ordner) mit mindestens einer Regel."""
+    eigen = os.path.realpath(audio)
+    out = []
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(eigen)), "*", "audio", "aussprache*.txt"))):
+        if os.path.realpath(os.path.dirname(f)) != eigen and \
+                any(re.match(r"^\s*[^#\s].*=", z) for z in open(f, encoding="utf-8", errors="replace")):
+            out.append(f)
+    return out
+
+
+def wortliste_erledigt(audio):
+    """Gefragt (übernommen oder nein)? – Marke WORTLISTE_GEFRAGT in audio.conf."""
+    try:
+        return 'WORTLISTE_GEFRAGT="ja"' in open(os.path.join(audio, "audio.conf"), encoding="utf-8").read()
+    except OSError:
+        return True
+
+
+def wortliste_uebernehmen(audio, H):
+    """3.9.30 (M1): Regeln + «# deutsch:» aus der Wortliste eines früheren Buchs anhängen (Bestehendes bleibt, Sicherung .bak)."""
+    sys.path.insert(0, os.path.join(MOTOR, "audio"))
+    os.environ.setdefault("AUDIO_DIR", audio)
+    import fremd
+    andere = wortlisten_andere(audio)
+    if not andere:
+        print(" Keine Wortliste in einem anderen Buch gefunden (…/<Buch>/audio/aussprache-*.txt).")
+        return
+    for n, f in enumerate(andere, 1):
+        print(f"  {FETT(str(n))} {os.path.basename(os.path.dirname(os.path.dirname(f)))} · {os.path.basename(f)}")
+    w = frage(" Welche übernehmen? [↵ = 1 · n = nein, nicht mehr fragen]: ").strip().lower() or "1"
+    if w in ("n", "nein", "z", "q"):
+        if w in ("n", "nein"):
+            H.conf_setzen("WORTLISTE_GEFRAGT", "ja", "Wortliste von früherem Buch: gefragt (hb → m → wl holt sie trotzdem)")
+            print(" ✓ Wird nicht mehr angezeigt – später: m → wl")
+        return
+    if not w.isdigit() or not 1 <= int(w) <= len(andere):
+        print(" " + ROT("✗ Nummer aus der Liste"))
+        return
+    quelle, ziel = andere[int(w) - 1], fremd.aussprache_datei()
+    teil = lambda z: (re.match(r"^\s*#\s*deutsch\s*:\s*(.+?)\s*$", z, re.I) or re.match(r"^ *([^#].*[^ ]) *= *(.*[^ ]) *$", z))
+    zeilen = open(ziel, encoding="utf-8").read().splitlines() if os.path.exists(ziel) else ["## KLINGEN FALSCH", "## KLINGEN GUT"]
+    da = {teil(z).group(1).lower() for z in zeilen if teil(z)}
+    neu = [z for z in open(quelle, encoding="utf-8").read().splitlines() if teil(z) and teil(z).group(1).lower() not in da]
+    if os.path.exists(ziel):
+        shutil.copy(ziel, ziel + ".bak")
+    buch = os.path.basename(os.path.dirname(os.path.dirname(quelle)))
+    zeilen += [f"# --- übernommen aus {buch} ({time.strftime('%d.%m.%Y')}) ---"] + neu
+    open(ziel, "w", encoding="utf-8").write("\n".join(zeilen) + "\n")
+    H.conf_setzen("WORTLISTE_GEFRAGT", "ja", "Wortliste von früherem Buch: gefragt (hb → m → wl holt sie trotzdem)")
+    print(f" ✓ {len(neu)} Wörter aus {buch} übernommen → {os.path.basename(ziel)} (Sicherung .bak; gleiche Wörter bleiben wie hier)")
+
+
 def hoerbuch_menue():
     """hb: Hörbuch mit Azure (motor/audio/hoerbuch.py, Linux, Mac, Windows). Einstellungen, Wörter, Probetexte in audio/."""
     sys.path.insert(0, os.path.join(MOTOR, "audio"))
@@ -626,26 +698,60 @@ def hoerbuch_schritt(H, audio, hb):
     k_ = kopf("Hörbuch", f"{name} · {c.get('AZURE_RATE', '')} · {c.get('MP3_KBIT', '128')} kbit · {um.capitalize()} · {st}")
     i_ = k_.rfind(f" {st} ")                          # erst nach dem Ausrichten färben (Farbcodes haben keine Breite)
     print("\n" + (k_[:i_ + 1] + FETT(st) + k_[i_ + 1 + len(st):] if FARBIG and i_ > 0 else k_))
-    spalten_zeigen([("Hören", [("hp", "Probe hören (probe.txt)"), ("hw", "Wörter hören (KLINGEN FALSCH)"),   # 3.9.22: Kürzel
-                               ("hk", "abhören: Fehler im Ton finden"), ("hu", "Hörprüfung: hören + korrigieren")]),
-                    ("Vertonen", [("vf", "vertonen: neu + geändert"),
-                                  ("vp", "vertonen + prüfen " + ROT(f"· {warten} warten") if warten else "vertonen + prüfen"),
-                                  ("vk", "vertonen: Kapitel wählen …"), ("vt", "Texte aus dem Buch"),
-                                  ("va", "alles: Texte → … → Paket")]),
-                    ("Weitergeben", [("pa", "Paket: Standard + HiFi"), ("pr", "Hörprobe (verkauf/)"),
-                                     ("pl", "Hörprobe = Leseprobe (MP3 + M4B)")]),
-                    ("Fassung · Einstellungen", [("pb", "Version: " + " ↔ ".join(gold(t) if t.lower() == um else t
-                                                                               for t in ("Probe", "Buch"))),
-                                                 ("fs", "Stufe: " + " ↔ ".join(gold(t) if t[:2] == st else t
-                                                                             for t in ("F0 gratis", "S0 bezahlt"))),
-                                                 ("sv", "S0-Verkauf: alles automatisch"),
-                                                 ("ei", "Einstellungen · Wörter · Probe"), ("az", "Azure-Schlüssel"),
-                                                 ("$", "Terminal in audio/"), ("o", "Ordner audio/ öffnen")])],
-                   "h hilfe · c prüfen · ↵ zurück")
-    k = frage(" Wahl: ").lower()
-    k = {"hp": "p", "hw": "w", "hk": "b", "hu": "u", "vf": "v", "vp": "g", "vk": "k", "vt": "t", "va": "a",   # 3.9.22:
+    # 3.9.30 (M1–M4): Einrichtung nur solange nötig, dann der Weg 1–4 mit Empfehlung (↵), alles andere unter «m mehr»
+    e_ = einrichtung(H, audio, c)
+    texte_ = bool(glob.glob(os.path.join(audio, "txt-md", "*.txt")))
+    try:
+        import abhoeren
+        offen = len(abhoeren.stellen())
+    except (Exception, SystemExit):
+        offen = 0
+    try:
+        mp3_ = bool(texte_ and fremd.mp3_ordner())
+    except (Exception, SystemExit):
+        mp3_ = False
+    if e_:
+        print(" " + GRAU("── Einrichtung (einmal) ") + GRAU("─" * 38))
+        for t_, ok_, txt_ in e_:
+            print(f"  {(GRUEN('✓') if ok_ else ROT('○'))} {FETT(t_)}{' ' * (4 - len(t_))}{txt_}"
+                  + (GRUEN("   ← empfohlen") if t_ == next((x for x, o, _ in e_ if not o), None) else ""))
+    empf = next((t_ for t_, ok_, _ in e_ if not ok_), None) or \
+        ("1" if not texte_ else "2" if warten or not mp3_ else "3" if offen else "4")
+    print(" " + GRAU("── Hörbuch ") + GRAU("─" * 50))
+    for t_, txt_ in (("1", "Texte aus dem Buch"), ("2", "vertonen + prüfen" + (ROT(f" · {warten} warten") if warten else "")),
+                     ("3", "Hörprüfung" + (f" · {offen} offen" if offen else "")), ("4", f"Verkauf S0 · alles automatisch")):
+        print(f"  {FETT(t_)}  {txt_}" + (GRUEN("   ← empfohlen") if t_ == empf else ""))
+    print(" " + GRAU("─" * 61))
+    print(f"  {FETT('m')} mehr …   {FETT('fs')} {st} ↔ {'S0' if st == 'F0' else 'F0'}   {FETT('h')} hilfe   {FETT('z')} zurück")
+    k = frage(f" Wahl [↵ = {empf}]: ").lower().strip() or empf
+    if k == "m":                                      # alle Einzelschritte wie bisher
+        spalten_zeigen([("Hören", [("hp", "Probe hören · Stimme wählen"), ("hw", "Wörter hören (KLINGEN FALSCH)"),
+                                   ("hk", "abhören: Fehler im Ton finden"), ("hu", "Hörprüfung: hören + korrigieren")]),
+                        ("Vertonen", [("vf", "vertonen: neu + geändert"), ("vp", "vertonen + prüfen"),
+                                      ("vk", "vertonen: Kapitel wählen …"), ("vt", "Texte aus dem Buch"),
+                                      ("va", "alles: Texte → … → Paket")]),
+                        ("Weitergeben", [("pa", "Paket: Standard + HiFi"), ("pr", "Hörprobe (verkauf/)"),
+                                         ("pl", "Hörprobe = Leseprobe (MP3 + M4B)")]),
+                        ("Fassung · Einstellungen", [("pb", "Version: " + " ↔ ".join(gold(t) if t.lower() == um else t
+                                                                                   for t in ("Probe", "Buch"))),
+                                                     ("fs", "Stufe: " + " ↔ ".join(gold(t) if t[:2] == st else t
+                                                                                 for t in ("F0 gratis", "S0 bezahlt"))),
+                                                     ("sv", "S0-Verkauf: alles automatisch"),
+                                                     ("wl", "Wortliste von früherem Buch …"),
+                                                     ("ei", "Einstellungen · Wörter · Probe"), ("az", "Azure-Schlüssel"),
+                                                     ("c", "Programme prüfen"),
+                                                     ("$", "Terminal in audio/"), ("o", "Ordner audio/ öffnen")])],
+                       "h hilfe · ↵ zurück")
+        k = frage(" Wahl: ").lower().strip()
+        if not k:
+            return True
+    k = {"1": "t", "2": "g", "3": "u", "4": "d",                                                              # 3.9.30: Weg 1–4
+         "hp": "p", "hw": "w", "hk": "b", "hu": "u", "vf": "v", "vp": "g", "vk": "k", "vt": "t", "va": "a",   # 3.9.22:
          "pa": "f", "pr": "r", "pl": "l", "pb": "n", "fs": "x", "sv": "d", "ei": "e", "az": "s"}.get(k, k)  # alte Tasten gehen weiter
-    if k in ("", "z"):
+    if k == "wl":
+        wortliste_uebernehmen(audio, H)
+        return True
+    if k == "z":
         return False
     if k == "q":
         if beenden_frage():
@@ -696,7 +802,7 @@ def hoerbuch_schritt(H, audio, hb):
             return hoerpruefung()
         return False
     def hoerpruefung():                               # 3.9.17 (K3): nach Korrekturen gleich neu vertonen?
-        print(" Hörprüfung: oben «Abgehört» · ▶ springt zur Stelle · ✓ passt · Zurück hierher: Ctrl+C.")
+        print(" Hörprüfung: Klick auf ein Wort = Satz · → nächste Stelle · ↵ passt · Fertig: Tab schliessen.")
         seit = time.time()
         lauf(hb + ["fremd", "server"])
         if not any(os.path.getmtime(f) > seit for f in glob.glob(os.path.join(audio, "aussprache*.txt"))):
@@ -791,8 +897,8 @@ def hoerbuch_schritt(H, audio, hb):
         if frage(" Weiter? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
             lauf(hb + ["verkauf"])
     elif k == "u":
-        print(" Hörprüfung: Fremdwörter + Abgehörtes im Browser. Klick = fr · en · es · it · ✎ · ✗ deutsch · ▶ hören.")
-        print(" 💾 speichern schreibt in die Aussprache-Liste. Zurück hierher: Ctrl+C.")
+        print(" Hörprüfung im Browser: Klick auf ein Wort = Satz hören + korrigieren · ⏯ / Leertaste = Pause.")
+        print(" 💾 speichert in die Wortliste und vertont gleich neu (F0). Fertig: Tab schliessen.")
         if hoerpruefung():
             while g_lauf(""):
                 pass

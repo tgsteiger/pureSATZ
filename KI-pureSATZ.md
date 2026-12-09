@@ -1,6 +1,6 @@
 # KI-pureSATZ – Wiedereinstieg für Claude (ab pureSATZ 3.5)
 
-Stand: 09.12.2026 · Motor 3.9.29 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
+Stand: 09.12.2026 · Motor 3.9.30 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
 Regeln für die Zusammenarbeit (Sprache, «go», Befehle): `pureWORLD/CLAUDE-WIEDEREINSTIEGE.md` (privat).
 Buchinhalt: `buecher/<Buch>/KI-<Buch>.md` (z. B. KI-Leben123.md). Grosser Umbau: `claude-modernisierung-puresatz.md`.
 Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
@@ -108,6 +108,8 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   A1–A7/K1: ein Player (sp) für alten Ton (altSpielen mit Stopp am Satzende via satzBereich) und neu (neuSpielen = Blob);
   #pp ⏯ = toggle(), nach neuem Satz weiter bei altW; Klick auf Wort = satzSpielen + Popup, b.wort im Popup = /hoeren.
   Pro Buch ist audio/aussprache-<stimme>.txt die Korrekturliste (Regeln + «# deutsch:»), von Hand in ein nächstes Buch kopierbar.
+- 3.9.30 Menü hb: einrichtung() = offene Einrichtung (leer, sobald Programme + Schlüssel + MP3 da und Wortliste gefragt),
+  Weg 1–4 → t g u d, Empfehlung ↵; m = alte Spalten; wl = wortliste_uebernehmen() (Geschwister-Bücher, Marke WORTLISTE_GEFRAGT).
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.
 
 ## Offen / Ideen
