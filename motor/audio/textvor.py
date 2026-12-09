@@ -14,6 +14,17 @@ SATZENDE = re.compile(r"[.!?:;…\"»«)]$")
 JAHRE = [(r"\b(1[1-9])00\b", r"\1 hundert"), (r"\b(1[1-9])0([1-9])\b", r"\1 hundert \2"),
          (r"\b(1[1-9])([1-9][0-9])\b", r"\1 hundert \2"), (r"\b2000\b", "zweitausend"),
          (r"\b200([1-9])\b", r"zweitausend \1"), (r"\b20([1-9][0-9])\b", r"zweitausend \1")]
+WEB = re.compile(r"\b(?:https?://)?(?:[a-z0-9-]+\.)+(?:ch|com|de|org|net|info|at|eu|li)\b(?:/[\w/-]*\w)?", re.I)   # 3.9.37 (C)
+
+
+def web(m):
+    """Webadresse zum Vorlesen: «thomasgsteiger.ch/buch» → «thomasgsteiger Punkt c h Schrägstrich buch» (www, Endung buchstabiert)."""
+    adr, _, pfad = re.sub(r"^https?://", "", m.group(0), flags=re.I).partition("/")
+    teile = adr.split(".")
+    teile = [" ".join(t) if t.lower() == "www" or i == len(teile) - 1 else t for i, t in enumerate(teile)]
+    return " Punkt ".join(teile) + "".join(" Schrägstrich " + x for x in pfad.split("/") if x)
+
+
 KLASSEN = {"alpha": r"^\W\d_", "digit": r"\d", "alnum": r"^\W_", "space": r"\s", "upper": "A-ZÄÖÜ",
            "lower": "a-zäöüß", "punct": r"!-/:-@\[-`{-~", "blank": r" \t"}
 
@@ -136,6 +147,7 @@ def vorbereiten(datei, daten=None, aussprache_datei=None):
     jahr = not re.search(r"^# *jahreszahlen *: *aus", open(regeln_pfad, **ENC).read(), re.I | re.M)
     zeilen = []
     for z in absaetze(open(datei, **ENC).read()):
+        z = WEB.sub(web, z)
         for rx, fn in regeln:
             z = rx.sub(fn, z)
         if jahr:

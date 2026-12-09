@@ -26,3 +26,4 @@ pureSATZ 3.9.33: Hörprüfung – orange umrandet = noch speichern, grün = gesp
 pureSATZ 3.9.34: Hörprüfung – Klick auf ein Wort spielt ab diesem Wort bis Satzende
 pureSATZ 3.9.35: Hörprüfung – Popup bleibt nach Korrektur offen und hat 💾 speichern
 pureSATZ 3.9.36: Hörprüfung – Aussprache-Liste: Klick = anhören + Popup, Suchfeld, ×N im Buch springt zur Stelle
+pureSATZ 3.9.37: Hörprüfung – oben Kapitel-Anzeige beim Scrollen (K12 · Titel · 12 / 40), «8ung» = ein Wort (Ziffern vor Buchstaben) · Webadressen vorlesen mit «Punkt», «Schrägstrich», Endung buchstabiert (textvor.py)

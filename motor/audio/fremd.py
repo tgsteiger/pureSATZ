@@ -34,7 +34,7 @@ DEUTSCH = ("de_CH", "de_CH_frami", "de_DE", "de_DE_frami", "de_AT", "de")
 ORTE = ("/usr/share/hunspell", "/opt/local/share/hunspell", "/usr/share/myspell", "/usr/share/myspell/dicts", "/Library/Spelling",
         os.path.expanduser("~/Library/Spelling"))
 PARTIKEL = {"de", "la", "le", "les", "du", "des", "di", "del", "el", "y", "en", "et", "a", "au"}   # Chaux-de-Fonds bleibt fremd
-WORT = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*")
+WORT = re.compile(r"(?:\d+(?=[A-Za-zÀ-ÖØ-öø-ÿŒœ]))?[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*")   # 3.9.37 (W): «8ung» = ein Wort
 sys.path.insert(0, os.path.dirname(DIR))                       # motor/ (plattform.py)
 import plattform  # noqa: E402
 MACPORTS = plattform.mac_pakete() == "port"                     # Mac: fest pro Computer, sonst MacPorts zuerst (3.9.11)
@@ -645,11 +645,15 @@ button.play{font-size:12px;margin-left:8px;vertical-align:1px} li .knoepfe{margi
 mark.ab[class*="ab-"]{background:color-mix(in srgb,var(--ab) 25%,transparent);border-bottom:3px solid var(--ab)}
 .ab-art{color:var(--ab);font-weight:600;white-space:nowrap} .ab-tipp{opacity:.7}
 button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
+#wo{display:none;margin-top:3px;font-size:12px;color:#888;align-items:center;gap:10px} #wo b{color:var(--gold);margin:0}   /* 3.9.37 (K1) */
+#wo .bal{width:140px;height:5px;background:var(--line);border-radius:3px;overflow:hidden} #wo .bal i{display:block;height:100%;background:var(--gold)}
+#wo .rechts{margin-left:auto;display:flex;align-items:center;gap:8px} .buch h3 .kn{font-size:11px;background:#9994;border-radius:4px;padding:1px 6px;margin-right:8px}
 </style></head><body>
 <div id="oben"><b>Hörprüfung</b> <span id="offen"></span> ·
 <button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f ab-fremd" data-f="fremd">fremd <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
 · <button class="s b-fr" data-s="fr">fr <span class="z"></span></button><button class="s b-en" data-s="en">en <span class="z"></span></button><button class="s b-es" data-s="es">es <span class="z"></span></button><button class="s b-it" data-s="it">it <span class="z"></span></button>
 · <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button>
+<div id="wo"></div>
 <small title="Tastatur">Klick auf ein Wort = ab hier bis Satzende · ␣ Pause/weiter · s Satz nochmals · → weiter · ↵ passt · e ✎</small></div>
 <h1>Hörprüfung</h1>
 <small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → hw</b>, die guten nach «KLINGEN GUT» schieben.
@@ -862,6 +866,17 @@ async function stand(){if(!SERVER)return;try{const j=await (await fetch('/stand'
 addEventListener('pagehide',()=>{if(SERVER)navigator.sendBeacon('/weg')});
 addEventListener('load',()=>{if(SERVER){fetch('/da',{method:'POST'});stand()}});   // 3.9.21: neu geladen = Server bleibt   // 3.9.18 (B1): Tab zu → Server aus
 addEventListener('beforeunload',e=>{if(Object.keys(ent).length){e.preventDefault();e.returnValue=''}});   // 3.9.16: nichts verlieren
+// 3.9.37 (K1): beim Scrollen oben zeigen, in welchem Kapitel man ist
+(()=>{const hs=[...document.querySelectorAll('.buch h3')],wo=document.getElementById('wo');if(!hs.length)return;
+ const nm=hs.map((h,i)=>{const t=(h.firstChild&&h.firstChild.textContent||'').trim();h.insertAdjacentHTML('afterbegin','<span class="kn">K'+(i+1)+'</span>');return t});
+ let alt=-2;const zeig=()=>{const o=document.getElementById('oben').offsetHeight+10;let k=-1;
+  hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<o+40)k=i});
+  const b=document.querySelector('.buch'),ende=b.getBoundingClientRect().bottom<o;if(ende)k=-1;
+  if(k===alt)return;alt=k;if(k<0){wo.style.display='none';return}
+  const p=Math.round((k+1)*100/hs.length);
+  wo.innerHTML='<b>K'+(k+1)+'</b><span>'+nm[k].replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;')+'</span><span class="rechts"><span>Kapitel '+(k+1)+' / '+hs.length+'</span><span class="bal"><i style="width:'+p+'%"></i></span><span>'+p+' %</span></span>';
+  wo.style.display='flex'};
+ addEventListener('scroll',zeig,{passive:true});zeig()})();
 </script></body></html>"""
 
 if __name__ == "__main__":

@@ -3,6 +3,11 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.37 (Dezember 2026) – Hörprüfung: wo bin ich? · «8ung» als ein Wort
+- Oben läuft beim Scrollen eine graue Zeile mit: Kapitel (K12), Titel, «Kapitel 12 / 40» und Balken; vor jedem Kapiteltitel ein kleines K-Schild.
+- Ziffern direkt vor Buchstaben gehören zum Wort («8ung», «4000er»): anklickbar als Ganzes, Aussprache-Regel z. B. «8ung = Achtung».
+- Webadressen werden vorgelesen: «thomasgsteiger.ch/buch» → «thomasgsteiger Punkt c h Schrägstrich buch» (www und Endung buchstabiert).
+
 ## 3.9.36 (Dezember 2026) – Hörprüfung: Aussprache-Liste zum Durchhören
 - «Schon in der Aussprache-Liste»: Klick auf einen Eintrag = anhören + bearbeiten (gleiches Popup wie im Text, mit 💾),
   keine 7 Knöpfe mehr pro Zeile; Suchfeld oben; «×N im Buch» springt zur Stelle im Text und spielt ab (nochmals = nächste).
