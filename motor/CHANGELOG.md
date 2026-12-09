@@ -3,6 +3,15 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.29 (Dezember 2026) – Hörprüfung: eine Liste für alles
+- Fremdwörter aus dem Scan stehen jetzt in derselben Liste wie die abgehörten Stellen (Art **fremd**, Filter oben).
+  Die Tabelle «Kandidaten» fällt weg; fr/en/es/it oben zählen die Fremdwörter mit.
+- Fremdwörter sind im Text markiert: ↓ nächste Stelle, →, ↵, ␣, e, s und ▶ Satz gelten auch für sie.
+- ▶ beim Fremdwort springt zur Stelle im Text und spielt ab, nochmals = nächste Stelle (2/9).
+- ✓ passt beim Fremdwort = deutsch lassen (nach 💾 kommt es nicht wieder).
+- Steht ein Wort schon als abgehörte Stelle in der Liste, gibt es keine zweite Zeile.
+- Scan: Bindestrich-Wörter mit deutschem letztem Teil (Mini-Trampolin, VIP-Gäste, ur-ur-uralt) gelten als deutsch.
+
 ## 3.9.28 (Dezember 2026) – Hörprüfung: Satz mit Korrekturen hören
 - Hörprüfung: **▶ Satz** im Popup (Taste `s`) spricht den ganzen Satz frisch – mit der Aussprache-Liste und den noch
   nicht gespeicherten Korrekturen. Doppelklick (alter Ton) zeigt dazu einen Hinweis.

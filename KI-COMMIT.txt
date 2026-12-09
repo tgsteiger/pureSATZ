@@ -18,3 +18,4 @@ pureSATZ 3.9.25: Hörprüfung – ▶ in der Liste springt sofort zum Wort im Te
 pureSATZ 3.9.26: Hörprüfung – Doppelklick auf ein Wort spielt ab diesem Wort
 pureSATZ 3.9.27: Update holt auch bei gleicher Versionsnummer, wenn Dateien anders sind
 pureSATZ 3.9.28: Hörprüfung – ▶ Satz (Taste s) spricht den ganzen Satz neu mit allen Korrekturen, auch ungespeicherten
+pureSATZ 3.9.29: Hörprüfung = eine Liste – Fremdwörter (Art fremd) mit Sprung in den Text, ▶ nächste Stelle 2/9, ✓ passt = deutsch lassen, Tastatur wie bei abgehörten Stellen; Scan: Mini-Trampolin, VIP-Gäste usw. gelten als deutsch

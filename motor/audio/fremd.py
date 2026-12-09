@@ -33,6 +33,7 @@ SPRACHEN = {"fr": (("fr_CH", "fr_FR", "fr"), "französisch", "#2f6fb5"),
 DEUTSCH = ("de_CH", "de_CH_frami", "de_DE", "de_DE_frami", "de_AT", "de")
 ORTE = ("/usr/share/hunspell", "/opt/local/share/hunspell", "/usr/share/myspell", "/usr/share/myspell/dicts", "/Library/Spelling",
         os.path.expanduser("~/Library/Spelling"))
+PARTIKEL = {"de", "la", "le", "les", "du", "des", "di", "del", "el", "y", "en", "et", "a", "au"}   # Chaux-de-Fonds bleibt fremd
 WORT = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*")
 sys.path.insert(0, os.path.dirname(DIR))                       # motor/ (plattform.py)
 import plattform  # noqa: E402
@@ -119,7 +120,16 @@ def scan(kapitel, regeln, deutsch):
     else:
         alle = sorted(set(woerter) | set(teile))
         un_de = unbekannt(alle, de)
-        kennt_de = lambda w: w not in un_de or ("-" in w and all(x not in un_de for x in w.split("-") if len(x) >= 2))
+        def kennt_de(w):                                   # 3.9.29 (D): Mini-Trampolin, VIP-Gäste, ur-ur-uralt = deutsch
+            if w not in un_de:
+                return True
+            t = [x for x in w.split("-") if len(x) >= 2]
+            if "-" not in w or not t:
+                return False
+            if all(x not in un_de for x in t):
+                return True
+            return (len(t[-1]) >= 3 and t[-1] not in un_de and not re.search(r"[àâçéèêëîïôûùÿœñ]", w, re.I)
+                    and not any(x.lower() in PARTIKEL for x in w.split("-")))
         fremd = [w for w in alle if not kennt_de(w)]
         fehlen = []
         for l in ("fr", "es", "it", "en"):                 # Reihenfolge = Vorrang bei Wörtern, die mehrere kennen
@@ -271,8 +281,9 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         def span(m, i):
             if flag and i in flag:                                 # 3.9.9: Stelle aus dem Abhören (hb → hk)
                 f_ = flag.pop(i)
+                dj = f' data-j="{f_[5]}"' if len(f_) > 5 else ""        # 3.9.29: welche Stelle eines Fremdworts
                 return (f'<mark class="ab ab-{f_[0]}{" korr" if f_[3] else ""}" data-nr="{f_[2]}" data-art="{f_[0]}"'
-                        f' data-sp="{f_[4]}" title="{html.escape(f_[1])}">{span0(m, i)}</mark>')
+                        f' data-sp="{f_[4]}"{dj} title="{html.escape(f_[1])}">{span0(m, i)}</mark>')
             return span0(m, i)
         def span0(m, i):
             w = m.group(0); k = w.lower()
@@ -303,8 +314,28 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
                 knopf += (f' <small class="alt-ton" title="{html.escape(", ".join(neu_k[n]))}">alter Ton – hb → vp</small>')
         flag = {i: (x["art"], f"{x['nr']}. {x['art']}: {x['gehoert']}", x["nr"], bool(korr(x)), sprache(x))
                 for x in ab if x["kap"] == n for i in range(x["i"], x["i"] + x["n"])}
+        if fremd_l:                                        # 3.9.29 (E2): Fremdwörter im Text wie Abhör-Stellen
+            st = {m.start(): i for i, m in enumerate(WORT.finditer(t))}
+            for w, l in fremd_l:
+                for mm in re.finditer(r"(?<!\w)%s(?!\w)" % re.escape(w), t):
+                    i0 = st.get(mm.start())
+                    if i0 is None:
+                        continue
+                    j = stelle[w] = stelle.get(w, 0) + 1
+                    for i in range(i0, i0 + len(WORT.findall(w))):
+                        flag.setdefault(i, ("fremd", f"fremd: {w} ({SPRACHEN[l][1]}?)", fnr[w], False, l, j))
         return f'<h3>{html.escape(n)}{knopf}</h3><p>{markieren(t, ts, flag)}</p>'
     zaehl = {g: sum(len(re.findall(r"(?<!\w)%s(?!\w)" % re.escape(g), t)) for _, t in kapitel) for g in kand}
+    ab_o = " | ".join(x["o"] for x in ab)                  # 3.9.29 (E6): schon abgehört (auch in Wortgruppe) = keine zweite Zeile
+    fremd_l = [(w, l) for w, l in sorted(kand.items(), key=lambda x: (x[1], x[0].lower()))
+               if not re.search(r"(?<!\w)%s(?!\w)" % re.escape(w), ab_o, re.I)]
+    fnr, stelle = {w: f"f{i}" for i, (w, _) in enumerate(fremd_l, 1)}, {}
+    ab_zeilen += "".join(                                  # 3.9.29 (E1): Fremdwörter in dieselbe Liste
+        f'<tr data-o="{html.escape(w)}" data-k="" data-nr="{fnr[w]}" data-art="fremd" data-sp="{l}"><td></td>'
+        f'<td><button class="fr-play" title="springt zur Stelle im Text und spielt ab – nochmals = nächste Stelle">▶ {zaehl.get(w, 0)}×</button></td>'
+        f'<td><span class="ab-art ab-fremd">fremd</span></td>'
+        f'<td>«{html.escape(w)}» · {SPRACHEN[l][1]}?<br><small class="ab-tipp">falsch gesprochen → {l} oder ✎ · klingt gut → ✓ passt (= deutsch lassen)</small></td>'
+        f'<td class="knoepfe"></td><td>{ok_knopf}</td></tr>' for w, l in fremd_l)
     zeilen = "".join(
         f'<tr data-o="{html.escape(w)}"><td><span class="w c {l}">{html.escape(w)}</span></td>'
         f'<td>{SPRACHEN[l][1]}</td><td>{zaehl.get(w, 0)}×</td><td class="knoepfe"></td></tr>'
@@ -321,7 +352,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         .replace("{{ZEILEN}}", zeilen or '<tr><td colspan="4">Keine neuen Kandidaten – im Text unten jedes Wort anklickbar.</td></tr>') \
         .replace("{{BUCH}}", buch).replace("{{BESTEHEND}}", bestehend).replace("{{DATEI}}", html.escape(os.path.basename(aussprache_datei()))) \
         .replace("{{SERVER}}", "true" if server else "false").replace("{{ANZAHL}}", str(len(kand))) \
-        .replace("{{REGELN}}", regeln_js).replace("{{VORSCHLAG}}", vorschlag_js).replace("{{AB_ANZAHL}}", str(len(ab))) \
+        .replace("{{REGELN}}", regeln_js).replace("{{VORSCHLAG}}", vorschlag_js).replace("{{AB_ANZAHL}}", str(len(ab) + len(fremd_l))) \
         .replace("{{AB_ZEILEN}}", ab_zeilen or '<tr><td>Noch nichts abgehört oder alles passt – Menü hb → hk (abhören).</td></tr>')
 
 
@@ -535,13 +566,13 @@ mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{displa
 .jetzt{outline:2px solid var(--gold);outline-offset:1px;font-weight:600}
 button.play{font-size:12px;margin-left:8px;vertical-align:1px} li .knoepfe{margin-left:6px}
 .buch p{margin:0 0 6px} mark.ab{background:#e67e2244;border-bottom:2px solid #e67e22;color:inherit;border-radius:3px}
-.ab-anders{--ab:#d63031} .ab-fehlt{--ab:#8e44ad} .ab-unsicher{--ab:#e67e22} .ab-pause{--ab:#0984e3}
+.ab-anders{--ab:#d63031} .ab-fehlt{--ab:#8e44ad} .ab-unsicher{--ab:#e67e22} .ab-pause{--ab:#0984e3} .ab-fremd{--ab:#8d6e63}
 mark.ab[class*="ab-"]{background:color-mix(in srgb,var(--ab) 25%,transparent);border-bottom:3px solid var(--ab)}
 .ab-art{color:var(--ab);font-weight:600;white-space:nowrap} .ab-tipp{opacity:.7}
 button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 </style></head><body>
 <div id="oben"><b>Hörprüfung</b> <span id="offen"></span> ·
-<button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
+<button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f ab-fremd" data-f="fremd">fremd <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
 · <button class="s b-fr" data-s="fr">fr <span class="z"></span></button><button class="s b-en" data-s="en">en <span class="z"></span></button><button class="s b-es" data-s="es">es <span class="z"></span></button><button class="s b-it" data-s="it">it <span class="z"></span></button>
 · <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button>
 <small title="Tastatur">↵ passt · ␣ nochmals · e ✎ · s Satz neu · → weiter</small></div>
@@ -549,11 +580,9 @@ button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 <small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → hw</b>, die guten nach «KLINGEN GUT» schieben.
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="w d">deutsch lassen</span></small>
 <div class="hinweis">{{HINWEIS}}</div>
-<h2>Abgehört ({{AB_ANZAHL}})</h2>
-<small><span class="ab-art ab-anders">anders</span> · <span class="ab-art ab-fehlt">fehlt</span> · <span class="ab-art ab-unsicher">unsicher</span> · <span class="ab-art ab-pause">Pause?</span> – im Text gleich gefärbt · ▶ springt hin · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md</small>
+<h2>Liste ({{AB_ANZAHL}})</h2>
+<small><span class="ab-art ab-anders">anders</span> · <span class="ab-art ab-fehlt">fehlt</span> · <span class="ab-art ab-unsicher">unsicher</span> · <span class="ab-art ab-pause">Pause?</span> · <span class="ab-art ab-fremd">fremd</span> (Fremdwort-Scan) – im Text gleich gefärbt · ▶ springt hin · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md</small>
 <table id="ab">{{AB_ZEILEN}}</table>
-<h2>Kandidaten ({{ANZAHL}})</h2>
-<table id="kand">{{ZEILEN}}</table>
 <h2>Im Text – jedes Wort anklickbar, mehrere Wörter: mit der Maus markieren</h2>
 <div class="buch">{{BUCH}}</div>
 <h2>Schon in der Aussprache-Liste</h2><ul>{{BESTEHEND}}</ul>
@@ -647,19 +676,27 @@ document.querySelectorAll('button.ab-play').forEach(b=>b.onclick=()=>{const k=do
  if(m&&!(b.dataset.still)){document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));m.classList.add('ziel');
   akt=m;m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000}const t=Math.max(0,+b.dataset.t-2);if(sp.src.endsWith(k.dataset.src)&&sp.readyState>0){sp.currentTime=t;sp.play();return}
  sp.addEventListener('loadedmetadata',()=>{sp.currentTime=t},{once:true});k.click()});
+// 3.9.29 (E3): ▶ beim Fremdwort springt zur Stelle im Text – nochmals = nächste Stelle (2/9)
+document.querySelectorAll('button.fr-play').forEach(b=>b.onclick=()=>{const tr=b.closest('tr');
+ const ms=[...document.querySelectorAll('mark.ab[data-nr="'+tr.dataset.nr+'"]')].filter((m,i,a)=>!i||a[i-1].dataset.j!==m.dataset.j);
+ if(!ms.length)return;const i=((+b.dataset.i||0)%ms.length)+1,m=ms[i-1];b.dataset.i=i;b.textContent='▶ '+i+'/'+ms.length;
+ document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));akt=m;m.classList.add('ziel');
+ m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;abWort(m.querySelector('.w')||m)});
 // 3.9.24 (K2): gleiches Wort, gleiche Art = eine Zeile «×N»; ✓ passt gilt für alle
 const gruppe={};document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{const g=tr.dataset.art+'|'+tr.dataset.o.toLowerCase();
  (gruppe[g]=gruppe[g]||[]).push(tr);tr.dataset.g=g});
 Object.values(gruppe).forEach(l=>{if(l.length<2)return;l.slice(1).forEach(t=>t.classList.add('dupl'));
  const td=l[0].children[3];td.insertAdjacentHTML('afterbegin','');td.firstChild.after(Object.assign(document.createElement('span'),{className:'mal',textContent:'×'+l.length}))});
-async function passt(tr,weiter){const alle=gruppe[tr.dataset.g]||[tr];
+async function passt(tr,weiter){if(tr.dataset.art==='fremd'){setzen(tr.dataset.o,'d');tr.classList.add('weg');   // 3.9.29 (E4): passt = deutsch lassen
+  document.querySelectorAll('mark.ab[data-nr="'+tr.dataset.nr+'"]').forEach(m=>m.classList.add('weg'));filtern();if(weiter)naechste();return}
+ const alle=gruppe[tr.dataset.g]||[tr];
  for(const t of alle){const r=await fetch('/passt',{method:'POST',body:JSON.stringify({k:t.dataset.k})}),j=await r.json();
   if(!j.ok){alert('✖ '+j.fehler);return}t.classList.add('weg');document.querySelectorAll('mark.ab[data-nr="'+t.dataset.nr+'"]').forEach(m=>m.classList.add('weg'))}
  filtern();if(weiter)naechste()}
 // 3.9.19 (F1–F3, T1–T3): Filter oben, nächste Stelle, ✓ passt direkt im Text
 let aus=new Set(['korr']);try{const f=localStorage.getItem('hp-filter');if(f!==null)aus=new Set(JSON.parse(f))}catch(e){}
 let spr=null;try{spr=localStorage.getItem('hp-sprache')||null}catch(e){}
-function filtern(){const z={anders:0,fehlt:0,unsicher:0,pause:0,korr:0},zs={fr:0,en:0,es:0,it:0};let offen=0;
+function filtern(){const z={anders:0,fehlt:0,unsicher:0,pause:0,fremd:0,korr:0},zs={fr:0,en:0,es:0,it:0};let offen=0;
  document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{if(tr.classList.contains('weg')||tr.classList.contains('dupl'))return;const k=tr.classList.contains('korr');
   k?z.korr++:(z[tr.dataset.art]++,offen++);if(!k&&tr.dataset.sp in zs)zs[tr.dataset.sp]++;
   tr.style.display=aus.has(k?'korr':tr.dataset.art)||(spr&&tr.dataset.sp!==spr)?'none':''});
@@ -669,7 +706,7 @@ function filtern(){const z={anders:0,fehlt:0,unsicher:0,pause:0,korr:0},zs={fr:0
  try{spr?localStorage.setItem('hp-sprache',spr):localStorage.removeItem('hp-sprache')}catch(e){}
  document.querySelectorAll('#oben button.f').forEach(b=>{b.classList.toggle('aus',aus.has(b.dataset.f));b.querySelector('.z').textContent=z[b.dataset.f]});
  document.getElementById('offen').textContent=offen+' offen';try{localStorage.setItem('hp-filter',JSON.stringify([...aus]))}catch(e){}}
-const ARTEN=['anders','fehlt','unsicher','pause','korr'];   // 3.9.21: Klick = nur diese Art · nochmals = alle (ohne korrigierte)
+const ARTEN=['anders','fehlt','unsicher','pause','fremd','korr'];   // 3.9.21: Klick = nur diese Art · nochmals = alle (ohne korrigierte)
 document.querySelectorAll('#oben button.f').forEach(b=>b.onclick=()=>{const f=b.dataset.f,nur=ARTEN.every(a=>a===f?!aus.has(a):aus.has(a));
  aus=new Set(nur?['korr']:ARTEN.filter(a=>a!==f));filtern()});
 document.querySelectorAll('#oben button.s').forEach(b=>b.onclick=()=>{spr=spr===b.dataset.s?null:b.dataset.s;filtern()});   // K4: nur diese Sprache
@@ -678,15 +715,16 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e
  const tr=akt&&document.querySelector('#ab tr[data-nr="'+akt.dataset.nr+'"]');
  if(e.key==='ArrowRight'||(e.key==='Enter'&&!tr)){e.preventDefault();naechste()}
  else if(e.key==='Enter'&&tr){e.preventDefault();pop.style.display='none';passt(tr,true)}
- else if(e.key===' '&&tr){e.preventDefault();const b=tr.querySelector('button.ab-play');if(b)b.click()}
+ else if(e.key===' '&&tr){e.preventDefault();const b=tr.querySelector('button.ab-play');if(b)b.click();else abWort(akt.querySelector('.w')||akt)}
  else if(e.key==='e'&&tr){e.preventDefault();setzen(tr.dataset.o,'p')}
  else if(e.key==='s'&&(akt||letztesWort)){e.preventDefault();satzHoeren(akt?akt.querySelector('.w')||akt:letztesWort)}});
 let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
 function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')];
  if(!ms.length){document.getElementById('offen').textContent='✓ keine Stelle mehr im Filter';return}
- const m=(akt&&ms.find(x=>x.dataset.nr!==akt.dataset.nr&&(akt.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)))||ms[0];
+ const key=x=>x.dataset.nr+'|'+(x.dataset.j||''),m=(akt&&ms.find(x=>key(x)!==key(akt)&&(akt.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)))||ms[0];
  document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));akt=m;
  m.classList.add('ziel');m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;   // 3.9.21: ~15 s ruhig
+ if(m.dataset.art==='fremd'){abWort(m.querySelector('.w')||m);return}
  const b=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"] button.ab-play');if(!b)return;
  const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]'),t=+b.dataset.t;   // 3.9.25: läuft der Ton schon
  if(k&&!sp.paused&&sp.src.endsWith(k.dataset.src)&&t>sp.currentTime-1&&t<sp.currentTime+25)return;      // und die Stelle kommt gleich: weiterlaufen

@@ -1,6 +1,6 @@
 # KI-pureSATZ – Wiedereinstieg für Claude (ab pureSATZ 3.5)
 
-Stand: 08.12.2026 · Motor 3.9.28 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
+Stand: 09.12.2026 · Motor 3.9.29 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
 Regeln für die Zusammenarbeit (Sprache, «go», Befehle): `pureWORLD/CLAUDE-WIEDEREINSTIEGE.md` (privat).
 Buchinhalt: `buecher/<Buch>/KI-<Buch>.md` (z. B. KI-Leben123.md). Grosser Umbau: `claude-modernisierung-puresatz.md`.
 Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
@@ -97,10 +97,13 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
 - `verkauf.py` (hb → d, `sh hb.sh verkauf`): Sperre nur solange AZURE_STUFE=F0; ist S0 schon gesetzt, macht der Job weiter (A7).
   Halt bei offenen Stellen; Log `audio/verkauf/monsterjob.log`; Upload über `HOCHLADEN_*` (Shell-Befehl, cwd = audio/).
 
-## Hörprüfung (3.9.15–3.9.28)
+## Hörprüfung (3.9.15–3.9.29)
 - fremd.py = Seite «Hörprüfung» (hb → hu): Filterleiste (Art, Sprache), Gruppen ×N, korrigiert = Regel neuer als regeln.json
   (`kapitel_alter_ton()`, auch fürs Menü «N warten»), /satz spricht Satz mit Liste + ungespeicherten Entscheiden,
   /weg + /da: Tab zu beendet den Server. abhoeren.koeln() = Kölner Phonetik gegen Fehlalarme.
+- 3.9.29: eine Liste – Scan-Fremdwörter = Zeilen data-art="fremd" (data-nr f1…, im Text mark.ab mit data-j je Stelle,
+  naechste() unterscheidet nr|j), ✓ passt = «# deutsch:», kein Eintrag, wenn das Wort schon in einer Abhör-Stelle steht.
+  Pro Buch ist audio/aussprache-<stimme>.txt die Korrekturliste (Regeln + «# deutsch:»), von Hand in ein nächstes Buch kopierbar.
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.
 
 ## Offen / Ideen
