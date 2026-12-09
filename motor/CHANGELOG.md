@@ -17,7 +17,12 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - ▶ Satz spricht zuverlässig mit Korrektur: Wort und Satz laufen nacheinander, ungespeicherte Entscheide gelten zuerst.
 - Nach 💾 vertont die Seite die geänderten Kapitel im Hintergrund neu (nur F0, gratis; bei S0 im Menü hb → vp),
   danach lädt sie sich neu. Tab schliessen wartet, bis das Vertonen fertig ist. Log: audio/vertonen-hintergrund.log
-- Der graue ▸ vor jedem Absatz fällt weg (Doppelklick macht dasselbe).
+- **Ein Player, ein Klick:** Klick auf ein Wort spielt den ganzen Satz (mit Korrektur neu, sonst der alte Ton genau
+  dieses Satzes, hält am Satzende) und öffnet das Popup. Das Wort oben im Popup antippen = nur das Wort.
+- Schwebender Knopf ⏯ rechts (und Leertaste) = Pause/weiter, immer am selben Ort; nach einem Satz liest ⏯ im Kapitel weiter.
+  Darunter steht «alter Ton» (rot) oder «neu» (grün). Alles läuft im selben Player unten (mit Zeit).
+- Popup schlanker (ohne ▶ und ▶ Satz), kein Doppelklick und kein ▸ mehr; ▶ in der Liste, ↓ und → spielen ebenfalls den Satz.
+- Tastatur: ␣ Pause/weiter · s Satz nochmals · → nächste Stelle · ↵ passt · e ✎
 
 ## 3.9.28 (Dezember 2026) – Hörprüfung: Satz mit Korrekturen hören
 - Hörprüfung: **▶ Satz** im Popup (Taste `s`) spricht den ganzen Satz frisch – mit der Aussprache-Liste und den noch

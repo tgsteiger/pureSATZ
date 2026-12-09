@@ -105,6 +105,8 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   naechste() unterscheidet nr|j), ✓ passt = «# deutsch:», kein Eintrag, wenn das Wort schon in einer Abhör-Stelle steht.
   V4: h3[data-neu] = Regeln neuer als der Ton → korrigiert(w) spielt Satz neu statt alter Ton; AZURE_SPERRE (Lock) für /hoeren + /satz;
   V5: /speichern startet nachvertonen() (hoerbuch.py vertonen, nur F0), /stand pollt, Server wartet am Ende auf den Lauf.
+  A1–A7/K1: ein Player (sp) für alten Ton (altSpielen mit Stopp am Satzende via satzBereich) und neu (neuSpielen = Blob);
+  #pp ⏯ = toggle(), nach neuem Satz weiter bei altW; Klick auf Wort = satzSpielen + Popup, b.wort im Popup = /hoeren.
   Pro Buch ist audio/aussprache-<stimme>.txt die Korrekturliste (Regeln + «# deutsch:»), von Hand in ein nächstes Buch kopierbar.
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.
 
