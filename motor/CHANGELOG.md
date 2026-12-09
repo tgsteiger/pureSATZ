@@ -6,6 +6,7 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 ## 3.9.37 (Dezember 2026) – Hörprüfung: wo bin ich? · «8ung» als ein Wort
 - Oben läuft beim Scrollen eine graue Zeile mit: Kapitel (K12), Titel, «Kapitel 12 / 40» und Balken; vor jedem Kapiteltitel ein kleines K-Schild.
 - Ziffern direkt vor Buchstaben gehören zum Wort («8ung», «4000er»): anklickbar als Ganzes, Aussprache-Regel z. B. «8ung = Achtung».
+- Zahlen sind in der Hörprüfung anklickbar (49, 7+7, 1995): ✎ z. B. «49 = neunundvierzigsten», anhören mit s.
 - Webadressen werden vorgelesen: «thomasgsteiger.ch/buch» → «thomasgsteiger Punkt c h Schrägstrich buch» (www und Endung buchstabiert).
 - Zeilenumbruch im Absatz ohne Satzzeichen (Liedzeilen, Gedichte) = kurze Pause beim Vorlesen (Komma nur im Hörtext).
 - Rechts unter ▶ zwei Knöpfe «✓ passt» (wie ↵) und «→ weiter» (wie →); erledigte Stellen bleiben grün markiert.

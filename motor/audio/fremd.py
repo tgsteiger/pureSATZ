@@ -297,11 +297,23 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
             if w in wl:
                 return f'<span class="w c {wl[w]}"{zeit}>{html.escape(w)}</span>'
             return f'<span class="w"{zeit}>{html.escape(w)}</span>'
+        def zahlen(stueck, start, i):                              # 3.9.37 (Z2): Zahlen anklickbar (zählen nicht als Wort)
+            def z(mm):
+                k = mm.group(0)
+                zeit = (f' data-t="{ts[min(i, len(ts) - 1)]}"' if ts else f' data-p="{(start + mm.start()) / max(len(text), 1):.4f}"')
+                if k in regeln:
+                    return f'<span class="w r" data-regel="{html.escape(orig(regeln[k]))}" title="{html.escape(regeln[k])}"{zeit}>{k}</span>'
+                return f'<span class="w"{zeit}>{k}</span>'
+            teile_, p_ = [], 0
+            for mm in re.finditer(r"\d+(?:[.,:/]\d+)*", stueck):
+                teile_ += [html.escape(stueck[p_:mm.start()]), z(mm)]
+                p_ = mm.end()
+            return "".join(teile_ + [html.escape(stueck[p_:])])
         teile, pos = [], 0
         for i, m in enumerate(WORT.finditer(text)):
-            teile += [html.escape(text[pos:m.start()]), span(m, i)]
+            teile += [zahlen(text[pos:m.start()], pos, i), span(m, i)]
             pos = m.end()
-        return "".join(teile + [html.escape(text[pos:])]).replace("\n", "<br>")
+        return "".join(teile + [zahlen(text[pos:], pos, len(ts or []) - 1)]).replace("\n", "<br>")
     def kapitel_html(n, t):
         mp3 = os.path.join(ordner, n + ".mp3") if ordner else ""
         ts = zeiten(n, t, ordner) if mp3 and os.path.exists(mp3) else None
