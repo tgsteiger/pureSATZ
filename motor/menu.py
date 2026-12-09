@@ -824,8 +824,8 @@ def hoerbuch_schritt(H, audio, hb):
         lauf(hb + ["fremd", "server"])
         if not any(os.path.getmtime(f) > seit for f in glob.glob(os.path.join(audio, "aussprache*.txt"))):
             return False
-        return frage(f" Korrekturen gespeichert – jetzt vertonen + prüfen (vp, {H.stufe_jetzt()}, nur geänderte Kapitel)? [J/n]: ").lower() \
-            not in ("n", "nein", "z", "q")
+        print(" ✓ Korrekturen gespeichert – in den Ton kommen sie im Schlusslauf (4), wenn du mit der Hörprüfung durch bist.")
+        return False                                  # 3.9.37 (S): kein Vertonen nach jeder Hörprüfung
     if k == "p":
         print(" Probe: liest audio/probe.txt vor und spielt sie ab (neue Datei probe-….mp3).")
         print(f" Stimme – Enter = {name} (eingestellt) · {andere} = {fav[andere]} · l = alle Stimmen zeigen · z = zurück")
@@ -915,7 +915,7 @@ def hoerbuch_schritt(H, audio, hb):
             lauf(hb + ["verkauf"])
     elif k == "u":
         print(" Hörprüfung im Browser: Klick auf ein Wort = Satz hören + korrigieren · ⏯ / Leertaste = Pause.")
-        print(" 💾 speichert in die Wortliste und vertont gleich neu (F0). Fertig: Tab schliessen.")
+        print(" 💾 speichert in die Wortliste (anhören mit s) · in den Ton: Schlusslauf 4. Fertig: Tab schliessen.")
         if hoerpruefung():
             while g_lauf(""):
                 pass
