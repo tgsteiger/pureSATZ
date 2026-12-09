@@ -3,6 +3,9 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.32 (Dezember 2026) – release.sh: eine Frage mit Ziffern
+- `sh release.sh` fragt nur noch einmal: 1 übernehmen (↵) · 2 Selbsttest, dann übernehmen · 3 nur Selbsttest · 0 abbrechen.
+
 ## 3.9.31 (Dezember 2026) – Hörbuch-Menü: Stand und Erklärung je Schritt
 - Weg 1–4 mit Zeichen: ✓ erledigt · ▶ hier weiter (↵) · ○ später, dazu der Stand (53 Kapitel · 3 warten · 231 offen ·
   zuletzt 05.12.) und grau in einer Zeile, was der Schritt macht.

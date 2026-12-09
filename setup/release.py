@@ -52,15 +52,15 @@ def main():
     print(f"\npureSATZ {alt} → {version}" + ("   ⚠ Version nicht erhöht: Bücher werden nicht aktualisiert" if version == alt else ""))
     print("\n".join(eintrag).strip())
     print("\nGeändert:\n  " + "\n  ".join(dateien))
-    if not ja("\nÜbernehmen? (empfohlen: ↵)", True):
+    print("\n  1  übernehmen (ohne Selbsttest)   ← ↵\n  2  Selbsttest, dann übernehmen\n  3  nur Selbsttest\n  0  abbrechen")
+    try:                                                # 3.9.32: eine Frage mit Ziffern statt zwei Ja/Nein
+        wahl = input(" Wahl [↵ = 1]: ").strip() or "1"
+    except EOFError:
+        wahl = "1"
+    if wahl not in ("1", "2", "3"):
         print("Nichts gemacht.")
         return
-
-    leicht = all(d in LEICHT or d.startswith(("_backup/", "docs/")) for d in dateien)
-    if leicht:                                          # immer fragen, nur die Empfehlung (↵) ändert sich
-        testen = ja("Nur Menü/Hilfe/Texte geändert – Selbsttest? (empfohlen: ↵ = überspringen)", False)
-    else:
-        testen = ja("Motor geändert – Selbsttest? (empfohlen: ↵ = testen)", True)
+    testen = wahl in ("2", "3")
     if not testen:
         print("Selbsttest übersprungen.")
     else:
@@ -74,12 +74,15 @@ def main():
         if r.returncode or not any("SELBSTTEST IN ORDNUNG" in z for z in zeilen):
             print("\n".join(zeilen[-20:]))
             print(f"\n✗ Selbsttest nicht in Ordnung. Ganzer Bericht: {log}")
-            if not ja("Trotzdem hochladen? Nur bei kleinen Fehlern (empfohlen: ↵ = nein)", False):   # 3.8.1
+            if wahl == "3" or not ja("Trotzdem hochladen? Nur bei kleinen Fehlern (empfohlen: ↵ = nein)", False):   # 3.8.1
                 print("Nichts hochgeladen.")
                 sys.exit(1)
             print("⚠ Wird trotz Fehler im Selbsttest hochgeladen – bitte bald beheben.")
         else:
             print("✓ " + zeilen[-1])
+    if wahl == "3":
+        print("Nur Selbsttest – nichts übernommen. Übernehmen: sh release.sh → 1")
+        return
 
     subprocess.run([sys.executable, os.path.join("motor", "hilfe.py")], cwd=HIER)   # hilfe.html + hilfe-ki.md neu
     titel = next((z[2:].strip() for z in eintrag if z.startswith("- ")), "")
