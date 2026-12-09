@@ -15,6 +15,8 @@ def sprachen(text, haupt, rate, stimme=""):
     Teil in dieser Sprache (ab 2.72.4); lang bleibt direkt unter voice, wie Azure es verlangt.
     <lang> nur bei Multilingual-Stimmen (ab 2.74) – andere sprechen das Wort einfach in ihrer Sprache."""
     mehr = not stimme or "multilingual" in stimme.lower()
+    text = re.sub(r"\{ipa:\s*([^{}|]+?)\s*(?:\|\s*([^{}]+?))?\s*\}",   # 3.9.37 (L): {ipa: la ˈbambələ|La Bambele} = Lautschrift
+                  lambda m: '<phoneme alphabet="ipa" ph="%s">%s</phoneme>' % (m.group(1).replace('"', ''), m.group(2) or "x"), text)
     teile = re.split(r"\{([a-z]{2}(?:-[A-Z]{2})?):\s*([^{}]+?)\s*\}", text)    # Text, Code, Wort, Text, …
     aus = []
     for i in range(0, len(teile), 3):

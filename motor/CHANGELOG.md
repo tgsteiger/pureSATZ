@@ -8,6 +8,7 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - Ziffern direkt vor Buchstaben gehören zum Wort («8ung», «4000er»): anklickbar als Ganzes, Aussprache-Regel z. B. «8ung = Achtung».
 - Zahlen sind in der Hörprüfung anklickbar (49, 7+7, 1995): ✎ z. B. «49 = neunundvierzigsten», anhören mit s.
 - Webadressen werden vorgelesen: «thomasgsteiger.ch/buch» → «thomasgsteiger Punkt c h Schrägstrich buch» (www und Endung buchstabiert).
+- Lautschrift in der Wortliste: {ipa: la ˈbambələ|La Bambele} – Aussprache Laut für Laut (Azure <phoneme>), für Namen/Titel, die sonst nicht klappen.
 - Aussprache: Text in {en: …} wird von späteren Regeln nicht mehr verändert; Webadressen erst nach den eigenen Regeln; «Vier., » → «Vier.»;
   ganze Zeilen als Regel möglich (Liedtitel), lange Zeilen-Regeln markieren nicht mehr jedes «und» in der Hörprüfung.
 - Zeilenumbruch im Absatz ohne Satzzeichen (Liedzeilen, Gedichte) = kurze Pause beim Vorlesen (Komma nur im Hörtext).

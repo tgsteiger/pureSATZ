@@ -25,7 +25,7 @@ def web(m):
     return " Punkt ".join(teile) + "".join(" Schrägstrich " + x for x in pfad.split("/") if x)
 
 
-SPRACHTEIL = re.compile(r"(\{[a-z]{2}(?:-[A-Z]{2})?:[^{}]*\})")
+SPRACHTEIL = re.compile(r"(\{[a-z]{2,3}(?:-[A-Z]{2})?:[^{}]*\})")   # auch {ipa: …}
 KLASSEN = {"alpha": r"^\W\d_", "digit": r"\d", "alnum": r"^\W_", "space": r"\s", "upper": "A-ZÄÖÜ",
            "lower": "a-zäöüß", "punct": r"!-/:-@\[-`{-~", "blank": r" \t"}
 
