@@ -645,7 +645,7 @@ button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 <button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f ab-fremd" data-f="fremd">fremd <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
 · <button class="s b-fr" data-s="fr">fr <span class="z"></span></button><button class="s b-en" data-s="en">en <span class="z"></span></button><button class="s b-es" data-s="es">es <span class="z"></span></button><button class="s b-it" data-s="it">it <span class="z"></span></button>
 · <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button>
-<small title="Tastatur">Klick auf ein Wort = Satz hören · ␣ Pause/weiter · s Satz nochmals · → weiter · ↵ passt · e ✎</small></div>
+<small title="Tastatur">Klick auf ein Wort = ab hier bis Satzende · ␣ Pause/weiter · s Satz nochmals · → weiter · ↵ passt · e ✎</small></div>
 <h1>Hörprüfung</h1>
 <small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → hw</b>, die guten nach «KLINGEN GUT» schieben.
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="w d">deutsch lassen</span></small>
@@ -741,9 +741,9 @@ function satzBereich(w){const p=w.closest('p');if(!p)return null;const h=p.previ
   else if(n.nodeType===1&&n.classList.contains('w')){gr.push(erst||/[.!?…]["»”’')]*(\s|$)|\n/.test(zw));ws.push(n);zw='';erst=false}
   else if(n.nodeType===3&&!(n.parentElement&&n.parentElement.classList.contains('w')))zw+=n.textContent}
  const i=ws.indexOf(w);if(i<0)return null;let a=i;while(a>0&&!gr[a])a--;let e=i+1;while(e<ws.length&&!gr[e])e++;return{k,a:ws[a],n:ws[e]||null}}
-function satzSpielen(w){if(!w)return;letztesWort=w;const b=satzBereich(w);if(!b)return;   // 3.9.29 (A3): Korrektur im Satz → neu, sonst alter Ton genau dieser Satz
+function satzSpielen(w){if(!w)return;letztesWort=w;const b=satzBereich(w);if(!b)return;   // 3.9.29 (A3) · 3.9.34: ab dem Wort bis Satzende – Korrektur darin → neu, sonst alter Ton
  if(korrigiert(w)){satzHoeren(w);return}
- if(b.k)altSpielen(b.k,()=>zeitVon(b.a)-.15,b.n?()=>zeitVon(b.n)-.05:null)}
+ if(b.k)altSpielen(b.k,()=>zeitVon(w)-.15,b.n?()=>zeitVon(b.n)-.05:null)}   // 3.9.34: ab dem angeklickten Wort
 // 3.9.33 (G2): grün = gespeichert, aber noch nicht im Ton (verschwindet nach dem Neu-Vertonen)
 document.querySelectorAll('.buch h3[data-neu]').forEach(h=>{let neu=[];try{neu=JSON.parse(h.dataset.neu)}catch(e){}if(!neu.length)return;
  const w_=new Set(neu.flatMap(o=>o.toLowerCase().split(/[^\p{L}\p{N}'’-]+/u).filter(Boolean)));
@@ -751,10 +751,10 @@ document.querySelectorAll('.buch h3[data-neu]').forEach(h=>{let neu=[];try{neu=J
 // 3.9.29 (V3): ▸ vor jedem Absatz entfernt – Klick auf ein Wort spielt den Satz
 // 3.9.26 (S1–S3): ganzen Satz frisch sprechen – mit Aussprache-Liste und ungespeicherten Entscheiden
 let letztesWort=null;
-function satzVon(w){const p=w.closest('p');let txt='',pos=-1;const tw=document.createTreeWalker(p,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
+function satzVon(w,ab=true){const p=w.closest('p');/* 3.9.34: ab = erst ab diesem Wort */let txt='',pos=-1;const tw=document.createTreeWalker(p,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
  for(let n=tw.nextNode();n;n=tw.nextNode()){if(n===w)pos=txt.length;if(n.nodeName==='BR')txt+='\n';
   else if(n.nodeType===3&&!(n.parentElement&&n.parentElement.classList.contains('ab-hier')))txt+=n.textContent}
- if(pos<0)return w.textContent;let a=pos;while(a>0&&!(/[.!?…]/.test(txt[a-1])&&/\s/.test(txt[a]||' '))&&txt[a-1]!=='\n')a--;
+ if(pos<0)return w.textContent;let a=pos;while(!ab&&a>0&&!(/[.!?…]/.test(txt[a-1])&&/\s/.test(txt[a]||' '))&&txt[a-1]!=='\n')a--;
  let e=pos;while(e<txt.length&&txt[e]!=='\n'&&!(/[.!?…]/.test(txt[e])&&/\s/.test(txt[e+1]||' ')))e++;return txt.slice(a,e+1).replace(/\s+/g,' ').trim()}
 async function satzHoeren(w){if(!w||!SERVER)return;const m=document.getElementById('meldung'),t=satzVon(w);sp.pause();
  const sb=satzBereich(w);if(sb&&sb.k){altK=sb.k;altW=sb.n}

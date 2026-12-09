@@ -3,6 +3,10 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 3.9.34 (Dezember 2026) – Hörprüfung: ab dem angeklickten Wort
+- Klick auf ein Wort spielt ab diesem Wort bis zum Satzende (alter Ton oder neu) – weiter vorne klicken = mehr hören,
+  auf das letzte Wort = nur dieses Wort.
+
 ## 3.9.33 (Dezember 2026) – Hörprüfung: orange = noch speichern, grün = gespeichert
 - Korrigierte, aber noch nicht gespeicherte Wörter sind orange umrandet (im Text und in der Liste).
 - Nach 💾 grün umrandet, bis das Kapitel neu vertont ist – dann ist das Wort fertig und das Grün verschwindet.
