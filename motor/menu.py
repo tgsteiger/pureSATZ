@@ -698,7 +698,7 @@ def hoerbuch_schritt(H, audio, hb):
     k_ = kopf("Hörbuch", f"{name} · {c.get('AZURE_RATE', '')} · {c.get('MP3_KBIT', '128')} kbit · {um.capitalize()} · {st}")
     i_ = k_.rfind(f" {st} ")                          # erst nach dem Ausrichten färben (Farbcodes haben keine Breite)
     print("\n" + (k_[:i_ + 1] + FETT(st) + k_[i_ + 1 + len(st):] if FARBIG and i_ > 0 else k_))
-    # 3.9.30 (M1–M4): Einrichtung nur solange nötig, dann der Weg 1–4 mit Empfehlung (↵), alles andere unter «m mehr»
+    # 3.9.30 (M1–M4): Einrichtung nur solange nötig, dann der Weg 1–5 mit Empfehlung (↵), alles andere unter «m mehr»
     e_ = einrichtung(H, audio, c)
     texte_ = bool(glob.glob(os.path.join(audio, "txt-md", "*.txt")))
     try:
@@ -716,7 +716,7 @@ def hoerbuch_schritt(H, audio, hb):
             print(f"  {(GRUEN('✓') if ok_ else ROT('○'))} {FETT(t_)}{' ' * (4 - len(t_))}{txt_}"
                   + (GRUEN("   ← empfohlen") if t_ == next((x for x, o, _ in e_ if not o), None) else ""))
     empf = next((t_ for t_, ok_, _ in e_ if not ok_), None) or \
-        ("1" if not texte_ else "2" if warten or not mp3_ else "3" if offen else "4")
+        ("1" if not texte_ else "2" if not mp3_ else "3" if offen else "4" if warten else "5")   # 3.9.37: Weg 1–5
     # 3.9.31: je Schritt Stand (✓ erledigt · ▶ hier weiter · ○ später) und grau, was passiert
     datum = lambda muster: (lambda l: time.strftime("%d.%m.", time.localtime(max(map(os.path.getmtime, l)))) if l else "")(
         glob.glob(os.path.join(audio, muster)))
@@ -724,11 +724,13 @@ def hoerbuch_schritt(H, audio, hb):
     zip_ = datum(os.path.join("verkauf", "*Hoerbuch*.zip"))
     weg = [("1", "Texte aus dem Buch", f"{n_kap} Kapitel · {datum(os.path.join('txt-md', '*.txt'))}" if texte_ else "noch keine",
             texte_, "holt die Kapitel aus dem Buch – nur Geändertes; nach Buch-Änderungen wieder"),
-           ("2", "vertonen + prüfen", ROT(f"{warten} Kapitel warten") if warten else ("alles vertont" if mp3_ else "noch nicht"),
-            mp3_ and not warten, f"spricht die Kapitel ({st} {'gratis' if st == 'F0' else 'bezahlt'}) und hört sie ab – nur Geändertes"),
+           ("2", "vertonen + prüfen", "alles vertont" if mp3_ else "noch nicht",
+            mp3_, f"erster Ton: spricht die Kapitel ({st} {'gratis' if st == 'F0' else 'bezahlt'}) und hört sie ab"),
            ("3", "Hörprüfung", f"{offen} Stellen offen" if offen else ("keine offen" if mp3_ else "nach 2"),
-            mp3_ and not offen and not warten, "im Browser: anhören, falsche Wörter korrigieren, 💾 = neu vertonen"),
-           ("4", "Verkauf (S0, bezahlt)", f"zuletzt {zip_}" if zip_ else "noch nicht", False,
+            mp3_ and not offen, "im Browser: anhören (s), falsche Wörter korrigieren, 💾 – so oft du willst"),
+           ("4", "Schlusslauf", ROT(f"{warten} Kapitel warten") if warten else ("nichts wartet" if mp3_ else "nach 3"),
+            mp3_ and not warten, "alle gespeicherten Korrekturen auf einmal neu vertonen + abhören – danach wieder 3"),
+           ("5", "Verkauf (S0, bezahlt)", f"zuletzt {zip_}" if zip_ else "noch nicht", False,
             "Endfassung mit S0 · Pakete · Hörprobe · hochladen – fragt vorher, kostet")]
     print(" " + GRAU("── Hörbuch: der Weg ") + GRAU("─" * 41))
     for t_, titel, stand, fertig, was in weg:
@@ -760,7 +762,7 @@ def hoerbuch_schritt(H, audio, hb):
         k = frage(" Wahl: ").lower().strip()
         if not k:
             return True
-    k = {"1": "t", "2": "g", "3": "u", "4": "d",                                                              # 3.9.30: Weg 1–4
+    k = {"1": "t", "2": "g", "3": "u", "4": "g", "5": "d",                                                    # 3.9.37: Weg 1–5
          "hp": "p", "hw": "w", "hk": "b", "hu": "u", "vf": "v", "vp": "g", "vk": "k", "vt": "t", "va": "a",   # 3.9.22:
          "pa": "f", "pr": "r", "pl": "l", "pb": "n", "fs": "x", "sv": "d", "ei": "e", "az": "s"}.get(k, k)  # alte Tasten gehen weiter
     if k == "wl":
