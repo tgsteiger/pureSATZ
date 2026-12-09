@@ -611,7 +611,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 {{FARBEN}}
 #pp{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:9;text-align:center;width:110px}
 #pp-k{width:64px;height:64px;border-radius:50%;font-size:26px;background:var(--gold);color:#fff;border:none;box-shadow:0 4px 14px #0004;cursor:pointer}
-#pp .pp-b{display:block;width:100%;margin:6px 0 0;font-size:13px} mark.ab.weg:not(.aus){background:#2e7d3218!important;border-bottom:2px solid #2e7d32!important}   /* 3.9.37 (P) */
+#pop .anz{opacity:.7} #pp .pp-b{display:block;width:100%;margin:6px 0 0;font-size:13px} mark.ab.weg:not(.aus){background:#2e7d3218!important;border-bottom:2px solid #2e7d32!important}   /* 3.9.37 (P) */
 #pp-was{display:block;margin-top:6px;font-size:12px;line-height:1.3} #pp-was.alt{color:#b0302a} #pp-was.neu{color:#2e7d32;font-weight:bold}
 #pop .pop-sp{margin-top:8px;background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold}
 #pop b.wort{cursor:pointer} #pop b.wort:hover{color:var(--gold)}
@@ -711,8 +711,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
 const pop=document.getElementById('pop');
 pop.addEventListener('click',e=>{if(e.target.closest('b.wort'))hoeren(pop.dataset.o)});   // 3.9.29 (K1): Wort oben = nur das Wort
 let popArgs=null;
+let buchText=null;function stellen(o){   // 3.9.37 (N): wie viele Stellen eine Regel trifft
+ buchText=buchText||document.querySelector('.buch').textContent;
+ const n=(buchText.match(new RegExp('(^|[^\\p{L}\\p{N}])'+o.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','giu'))||[]).length;
+ return n>1?'gilt für alle '+n+' Stellen im Buch':n===1?'gilt für 1 Stelle im Buch':'kommt im Buch nicht vor'}
 function oeffnen(o,x,y,nr){popArgs=[o,x,y,nr];pop.dataset.o=o;const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
- pop.innerHTML=(SERVER?'<b class="wort" title="nur das Wort hören (mit Korrektur)">▶ ':'<b>')+o.replace(/</g,'&lt;')+'</b>'+(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+knoepfe(o,!!REGELN[o])+(tr&&SERVER?' <button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle">✓ passt</button>':'')
+ pop.innerHTML=(SERVER?'<b class="wort" title="nur das Wort hören (mit Korrektur)">▶ ':'<b>')+o.replace(/</g,'&lt;')+'</b>'+(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small><br>':'')+knoepfe(o,!!REGELN[o])+(tr&&SERVER?' <button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle">✓ passt</button>':'')
  +(SERVER&&Object.keys(ent).length?'<br><button class="pop-sp" onclick="speichern()" title="alle Änderungen in die Wortliste – danach wird neu vertont">💾 '+Object.keys(ent).length+(Object.keys(ent).length===1?' Änderung':' Änderungen')+' speichern</button>':'');/* 3.9.35 */pop.style.left=Math.min(x,innerWidth-370)+'px';pop.style.top=(y+14)+'px';pop.style.display='block'}
 document.querySelector('.buch').addEventListener('mouseup',e=>{if(e.detail>1)return;const s=getSelection().toString().trim().replace(/\s+/g,' ');
  if(s&&s.includes(' ')){oeffnen(s,e.pageX,e.pageY);return}const w=e.target.closest('.w'),mk=e.target.closest('mark.ab:not(.weg)');letztesWort=w;

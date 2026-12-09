@@ -9,6 +9,7 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - Webadressen werden vorgelesen: «thomasgsteiger.ch/buch» → «thomasgsteiger Punkt c h Schrägstrich buch» (www und Endung buchstabiert).
 - Zeilenumbruch im Absatz ohne Satzzeichen (Liedzeilen, Gedichte) = kurze Pause beim Vorlesen (Komma nur im Hörtext).
 - Rechts unter ▶ zwei Knöpfe «✓ passt» (wie ↵) und «→ weiter» (wie →); erledigte Stellen bleiben grün markiert.
+- Popup zeigt unter der Regel, wie viele Stellen sie trifft («gilt für alle 8 Stellen im Buch») – jede Korrektur gilt fürs ganze Buch.
 
 ## 3.9.36 (Dezember 2026) – Hörprüfung: Aussprache-Liste zum Durchhören
 - «Schon in der Aussprache-Liste»: Klick auf einen Eintrag = anhören + bearbeiten (gleiches Popup wie im Text, mit 💾),
