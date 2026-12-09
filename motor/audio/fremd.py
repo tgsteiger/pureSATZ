@@ -346,8 +346,9 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
                      f'.w[data-e="{l}"]{{background:{c}55;border-bottom:3px solid {c}}}'
                      for l, (_, _, c) in SPRACHEN.items())
     legende = " ".join(f'<span class="w c {l}">{n}</span>' for l, (_, n, _) in SPRACHEN.items())
-    bestehend = "".join(f'<li data-o="{html.escape(orig(z))}" data-regel="1"><code>{html.escape(z)}</code> '
-                        f'<span class="knoepfe"></span></li>' for z in sorted(regeln.values(), key=str.lower))
+    bestehend = "".join(f'<li data-o="{html.escape(orig(z))}" data-regel="1"><span class="rg" title="anhören + bearbeiten">'   # 3.9.36 (L1, L2)
+                        f'<code>{html.escape(z)}</code></span> <button class="rg-sp" title="zur Stelle im Text – nochmals = nächste"></button></li>'
+                        for z in sorted(regeln.values(), key=str.lower))
     regeln_js = json.dumps({orig(z): z for z in regeln.values()}, ensure_ascii=False).replace("</", "<\\/")
     return SEITE.replace("{{FARBEN}}", farben).replace("{{LEGENDE}}", legende).replace("{{HINWEIS}}", html.escape(hinweis)) \
         .replace("{{ZEILEN}}", zeilen or '<tr><td colspan="4">Keine neuen Kandidaten – im Text unten jedes Wort anklickbar.</td></tr>') \
@@ -636,6 +637,9 @@ mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{displa
 #ab tr.e-offen td:first-child{box-shadow:inset 4px 0 0 #e67e22}
 .jetzt{outline:2px solid var(--gold);outline-offset:1px;font-weight:600}
 button.play{font-size:12px;margin-left:8px;vertical-align:1px} li .knoepfe{margin-left:6px}
+#rg{list-style:none;padding-left:0} #rg li{margin:2px 0} #rg .rg{cursor:pointer} #rg .rg:hover code{color:var(--gold)}
+#rg li.e-offen code{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px} .rg-sp{font-size:12px;margin-left:6px}
+.rg-sp.leer{opacity:.4} #rg-such{margin:6px 0;padding:4px 8px;width:min(320px,80vw)} .w.rg-ziel{outline:3px solid var(--gold);outline-offset:2px}
 .buch p{margin:0 0 6px} mark.ab{background:#e67e2244;border-bottom:2px solid #e67e22;color:inherit;border-radius:3px}
 .ab-anders{--ab:#d63031} .ab-fehlt{--ab:#8e44ad} .ab-unsicher{--ab:#e67e22} .ab-pause{--ab:#0984e3} .ab-fremd{--ab:#8d6e63}
 mark.ab[class*="ab-"]{background:color-mix(in srgb,var(--ab) 25%,transparent);border-bottom:3px solid var(--ab)}
@@ -656,7 +660,9 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="
 <table id="ab">{{AB_ZEILEN}}</table>
 <h2>Im Text – jedes Wort anklickbar, mehrere Wörter: mit der Maus markieren</h2>
 <div class="buch">{{BUCH}}</div>
-<h2>Schon in der Aussprache-Liste</h2><ul>{{BESTEHEND}}</ul>
+<h2>Schon in der Aussprache-Liste</h2>
+<small>Klick auf einen Eintrag = anhören + bearbeiten · ×N = zur Stelle im Text</small><br>
+<input id="rg-such" placeholder="suchen …" autocomplete="off"><ul id="rg">{{BESTEHEND}}</ul>
 <div id="pp"><button id="pp-k" onclick="toggle()" title="Pause / weiter (Leertaste)">▶</button><small id="pp-was"></small></div>
 <div id="pop"></div>
 <div id="leiste"><span id="zahl">Noch nichts entschieden.</span>
@@ -670,7 +676,7 @@ function knoepfe(o,regel){const k=['fr','en','es','it'].map(l=>`<button class="b
  +'<button data-a="p" title="eigene Aussprache">✎</button><button data-a="d" title="deutsch lassen">✗ deutsch</button>'
  +(regel?'<button data-a="l" title="Regel aus der Aussprache-Liste löschen">🗑</button>':'')+'<button data-a="x" title="Entscheid entfernen">–</button>';
  return k}
-document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>{tr.querySelector('.knoepfe').innerHTML=knoepfe(tr.dataset.o,!!tr.dataset.regel)});
+document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>{const k_=tr.querySelector('.knoepfe');if(k_)k_.innerHTML=knoepfe(tr.dataset.o,!!tr.dataset.regel)});
 function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');
  const p=prompt('Aussprache für «'+o+'» (z. B. Scha-le · Pause: Wort. [pause] Wort):',ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);if(!p)return;ent[o]={a,p}}else ent[o]={a};zeigen();if(SERVER&&'p fr en es it'.split(' ').includes(a)){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}}   // 3.9.29 (V2)
 function wortFuer(o){const passt=x=>x&&o.toLowerCase().includes(x.textContent.toLowerCase());if(passt(letztesWort))return letztesWort;
@@ -751,6 +757,16 @@ function satzSpielen(w){if(!w)return;letztesWort=w;const b=satzBereich(w);if(!b)
 document.querySelectorAll('.buch h3[data-neu]').forEach(h=>{let neu=[];try{neu=JSON.parse(h.dataset.neu)}catch(e){}if(!neu.length)return;
  const w_=new Set(neu.flatMap(o=>o.toLowerCase().split(/[^\p{L}\p{N}'’-]+/u).filter(Boolean)));
  const p=h.nextElementSibling;if(p)p.querySelectorAll('.w').forEach(w=>{if(w_.has(w.textContent.toLowerCase()))w.classList.add('gespeichert')})});
+// 3.9.36 (L1–L4): Aussprache-Liste – Klick = anhören + Popup, ×N = zur Stelle im Text, Suchfeld
+document.querySelectorAll('#rg li').forEach(li=>{const o=li.dataset.o,erst=o.toLowerCase().split(/\s+/)[0];
+ const st=[...document.querySelectorAll('.buch .w')].filter(w=>(w.dataset.regel||'').toLowerCase()===o.toLowerCase()&&w.textContent.toLowerCase()===erst);
+ const b=li.querySelector('.rg-sp');b.textContent=st.length?'×'+st.length+' im Buch':'nicht im Buch';b.classList.toggle('leer',!st.length);
+ li.querySelector('.rg').onclick=e=>{if(SERVER)hoeren(o);oeffnen(o,e.pageX,e.pageY)};
+ b.onclick=()=>{if(!st.length)return;const i=((+b.dataset.i||0)%st.length)+1,w=st[i-1];b.dataset.i=i;b.textContent='▶ '+i+'/'+st.length;
+  document.querySelectorAll('.w.rg-ziel').forEach(x=>x.classList.remove('rg-ziel'));w.classList.add('rg-ziel');
+  w.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;satzSpielen(w)}});
+document.getElementById('rg-such').oninput=e=>{const q=e.target.value.trim().toLowerCase();
+ document.querySelectorAll('#rg li').forEach(li=>li.style.display=!q||li.textContent.toLowerCase().includes(q)?'':'none')};
 // 3.9.29 (V3): ▸ vor jedem Absatz entfernt – Klick auf ein Wort spielt den Satz
 // 3.9.26 (S1–S3): ganzen Satz frisch sprechen – mit Aussprache-Liste und ungespeicherten Entscheiden
 let letztesWort=null;
