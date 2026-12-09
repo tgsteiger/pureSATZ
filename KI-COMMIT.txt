@@ -24,3 +24,4 @@ pureSATZ 3.9.31: Hörbuch-Menü zeigt je Schritt ✓/▶/○, Stand und grau, wa
 pureSATZ 3.9.32: release.sh = eine Frage (1 übernehmen ↵ · 2 Selbsttest + übernehmen · 3 nur Selbsttest · 0 abbrechen)
 pureSATZ 3.9.33: Hörprüfung – orange umrandet = noch speichern, grün = gespeichert und wartet auf neuen Ton
 pureSATZ 3.9.34: Hörprüfung – Klick auf ein Wort spielt ab diesem Wort bis Satzende
+pureSATZ 3.9.35: Hörprüfung – Popup bleibt nach Korrektur offen und hat 💾 speichern
