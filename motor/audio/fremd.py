@@ -734,6 +734,10 @@ function oeffnen(o,x,y,nr){popArgs=[o,x,y,nr];pop.dataset.o=o;const tr=nr&&docum
 document.querySelector('.buch').addEventListener('mouseup',e=>{if(e.detail>1)return;const s=getSelection().toString().trim().replace(/\s+/g,' ');
  if(s&&s.includes(' ')){oeffnen(s,e.pageX,e.pageY);return}const w=e.target.closest('.w'),mk=e.target.closest('mark.ab:not(.weg)');letztesWort=w;
  if(w){oeffnen(w.dataset.regel||w.textContent,e.pageX,e.pageY,mk&&mk.dataset.nr);if(mk)akt=mk;satzSpielen(w)}});   // 3.9.29 (K1): Klick = Satz + Popup
+document.querySelector('.buch').addEventListener('dblclick',e=>{const w=e.target.closest('.w');if(!w)return;   // 3.9.37: Doppelklick = nur dieses Wort
+ getSelection().removeAllRanges();letztesWort=w;if(korrigiert(w)){hoeren(w.dataset.regel||w.textContent);return}
+ const b=satzBereich(w);if(!b||!b.k)return;const ws=[...w.closest('p').querySelectorAll('.w')],n=ws[ws.indexOf(w)+1];
+ altSpielen(b.k,()=>zeitVon(w)-.08,n?()=>zeitVon(n)-.02:null)});
 // Mithören: ▶ beim Kapitel – das gesprochene Wort leuchtet, die letzten verblassen über SPUR Sekunden
 const SPUR=20,sp=document.getElementById('spieler');let woerter=[],zeiten=[],an=new Set(),gescrollt=0;
 addEventListener('wheel',()=>gescrollt=Date.now());addEventListener('touchmove',()=>gescrollt=Date.now());
