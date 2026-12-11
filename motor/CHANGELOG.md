@@ -43,6 +43,7 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
   · nach 💾 bleibt die Seite am gleichen Ort, die Station zeigt dasselbe Wort.
 - Eigene Marken «⚑ meine»: ⚑ in der Station (Wort/Satz) und «⚑ merken» beim Kapitel, «→ ⚑ meine N» springt durch, nochmals ⚑ = erledigt;
   gespeichert in audio/hoerpruefung-merken.txt, gemerkte Kapitel oben in der Übersicht, oben «⚑ N».
+- Kopfzeile: «☰ Kapitel» (oder Klick auf «K20 · Name», Taste k) = Sprungliste aller Kapitel mit ⚑/✓/offen · «☰ Wortliste» springt zur Aussprache-Liste.
 - → weiter: zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
 - Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
 

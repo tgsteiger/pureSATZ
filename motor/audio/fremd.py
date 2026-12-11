@@ -735,13 +735,13 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #leiste{position:fixed;left:0;right:0;bottom:0;background:var(--box);border-top:3px solid var(--gold);padding:8px 16px;box-shadow:0 -4px 12px #0003}
 #leiste pre{margin:4px 0;max-height:70px;overflow:auto;font-size:12px}
 tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{color:#b0302a;font-size:12px;font-weight:normal}
-#oben{position:fixed;left:0;right:0;top:0;z-index:8;background:var(--box);border-bottom:3px solid var(--gold);padding:6px 16px;box-shadow:0 4px 12px #0002;font-size:14px}
+#oben{position:fixed;left:0;right:0;top:0;z-index:10;background:var(--box);border-bottom:3px solid var(--gold);padding:6px 16px;box-shadow:0 4px 12px #0002;font-size:14px}
 #oben b{color:var(--gold);margin-right:8px} #oben button.f{border-color:var(--ab,var(--gold))} #oben button.f.aus{opacity:.35;text-decoration:line-through}
 #oben button.s.an{background:var(--gold);color:#fff} #oben button.s.leer{display:none} #oben .s .z{font-weight:bold}
 .mal{font-weight:bold;color:var(--gold);margin-left:6px} #ab tr.dupl{display:none!important}
 #oben .f .z{font-weight:bold;color:var(--ab,var(--gold))} #ab tr.weg{display:none} mark.ab.aus,mark.ab.weg{background:none;border-bottom:none}
 mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{display:block;margin:2px 0 4px;color:var(--ab)} #pop .pop-zeile{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0} #pop button.klein{font-size:12px;padding:1px 7px} .w.merk{background:#8e44ad2e;border-bottom:3px solid #8e44ad;border-radius:3px} .w.merk::before{content:'⚑';font-size:10px;color:#8e44ad;vertical-align:super} #pop .merk-kn.an,.buch h3[data-merk] .kap-merk{background:#8e44ad;color:#fff;border-color:#8e44ad} button.kap-merk{font-size:12px;margin-left:6px;vertical-align:1px} #pop .alle-ok{background:#2e7d321f;border-color:#2e7d32;color:#2e7d32;font-weight:bold}
-#kap-liste{margin:8px 0} #kap-inhalt{columns:2;column-gap:24px;font-size:13px} .kz{display:flex;gap:8px;align-items:center;break-inside:avoid;padding:1px 0} .kz a{flex:1;color:inherit} .kz span{color:#b0302a;font-size:12px} .kz.ok a{color:#2e7d32} .kz button{font-size:11px;padding:0 6px} .kz.ok button{background:#2e7d32;color:#fff;border-color:#2e7d32} #pop .teile button.teil{font-size:13px} #pop .teile button.teil i{font-style:normal;font-size:11px;color:var(--gold);font-weight:bold} #pop .teile button.gewaehlt{outline:2px solid var(--gold);background:#b98b2e22} #pop .teile small{opacity:.7} .pop-feld .ok.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} .pop-feld .ok:not(.offen){opacity:.55} .pop-feld input.offen{outline:2px solid var(--gold)} .pop-feld{display:flex;flex-wrap:wrap;gap:4px;align-items:center} .pop-feld input{flex:1;min-width:180px;padding:4px 6px;font-size:15px} .pop-feld small{flex-basis:100%;opacity:.7}
+#kap-liste{margin:8px 0} #kap-sprung{max-height:60vh;overflow:auto;columns:2;column-gap:24px;font-size:13px;padding:6px 0;border-top:1px solid var(--line)} #wo{cursor:pointer} #kap-inhalt{columns:2;column-gap:24px;font-size:13px} .kz{display:flex;gap:8px;align-items:center;break-inside:avoid;padding:1px 0} .kz a{flex:1;color:inherit} .kz span{color:#b0302a;font-size:12px} .kz.ok a{color:#2e7d32} .kz button{font-size:11px;padding:0 6px} .kz.ok button{background:#2e7d32;color:#fff;border-color:#2e7d32} #pop .teile button.teil{font-size:13px} #pop .teile button.teil i{font-style:normal;font-size:11px;color:var(--gold);font-weight:bold} #pop .teile button.gewaehlt{outline:2px solid var(--gold);background:#b98b2e22} #pop .teile small{opacity:.7} .pop-feld .ok.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} .pop-feld .ok:not(.offen){opacity:.55} .pop-feld input.offen{outline:2px solid var(--gold)} .pop-feld{display:flex;flex-wrap:wrap;gap:4px;align-items:center} .pop-feld input{flex:1;min-width:180px;padding:4px 6px;font-size:15px} .pop-feld small{flex-basis:100%;opacity:.7}
 #sp.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} #zahl.offen{color:#b0302a;font-weight:bold} #zahl.gut{color:#2e7d32;font-weight:bold}
 #hoert.alt{color:#b0302a;font-weight:bold} #hoert.neu{color:#2e7d32;font-weight:bold}
 #leiste audio{height:30px;vertical-align:middle;width:min(420px,60vw)} #hoert{font-size:13px;opacity:.8}
@@ -768,8 +768,8 @@ button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 <div id="oben"><b>Hörprüfung</b> <span id="offen"></span> ·
 <button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f ab-fremd" data-f="fremd">fremd <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
 · <button class="s b-fr" data-s="fr">fr <span class="z"></span></button><button class="s b-en" data-s="en">en <span class="z"></span></button><button class="s b-es" data-s="es">es <span class="z"></span></button><button class="s b-it" data-s="it">it <span class="z"></span></button>
-· <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button>
-<div id="wo"></div>
+· <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button><button onclick="kapSprung()" title="zu einem Kapitel springen (Taste k)">☰ Kapitel</button><button onclick="oben(document.getElementById('rg-such'))" title="zur Aussprache-Liste">☰ Wortliste</button>
+<div id="wo"></div><div id="kap-sprung" style="display:none"></div>
 <small title="Tastatur">Klick auf ein Wort = ab hier bis Satzende · ␣ Pause/weiter · s Satz nochmals · → weiter · ↵ passt · e ✎</small></div>
 <h1>Hörprüfung</h1>
 <small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → hw</b>, die guten nach «KLINGEN GUT» schieben.
@@ -1059,9 +1059,12 @@ function fortschritt(){const f=document.getElementById('wo-fort');if(!f)return; 
  const hs=document.querySelectorAll('.buch h3[data-kap]'),g=document.querySelectorAll('.buch h3[data-ok]').length,p=Math.round(g*100/Math.max(1,hs.length));
  const mn=document.querySelectorAll('.buch .w.merk, .buch h3[data-merk]').length;
  f.innerHTML='<span>'+g+' / '+hs.length+' Kapitel geprüft · '+OFFEN+' offen'+(mn?' · ⚑ '+mn:'')+'</span><span class="bal"><i style="width:'+p+'%;background:#2e7d32"></i></span><span>'+p+' %</span>'}
-function kapListe(){const d=document.getElementById('kap-liste');if(!d||!d.open)return;   // 4.1 (U): Kapitel-Übersicht
- const hs=[...document.querySelectorAll('.buch h3[data-kap]')];
- document.getElementById('kap-inhalt').innerHTML=hs.map((h,i)=>[h,i]).sort((a,b)=>(b[0].dataset.merk?1:0)-(a[0].dataset.merk?1:0)).map(([h,i])=>{const p=h.nextElementSibling;
+function kapListe(){const d=document.getElementById('kap-liste'),sp=document.getElementById('kap-sprung');   // 4.1 (U, J): Kapitel-Übersicht und Sprungliste oben
+ if(sp&&sp.style.display!=='none')sp.innerHTML=kapZeilen();if(d&&d.open)document.getElementById('kap-inhalt').innerHTML=kapZeilen()}
+function oben(el){if(!el)return;scrollTo({top:el.getBoundingClientRect().top+scrollY-document.getElementById('oben').offsetHeight-12,behavior:'smooth'})}   // 4.1: unter die Kopfzeile, nicht dahinter
+function kapSprung(){const sp=document.getElementById('kap-sprung');const auf=sp.style.display==='none';sp.style.display=auf?'':'none';if(auf)sp.innerHTML=kapZeilen()}
+function kapZeilen(){const hs=[...document.querySelectorAll('.buch h3[data-kap]')];
+ return hs.map((h,i)=>[h,i]).sort((a,b)=>(b[0].dataset.merk?1:0)-(a[0].dataset.merk?1:0)).map(([h,i])=>{const p=h.nextElementSibling;
   const n=new Set([...(p?p.querySelectorAll('mark.ab:not(.weg)'):[])].filter(m=>!erledigt(zeileVon(m))).map(m=>m.dataset.nr)).size;
   return '<div class="kz'+(h.dataset.ok?' ok':'')+'"><a href="#" data-k="'+i+'">'+(h.dataset.merk?'⚑ ':'')+'K'+(i+1)+' · '+esc(h.dataset.kap)+'</a><span>'+(n?n+' offen':'')+'</span><button data-kok="'+i+'">'+(h.dataset.ok?'✓ geprüft':'✓ passt')+'</button></div>'}).join('')}
 function weiterNur(art,sprache){aus=new Set(art?ARTEN.filter(a=>a!==art):['korr']);spr=sprache||null;filtern();naechste()}   // 4.1 (N, F): ohne Angabe = alle zeigen
@@ -1076,6 +1079,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e
  else if(e.key==='Enter'&&tr){e.preventDefault();passt(tr,true)}
  else if(e.key===' '){e.preventDefault();toggle()}   // 3.9.29 (A7): Leertaste = Pause/weiter
  else if(e.key==='e'&&(pop.dataset.o||tr)){e.preventDefault();setzen(pop.dataset.o||tr.dataset.o,'p')}
+ else if(e.key==='k'){e.preventDefault();kapSprung()}   // 4.1 (J): Kapitel-Sprungliste
  else if(e.key==='n'){e.preventDefault();naechsterSatz()}   // 4.1 (N): nächster Satz
  else if(e.key==='s'&&(akt||letztesWort)){e.preventDefault();satzSpielen(letztesWort||akt.querySelector('.w')||akt)}});   // 4.1: s = der zuletzt gespielte Satz
 let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
@@ -1120,9 +1124,11 @@ document.querySelectorAll('button.pr-ok').forEach(b=>b.onclick=()=>{ent[b.datase
  document.getElementById('meldung').textContent=' ✓ '+b.dataset.o+' übernommen – 💾 speichern'});
 // 4.1 (K, A): ✓ Kapitel passt – offene Stellen des Kapitels auf passt, Kapitel als geprüft merken (nochmals = wieder offen)
 document.getElementById('kap-liste').addEventListener('toggle',kapListe);
-document.getElementById('kap-inhalt').addEventListener('click',e=>{const a=e.target.closest('a[data-k]'),b=e.target.closest('button[data-kok]');const hs=document.querySelectorAll('.buch h3[data-kap]');
- if(a){e.preventDefault();hs[+a.dataset.k].scrollIntoView({block:'start',behavior:'smooth'});gescrollt=Date.now()+9000}
- if(b)kapitelPasst(hs[+b.dataset.kok])});
+const kapKlick=e=>{const a=e.target.closest('a[data-k]'),b=e.target.closest('button[data-kok]');const hs=document.querySelectorAll('.buch h3[data-kap]');
+ if(a){e.preventDefault();document.getElementById('kap-sprung').style.display='none';oben(hs[+a.dataset.k]);gescrollt=Date.now()+9000}
+ if(b)kapitelPasst(hs[+b.dataset.kok]);if(a)document.getElementById('kap-sprung').style.display='none'};
+document.getElementById('kap-inhalt').addEventListener('click',kapKlick);document.getElementById('kap-sprung').addEventListener('click',kapKlick);
+document.getElementById('wo').addEventListener('click',kapSprung);   // Klick auf «K20 · Name» oben = Sprungliste
 // 4.1 (M): eigene Marken «⚑ muss ich noch machen»
 const wortKey=w=>{const p=w.closest('p'),h=p&&p.previousElementSibling;return h&&h.dataset.kap?'W|'+h.dataset.kap+'|'+[...p.querySelectorAll('.w')].indexOf(w)+'|'+w.textContent:null};
 (()=>{for(const k of MERK){const t=k.split('|');const h=[...document.querySelectorAll('.buch h3[data-kap]')].find(x=>x.dataset.kap===t[1]);if(!h)continue;
