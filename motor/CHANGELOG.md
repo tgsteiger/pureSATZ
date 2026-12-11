@@ -28,6 +28,8 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - «⏭ Satz» / Taste n = nächsten Satz abspielen · ✎-Feld zeigt das Wort («✎ Dancefloor:») und wandert nicht mit – beim Wortwechsel wird Getipptes
   automatisch als Entscheid übernommen (orange, mit – zurücknehmbar).
 - Station: obere Reihe ▶ neu · ✎ · ✓ passt · → weiter · ⏭ Satz (✎ und Taste e für jedes gewählte Wort), Einklapp-Dreieck grösser.
+- Fix: ein Wort gilt nur als Teil einer Wortgruppen-Regel («Trance Healing»), wenn die ganze Gruppe dort steht – «Trance» allein ist wieder eigenes Wort.
+- Station: «↶ zurück» steht beim Entscheid (statt «–» unten), «🗑 Regel löschen» bei der gespeicherten Regel; Sprachen + IPA in einer Reihe.
 - → weiter: zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
 - Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
 

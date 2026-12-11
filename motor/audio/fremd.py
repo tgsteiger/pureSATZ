@@ -290,9 +290,12 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         for x in ab)
     vorschlag_js = json.dumps({x["o"]: x["v"] for x in ab if x.get("v")}, ensure_ascii=False).replace("</", "<\\/")
     wl = {x: l for g, l in kand.items() for x in WORT.findall(g)}      # Wörter in Kandidaten (auch in Gruppen)
-    in_regel = {x.lower(): z for o, z in regeln.items() if " " in o and len(WORT.findall(o)) <= 4 for x in WORT.findall(o)}   # 3.9.37: lange Zeilen-Regeln nicht auf jedes «und»   # «Trance Healing = …»
+    gruppen = [z for o, z in regeln.items() if " " in o and len(WORT.findall(o)) <= 4]   # 3.9.37: lange Zeilen-Regeln nicht auf jedes «und»
+    # 4.1: ein Wort gehört nur dann zur Wortgruppe («Trance Healing»), wenn die ganze Gruppe an dieser Stelle steht – «Trance» allein bleibt «Trance»
     orig = lambda z: re.match(r"^ *(.*[^ ]) *= *", z).group(1)                               # Original einer Regel
     def markieren(text, ts, flag=None):
+        in_gruppe = [(mm.start(), mm.end(), z) for z in gruppen
+                     for mm in re.finditer(r"(?<!\w)%s(?!\w)" % re.escape(orig(z)), text, re.I)]
         def span(m, i):
             if flag and i in flag:                                 # 3.9.9: Stelle aus dem Abhören (hb → hk)
                 f_ = flag.pop(i)
@@ -303,8 +306,8 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         def span0(m, i):
             w = m.group(0); k = w.lower()
             zeit = (f' data-t="{ts[i]}"' if ts else f' data-p="{m.start() / max(len(text), 1):.4f}"')
-            if k in regeln or k in in_regel:
-                titel = regeln.get(k) or in_regel[k]
+            titel = regeln.get(k) or next((z for a, e, z in in_gruppe if a <= m.start() < e), None)
+            if titel:
                 return (f'<span class="w r" data-regel="{html.escape(orig(titel))}" title="{html.escape(titel)}"{zeit}>'
                         f'{html.escape(w)}</span>')
             if k in deutsch:
@@ -721,7 +724,7 @@ tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{
 #oben button.s.an{background:var(--gold);color:#fff} #oben button.s.leer{display:none} #oben .s .z{font-weight:bold}
 .mal{font-weight:bold;color:var(--gold);margin-left:6px} #ab tr.dupl{display:none!important}
 #oben .f .z{font-weight:bold;color:var(--ab,var(--gold))} #ab tr.weg{display:none} mark.ab.aus,mark.ab.weg{background:none;border-bottom:none}
-mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{display:block;margin:2px 0 4px;color:var(--ab)} .pop-feld{display:flex;flex-wrap:wrap;gap:4px;align-items:center} .pop-feld input{flex:1;min-width:180px;padding:4px 6px;font-size:15px} .pop-feld small{flex-basis:100%;opacity:.7}
+mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{display:block;margin:2px 0 4px;color:var(--ab)} #pop .pop-zeile{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0} #pop button.klein{font-size:12px;padding:1px 7px} .pop-feld{display:flex;flex-wrap:wrap;gap:4px;align-items:center} .pop-feld input{flex:1;min-width:180px;padding:4px 6px;font-size:15px} .pop-feld small{flex-basis:100%;opacity:.7}
 #sp.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} #zahl.offen{color:#b0302a;font-weight:bold} #zahl.gut{color:#2e7d32;font-weight:bold}
 #hoert.alt{color:#b0302a;font-weight:bold} #hoert.neu{color:#2e7d32;font-weight:bold}
 #leiste audio{height:30px;vertical-align:middle;width:min(420px,60vw)} #hoert{font-size:13px;opacity:.8}
@@ -781,9 +784,7 @@ const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHL
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:a==='i'?o+' = {ipa: '+p+'|'+o+'}':o+' = {'+a+': '+o+'}'}   // 3.9.37 (L): i = Lautschrift
 function sprachKn(){return `<button class="b-de" data-a="d" title="Standard (${STD}) – so lassen, nicht mehr vorschlagen">${STD}</button>`   // 4.0 (S T)
  +[['fr','fr'],['en','en'],['es-MX','es'],['it','it']].filter(([l])=>l!==STD).map(([l,c])=>`<button class="b-${c}" data-a="${l}" title="${l==='es-MX'?'spanisch (Lateinamerika)':l}">${l}</button>`).join('')}
-function selberKn(regel){return '<button data-a="i" title="Lautschrift (IPA): Laut für Laut, z. B. la ˈbambɛlɛ">IPA</button>'
- +(regel?'<button data-a="l" title="Regel aus der Aussprache-Liste löschen">🗑</button>':'')}
-const zurueckKn='<button data-a="x" title="Entscheid zurücknehmen – das Wort kann wieder vorgeschlagen werden">–</button>';
+function selberKn(){return '<button data-a="i" title="Lautschrift (IPA): Laut für Laut, z. B. la ˈbambɛlɛ">IPA</button>'}   // 4.1 (Z): 🗑 und ↶ stehen jetzt bei Regel bzw. Entscheid
 async function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');   // 4.0 (F): Textfeld im Popup statt prompt()
  feld(o,a,ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);return}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
  feld(o,a,ent[o]&&ent[o].a==='i'?ent[o].p:m?m[1].trim():o.toLowerCase());return}else ent[o]={a};zeigen();
@@ -855,10 +856,11 @@ function oeffnen(o,nr){const f0=pop.querySelector('.pop-feld');if(f0&&f0.dataset
  document.getElementById('pop-ok').innerHTML=(SERVER?'<button class="neu-hoeren" onclick="neuHoeren()" title="so klingt es nach dem Schlusslauf: Satz frisch gesprochen mit allen Korrekturen (Taste s)">▶ neu</button>':'')   // 4.1 (G)
   +'<button data-a="p" title="eigene Aussprache schreiben (Taste e)">✎</button>'   // 4.1 (O): ✎ oben zwischen neu und passt
   +(tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="der neue Ton passt – Stelle erledigt, weiter zur nächsten (↵)">✓ passt</button>':'');
- document.getElementById('pop-kn').innerHTML='<div class="pop-z">'+sprachKn()+'</div><div class="pop-z">'+selberKn(!!REGELN[o])+'<span class="rechts">'+zurueckKn+'</span></div>';
+ document.getElementById('pop-kn').innerHTML='<div class="pop-z">'+sprachKn()+selberKn()+'</div>';   // 4.1 (Z): Sprachen + IPA in einer Reihe
  pop.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('an',!!ent[o]&&ent[o].a===b.dataset.a));   // gewählter Entscheid leuchtet
  document.querySelectorAll('#ab tr.aktiv').forEach(x=>x.classList.remove('aktiv'));const tz=tr&&((gruppe[tr.dataset.g]||[tr])[0]);if(tz)tz.classList.add('aktiv');   // 4.1 (H): Zeile der Stelle
- document.getElementById('pop-wort').innerHTML=(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small>':'')}
+ document.getElementById('pop-wort').innerHTML=(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<div class="pop-zeile"><small style="color:var(--gold)">→ '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><button class="klein" data-a="x" title="diesen Entscheid zurücknehmen (noch nicht gespeichert)">↶ zurück</button></div>':'')   // 4.1 (Z)
+  +(REGELN[o]?'<div class="pop-zeile"><small>'+REGELN[o].replace(/</g,'&lt;')+'</small>'+(ent[o]&&ent[o].a==='l'?'':'<button class="klein" data-a="l" title="diese gespeicherte Regel aus der Wortliste löschen (wirkt nach 💾, mit ↶ zurücknehmbar)">🗑 Regel löschen</button>')+'</div>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small>':'')}
 pop.addEventListener('mousedown',e=>{if(!e.target.closest('.pop-kopf')||e.target.closest('button'))return;e.preventDefault();   // 4.0 (V): am Kopf ziehen
  const r=pop.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,x0=e.clientX,y0=e.clientY;let zieh=false;
  const mv=ev=>{if(!zieh&&Math.abs(ev.clientX-x0)+Math.abs(ev.clientY-y0)<4)return;zieh=true;popPos={x:ev.clientX-dx,y:ev.clientY-dy};platz(popPos.x,popPos.y)};
