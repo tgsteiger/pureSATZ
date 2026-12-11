@@ -702,7 +702,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #pop.zu .pop-inhalt{display:none} #pop.zu .pop-kopf{margin-bottom:-8px;border-bottom:none} #pop.leer #pop-kn{display:none}
 #pop #zahl{font-size:13px;margin-right:6px} #pop #sp{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold}
 #pop #meldung{display:block;font-size:12px;margin-top:4px;opacity:.85} #pop .wort{cursor:pointer} #pop .wort:hover{color:var(--gold)}
-#pop button[data-a="okt"]{font-weight:bold}
+#pop button[data-a="okt"],#pop .neu-hoeren{font-weight:bold;background:#2e7d321f;border-color:#2e7d32;color:#2e7d32}   /* 4.1 (G): grün = neuer Ton */
 #pop{position:fixed;top:90px;right:20px;z-index:9;width:380px;max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);overflow:auto;box-sizing:border-box;
  background:var(--box);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;padding:8px}   /* 4.1 (S): Station, immer offen */
 #pop b{display:block;margin-bottom:4px}
@@ -788,6 +788,7 @@ async function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=
  feld(o,a,ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);return}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
  feld(o,a,ent[o]&&ent[o].a==='i'?ent[o].p:m?m[1].trim():o.toLowerCase());return}else ent[o]={a};zeigen();
  if(pop.dataset.o===o&&popArgs)oeffnen(...popArgs);if(SERVER&&'p i fr en es es-MX it'.split(' ').includes(a)){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}}   // 3.9.29 (V2)
+function neuHoeren(){const o=pop.dataset.o,w=(letztesWort&&o&&o.toLowerCase().includes(letztesWort.textContent.toLowerCase())&&letztesWort)||wortFuer(o);w?satzHoeren(w):hoeren(o)}   // 4.1 (G): grüner Ton
 function feld(o,a,wert){   // 4.0 (F) · 4.1 (F W): Eingabe in der Station – ↵ = übernehmen + Satz hören, ⇧↵ = nur das Wort, Feld bleibt offen · Esc = fertig
  if(pop.dataset.o!==o)oeffnen(o);pop.classList.remove('zu');
  const alt=pop.querySelector('.pop-feld');if(alt)alt.remove();const d=document.createElement('div');d.className='pop-z pop-feld';
@@ -844,7 +845,8 @@ const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function oeffnen(o,nr){popArgs=[o,nr];if(nr){try{localStorage.setItem('hp-wo',nr)}catch(e){}}   // 4.1 (S)
  pop.dataset.o=o;pop.classList.remove('leer','zu');const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
  document.getElementById('pop-titel').innerHTML=SERVER?'<span class="wort" title="nur das Wort hören (mit Korrektur)">▶ '+esc(o)+'</span>':esc(o);
- document.getElementById('pop-ok').innerHTML=tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle (↵)">✓ passt</button>':'';
+ document.getElementById('pop-ok').innerHTML=(SERVER?'<button class="neu-hoeren" onclick="neuHoeren()" title="so klingt es nach dem Schlusslauf: Satz frisch gesprochen mit allen Korrekturen (Taste s)">▶ neu</button>':'')   // 4.1 (G)
+  +(tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="der neue Ton passt – Stelle erledigt, weiter zur nächsten (↵)">✓ passt</button>':'');
  document.getElementById('pop-kn').innerHTML='<div class="pop-z">'+sprachKn()+'</div><div class="pop-z">'+selberKn(!!REGELN[o])+'<span class="rechts">'+zurueckKn+'</span></div>';
  pop.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('an',!!ent[o]&&ent[o].a===b.dataset.a));   // gewählter Entscheid leuchtet
  document.querySelectorAll('#ab tr.aktiv').forEach(x=>x.classList.remove('aktiv'));const tz=tr&&((gruppe[tr.dataset.g]||[tr])[0]);if(tz)tz.classList.add('aktiv');   // 4.1 (H): Zeile der Stelle
