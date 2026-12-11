@@ -272,7 +272,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         + (f'<small class="ab-korr">✎ korrigiert → {html.escape(korr(x))} · ▶ rechts = neu · wartet auf den Schlusslauf (hb → 4)</small>'
            if korr(x) else f'<small class="ab-tipp">{tipp[x["art"]]}</small>')
         + (f'<br><small>Regel: {html.escape(x["regel"])}</small>' if x.get("regel") else "") +
-        f'</td><td class="knoepfe"></td><td>{ok_knopf}</td></tr>'
+        f'</td><td>{ok_knopf}</td></tr>'
         for x in ab)
     vorschlag_js = json.dumps({x["o"]: x["v"] for x in ab if x.get("v")}, ensure_ascii=False).replace("</", "<\\/")
     wl = {x: l for g, l in kand.items() for x in WORT.findall(g)}      # Wörter in Kandidaten (auch in Gruppen)
@@ -352,11 +352,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         f'<td><button class="fr-play" title="springt zur Stelle im Text und spielt ab – nochmals = nächste Stelle">▶ {zaehl.get(w, 0)}×</button></td>'
         f'<td><span class="ab-art ab-fremd">fremd</span></td>'
         f'<td>«{html.escape(w)}» · {SPRACHEN[l][1]}?<br><small class="ab-tipp">falsch gesprochen → {l} oder ✎ · klingt gut → ✓ passt (= deutsch lassen)</small></td>'
-        f'<td class="knoepfe"></td><td>{ok_knopf}</td></tr>' for w, l in fremd_l)
-    zeilen = "".join(
-        f'<tr data-o="{html.escape(w)}"><td><span class="w c {l}">{html.escape(w)}</span></td>'
-        f'<td>{SPRACHEN[l][1]}</td><td>{zaehl.get(w, 0)}×</td><td class="knoepfe"></td></tr>'
-        for w, l in sorted(kand.items(), key=lambda x: (x[1], x[0].lower())))
+        f'<td>{ok_knopf}</td></tr>' for w, l in fremd_l)
     buch = "".join(kapitel_html(n, t) for n, t in kapitel)
     farben = "".join(f".{l}{{background:{c}22;border-bottom:2px solid {c}}} .b-{l}{{border-color:{c};color:{c}}}"
                      f'.w[data-e="{l}"]{{background:{c}55;border-bottom:3px solid {c}}}'
@@ -368,9 +364,8 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
     regeln_js = json.dumps({orig(z): z for z in regeln.values()}, ensure_ascii=False).replace("</", "<\\/")
     proben = proben_html()                                 # 4.0 (P): audio/probe*.txt im Browser anhören
     return SEITE.replace("{{FARBEN}}", farben).replace("{{LEGENDE}}", legende).replace("{{HINWEIS}}", html.escape(hinweis)) \
-        .replace("{{ZEILEN}}", zeilen or '<tr><td colspan="4">Keine neuen Kandidaten – im Text unten jedes Wort anklickbar.</td></tr>') \
         .replace("{{BUCH}}", buch).replace("{{PROBEN}}", proben).replace("{{BESTEHEND}}", bestehend).replace("{{DATEI}}", html.escape(os.path.basename(aussprache_datei()))) \
-        .replace("{{SERVER}}", "true" if server else "false").replace("{{STANDARD}}", STANDARD).replace("{{ANZAHL}}", str(len(kand))) \
+        .replace("{{SERVER}}", "true" if server else "false").replace("{{STANDARD}}", STANDARD) \
         .replace("{{REGELN}}", regeln_js).replace("{{VORSCHLAG}}", vorschlag_js).replace("{{AB_ANZAHL}}", str(len(ab) + len(fremd_l))) \
         .replace("{{AB_ZEILEN}}", ab_zeilen or '<tr><td>Noch nichts abgehört oder alles passt – Menü hb → hk (abhören).</td></tr>')
 
@@ -439,6 +434,14 @@ AZURE_SPERRE = threading.Lock()                            # 3.9.29 (K1): Wort u
 JOB = {"p": None, "nochmal": False, "fertig": 0.0, "info": ""}   # 3.9.29 (V5): Nach-Vertonen im Hintergrund
 
 
+def _vertonen_starten(*kuerzel):
+    """hoerbuch.py vertonen [Kürzel] im Hintergrund – Ausgabe in audio/vertonen-hintergrund.log (job_stand liest sie)."""
+    JOB["nochmal"], JOB["info"] = False, ""
+    log = open(os.path.join(DATEN, "vertonen-hintergrund.log"), "w", encoding="utf-8")
+    JOB["p"] = subprocess.Popen([sys.executable, os.path.join(DIR, "hoerbuch.py"), "vertonen", *kuerzel], stdin=subprocess.DEVNULL,
+                                stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUNBUFFERED="1"))
+
+
 def nachvertonen():
     """3.9.29 (V5): nach 💾 die geänderten Kapitel neu vertonen – nur bei F0 (gratis); läuft schon eins: danach nochmals."""
     if konf().get("AZURE_STUFE", "F0").upper() == "S0":
@@ -447,10 +450,7 @@ def nachvertonen():
     if JOB["p"] and JOB["p"].poll() is None:
         JOB["nochmal"] = True
         return
-    JOB["nochmal"], JOB["info"] = False, ""
-    log = open(os.path.join(DATEN, "vertonen-hintergrund.log"), "w", encoding="utf-8")
-    JOB["p"] = subprocess.Popen([sys.executable, os.path.join(DIR, "hoerbuch.py"), "vertonen"], stdin=subprocess.DEVNULL,
-                                stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUNBUFFERED="1"))
+    _vertonen_starten()
 
 
 def kapitel_neu(kap):
@@ -462,10 +462,7 @@ def kapitel_neu(kap):
     code = re.sub(r"\D", "", kap.split("_", 1)[0])
     if not code:
         return {"fehler": f"kein Kürzel in «{kap}»"}
-    JOB["nochmal"], JOB["info"] = False, ""
-    log = open(os.path.join(DATEN, "vertonen-hintergrund.log"), "w", encoding="utf-8")
-    JOB["p"] = subprocess.Popen([sys.executable, os.path.join(DIR, "hoerbuch.py"), "vertonen", code], stdin=subprocess.DEVNULL,
-                                stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUNBUFFERED="1"))
+    _vertonen_starten(code)
     return {"ok": True}
 
 
@@ -499,52 +496,41 @@ def satz(text, extra):
         return _satz(text, extra)
 
 
-def _hoeren(o, zeile):
-    """Nur den Entscheid sprechen (3.9.16 – das Original kennt man vom Anhören), ohne die Aussprache-Liste → MP3-Bytes."""
-    m = re.match(r"^ *(.*[^ ]) *= *(.*[^ ]) *$", zeile)
-    ersatz = m.group(2) if m else o
-    open(os.path.join(DATEN, "_fremd-hoeren.txt"), "w", encoding="utf-8").write(f"{ersatz}\n")
-    open(os.path.join(DATEN, "_fremd-leer.txt"), "w", encoding="utf-8").write("")
-    for alt in glob.glob(os.path.join(DATEN, "_fremd-hoeren-*.mp3")):
+def _azure(text, regeln):
+    """Text frisch sprechen (probe-azure.py, gleiche Regeln/Pausen wie das Kapitel) → MP3-Bytes. regeln = Zeilen der Aussprache-Liste."""
+    pf = lambda n: os.path.join(DATEN, n)
+    open(pf("_fremd-regeln.txt"), "w", encoding="utf-8").write("\n".join(regeln) + "\n")
+    open(pf("_fremd-hoeren.txt"), "w", encoding="utf-8").write(text + "\n")
+    for alt in glob.glob(pf("_fremd-hoeren-*.mp3")):
         os.remove(alt)
-    r = subprocess.run([sys.executable, os.path.join(DIR, "probe-azure.py"), "_fremd-hoeren.txt"], cwd=DATEN,
-                       capture_output=True, text=True, env=dict(os.environ, PROBE_REGELN="_fremd-leer.txt", AUDIO_DIR=DATEN))
-    mp3 = glob.glob(os.path.join(DATEN, "_fremd-hoeren-*.mp3"))
-    if not mp3:
+    r = subprocess.run([sys.executable, os.path.join(DIR, "probe-azure.py"), "_fremd-hoeren.txt"], cwd=DATEN, capture_output=True,
+                       text=True, env=dict(os.environ, PROBE_REGELN="_fremd-regeln.txt", AUDIO_DIR=DATEN))
+    mp3 = glob.glob(pf("_fremd-hoeren-*.mp3"))
+    daten = open(mp3[0], "rb").read() if mp3 else None
+    for f in mp3 + [pf("_fremd-hoeren.txt"), pf("_fremd-regeln.txt")]:
+        os.path.exists(f) and os.remove(f)
+    if daten is None:
         aus = r.stdout + r.stderr
         raise RuntimeError("Azure-Paket fehlt – im Menü hb → c" if "No module named 'azure" in aus else
                            "Azure-Schlüssel fehlt – hb → az" if "AZURE_SPEECH_KEY fehlt" in aus else aus.strip()[-300:] or "keine MP3")
-    daten = open(mp3[0], "rb").read()
-    for f in mp3 + [os.path.join(DATEN, "_fremd-hoeren.txt"), os.path.join(DATEN, "_fremd-leer.txt")]:
-        os.remove(f)
     return daten
 
 
+def _hoeren(o, zeile):
+    """Nur den Entscheid sprechen (3.9.16 – das Original kennt man vom Anhören), ohne die Aussprache-Liste."""
+    m = re.match(r"^ *(.*[^ ]) *= *(.*[^ ]) *$", zeile)
+    return _azure(m.group(2) if m else o, [])
+
+
 def _satz(text, extra):
-    """3.9.26 (S1): einen Satz frisch sprechen – mit der Aussprache-Liste und den noch nicht gespeicherten Entscheiden."""
+    """3.9.26 (S1): einen Satz frisch sprechen – mit der Aussprache-Liste und den noch nicht gespeicherten Entscheiden (zuerst, 3.9.29 K2).
+    4.0 (V): Zeilenenden bleiben (kurze Pause wie im Kapitel)."""
     teil = lambda z: re.match(r"^ *(.*[^ ]) *= *(.*[^ ]) *$", z)
     p = aussprache_datei()
     basis = open(p, encoding="utf-8").read().splitlines() if os.path.exists(p) else []
     neu_o = {teil(z).group(1).lower() for z in extra if teil(z)}
-    zeilen = list(extra) + [z for z in basis if not teil(z) or teil(z).group(1).lower() not in neu_o]   # 3.9.29 (K2): zuerst
-    open(os.path.join(DATEN, "_fremd-satz-regeln.txt"), "w", encoding="utf-8").write("\n".join(zeilen) + "\n")
-    open(os.path.join(DATEN, "_fremd-hoeren.txt"), "w", encoding="utf-8").write(   # 4.0 (V): Zeilenenden bleiben (kurze Pause wie im Kapitel)
-        "\n".join(" ".join(z.split()) for z in text.splitlines() if z.strip()) + "\n")
-    for alt in glob.glob(os.path.join(DATEN, "_fremd-hoeren-*.mp3")):
-        os.remove(alt)
-    r = subprocess.run([sys.executable, os.path.join(DIR, "probe-azure.py"), "_fremd-hoeren.txt"], cwd=DATEN, capture_output=True,
-                       text=True, env=dict(os.environ, PROBE_REGELN="_fremd-satz-regeln.txt", AUDIO_DIR=DATEN))
-    mp3 = glob.glob(os.path.join(DATEN, "_fremd-hoeren-*.mp3"))
-    weg_ = [os.path.join(DATEN, n) for n in ("_fremd-hoeren.txt", "_fremd-satz-regeln.txt")]
-    if not mp3:
-        for f in weg_:
-            os.path.exists(f) and os.remove(f)
-        aus = r.stdout + r.stderr
-        raise RuntimeError("Azure-Schlüssel fehlt – hb → az" if "AZURE_SPEECH_KEY fehlt" in aus else aus.strip()[-300:] or "keine MP3")
-    daten = open(mp3[0], "rb").read()
-    for f in mp3 + weg_:
-        os.path.exists(f) and os.remove(f)
-    return daten
+    zeilen = list(extra) + [z for z in basis if not teil(z) or teil(z).group(1).lower() not in neu_o]
+    return _azure("\n".join(" ".join(z.split()) for z in text.splitlines() if z.strip()), zeilen)
 
 
 def server():
@@ -670,15 +656,14 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 .r{border-bottom:2px dotted #888}   /* 4.0 (D2): «deutsch lassen» = normal, ohne Markierung */
 .entschieden{outline:2px solid var(--gold);outline-offset:1px}
 {{FARBEN}}
-#pp{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:9;text-align:center;width:110px}
-#pp-k{width:64px;height:64px;border-radius:50%;font-size:26px;background:var(--gold);color:#fff;border:none;box-shadow:0 4px 14px #0004;cursor:pointer}
-#pop .anz{opacity:.7} #pp .pp-b{display:block;width:100%;margin:6px 0 0;font-size:13px} mark.ab.weg:not(.aus){background:#2e7d3218!important;border-bottom:2px solid #2e7d32!important}   /* 3.9.37 (P) */
-#pp-was{display:block;margin-top:6px;font-size:12px;line-height:1.3} #pp-was.alt{color:#b0302a} #pp-was.neu{color:#2e7d32;font-weight:bold}
-#pop .pop-sp{margin-top:8px;background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold}
-#pop button[data-a="okt"]{font-weight:bold} #pop .pop-pp{font-size:15px;min-width:38px} #pop b.wort{cursor:pointer} #pop b.wort:hover{color:var(--gold)}
-#pop{position:absolute;display:none;z-index:9;background:var(--box);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;padding:8px;max-width:360px}
+#pop .anz{opacity:.7} mark.ab.weg:not(.aus){background:#2e7d3218!important;border-bottom:2px solid #2e7d32!important}   /* 3.9.37 (P) */
+#pop.zu .pop-inhalt{display:none} #pop.zu .pop-kopf{margin-bottom:-8px;border-bottom:none} #pop.leer #pop-kn{display:none}
+#pop #zahl{font-size:13px;margin-right:6px} #pop #sp{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold}
+#pop #meldung{display:block;font-size:12px;margin-top:4px;opacity:.85} #pop .wort{cursor:pointer} #pop .wort:hover{color:var(--gold)}
+#pop button[data-a="okt"]{font-weight:bold} #pop .pop-pp{font-size:15px;min-width:38px}
+#pop{position:fixed;top:90px;right:20px;z-index:9;width:380px;max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);overflow:auto;box-sizing:border-box;
+ background:var(--box);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;padding:8px}   /* 4.1 (S): Station, immer offen */
 #pop b{display:block;margin-bottom:4px}
-#pop{width:380px;max-width:calc(100vw - 24px);box-sizing:border-box}   /* 4.0 (R P V X): Popup = kleine Arbeitsstation */
 #pop .pop-kopf{display:flex;align-items:center;gap:6px;cursor:move;margin:-8px -8px 6px;padding:6px 8px;border-bottom:1px solid var(--line);border-radius:8px 8px 0 0;background:#9991;user-select:none}
 #pop .pop-kopf b{margin:0;flex:1} #pop .pop-zu{border:none;background:none;font-size:15px;opacity:.6} #pop .pop-zu:hover{opacity:1}
 #pop .pop-z{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:6px} #pop .pop-z .rechts{margin-left:auto}
@@ -688,7 +673,6 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #leiste{position:fixed;left:0;right:0;bottom:0;background:var(--box);border-top:3px solid var(--gold);padding:8px 16px;box-shadow:0 -4px 12px #0003}
 #leiste pre{margin:4px 0;max-height:70px;overflow:auto;font-size:12px}
 tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{color:#b0302a;font-size:12px;font-weight:normal}
-.ab-hier{color:#aaa;cursor:pointer;font-size:12px;margin-right:5px;user-select:none} .ab-hier:hover{color:var(--gold)}
 #oben{position:fixed;left:0;right:0;top:0;z-index:8;background:var(--box);border-bottom:3px solid var(--gold);padding:6px 16px;box-shadow:0 4px 12px #0002;font-size:14px}
 #oben b{color:var(--gold);margin-right:8px} #oben button.f{border-color:var(--ab,var(--gold))} #oben button.f.aus{opacity:.35;text-decoration:line-through}
 #oben button.s.an{background:var(--gold);color:#fff} #oben button.s.leer{display:none} #oben .s .z{font-weight:bold}
@@ -705,7 +689,7 @@ mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{displa
 .lg-o,.lg-g{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px;padding:0 2px} .lg-g{outline-color:#2e7d32}
 #ab tr.e-offen td:first-child{box-shadow:inset 4px 0 0 #e67e22}
 .jetzt{outline:2px solid var(--gold);outline-offset:1px;font-weight:600}
-button.play{font-size:12px;margin-left:8px;vertical-align:1px} .proben{list-style:none;padding-left:0} .proben li{margin:3px 0} .proben li.gewaehlt span{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px} .pr-ok{font-size:12px} details{margin:4px 0} button.neu-sp{font-size:12px;margin-left:6px;vertical-align:1px} li .knoepfe{margin-left:6px}
+button.play{font-size:12px;margin-left:8px;vertical-align:1px} #ab tr[data-nr]{cursor:pointer} #ab tr[data-nr]:hover td{background:#9991} #ab tr.aktiv td{background:#b98b2e22} #ab button.an,#pop button.an{background:var(--gold);color:#fff} .proben{list-style:none;padding-left:0} .proben li{margin:3px 0} .proben li.gewaehlt span{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px} .pr-ok{font-size:12px} details{margin:4px 0} button.neu-sp{font-size:12px;margin-left:6px;vertical-align:1px}
 #rg{list-style:none;padding-left:0} #rg li{margin:2px 0} #rg .rg{cursor:pointer} #rg .rg:hover code{color:var(--gold)}
 #rg li.e-offen code{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px} .rg-sp{font-size:12px;margin-left:6px}
 .rg-sp.leer{opacity:.4} #rg-such{margin:6px 0;padding:4px 8px;width:min(320px,80vw)} .w.rg-ziel{outline:3px solid var(--gold);outline-offset:2px}
@@ -739,9 +723,11 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <h2>Proben</h2>
 <small>audio/probe-*.txt · ▶ = anhören wie im Kapitel · ✓ nehmen = als Regel übernehmen, dann 💾 speichern · Auswahl: im Text sichtbar, kommt beim Schlusslauf in den Ton</small>
 {{PROBEN}}
-<div id="pp"><button id="pp-k" onclick="toggle()" title="Pause / weiter (Leertaste)">▶</button><small id="pp-was"></small>
-<button class="pp-b" onclick="ppPasst()" title="passt (↵) – bei «fremd»: so lassen">✓ passt</button><button class="pp-b" onclick="naechste()" title="nächste Stelle ohne Entscheid (→)">→ weiter</button></div>
-<div id="pop"></div>
+<div id="pop" class="leer"><div class="pop-kopf" title="ziehen = verschieben · Klick = auf/zu · Doppelklick = zurück an den Standardplatz"><b id="pop-titel">Wort anklicken</b><button class="pop-zu" title="einklappen / aufklappen (Esc / q)">▁</button></div>
+<div class="pop-inhalt"><div id="pop-wort"><small>Wort im Text anklicken – oder → weiter</small></div>
+<div class="pop-z" id="pop-spieler"><button id="pp-k" class="pop-pp" onclick="toggle()" title="Pause / weiter (Leertaste)">▶</button><span id="st-mit"></span></div>
+<div class="pop-z pop-gross"><span id="pop-ok"></span><button onclick="naechste()" title="nächste Stelle (→)">→ weiter</button></div>
+<div id="pop-kn"></div><div class="pop-z" id="st-zahl"></div><span id="st-meldung"></span></div></div>
 <div id="leiste"><span id="zahl">Noch nichts entschieden.</span>
 <button onclick="kopieren()">📋 kopieren</button><button id="sp" onclick="speichern()" style="display:none">💾 in Aussprache-Liste übernehmen</button>
 <span id="meldung"></span><pre id="zeilen"></pre>
@@ -754,18 +740,16 @@ function sprachKn(){return `<button class="b-de" data-a="d" title="Standard (${S
 function selberKn(regel){return '<button data-a="p" title="eigene Aussprache">✎</button><button data-a="i" title="Lautschrift (IPA): Laut für Laut, z. B. la ˈbambɛlɛ">IPA</button>'
  +(regel?'<button data-a="l" title="Regel aus der Aussprache-Liste löschen">🗑</button>':'')}
 const zurueckKn='<button data-a="x" title="Entscheid zurücknehmen – das Wort kann wieder vorgeschlagen werden">–</button>';
-function knoepfe(o,regel){return sprachKn()+selberKn(regel)+zurueckKn}
-document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>{const k_=tr.querySelector('.knoepfe');if(k_)k_.innerHTML=knoepfe(tr.dataset.o,!!tr.dataset.regel)});
 async function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');   // 4.0 (F): Textfeld im Popup statt prompt()
  const p=await feld(o,a,ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);if(!p)return;ent[o]={a,p}}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
  const p=await feld(o,a,ent[o]&&ent[o].a==='i'?ent[o].p:m?m[1].trim():o.toLowerCase());if(!p)return;ent[o]={a,p}}else ent[o]={a};zeigen();
- if((a==='p'||a==='i')&&pop.style.display==='block'&&pop.dataset.o===o&&popArgs)oeffnen(...popArgs);if(SERVER&&'p i fr en es es-MX it'.split(' ').includes(a)){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}}   // 3.9.29 (V2)
+ if(pop.dataset.o===o&&popArgs)oeffnen(...popArgs);if(SERVER&&'p i fr en es es-MX it'.split(' ').includes(a)){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}}   // 3.9.29 (V2)
 function feld(o,a,wert){return new Promise(fertig=>{   // 4.0 (F): Eingabe im Popup – ↵ OK · Esc zurück
- if(pop.style.display!=='block'||pop.dataset.o!==o)oeffnen(o,0,0,null,{x:Math.max(8,innerWidth/2-190),y:innerHeight/3});
+ if(pop.dataset.o!==o)oeffnen(o);pop.classList.remove('zu');
  const alt=pop.querySelector('.pop-feld');if(alt)alt.remove();const d=document.createElement('div');d.className='pop-z pop-feld';
  d.innerHTML='<b>'+(a==='i'?'Lautschrift (IPA)':'✎ Aussprache')+'</b><input autocomplete="off" spellcheck="false"><button class="ok">OK</button><small>'
   +(a==='i'?'ˈ Betonung davor · ə dumpfes e · ɛ offenes e · æ ä · ʃ sch · ç ich · x ach · ː lang – z. B. la ˈbambɛlɛ':'z. B. Scha-le · Pause: Wort. [pause] Wort')+' · ↵ OK · Esc zurück</small>';
- pop.firstChild.after(d);const i=d.querySelector('input');i.value=wert;i.focus();i.select();
+ document.getElementById('pop-wort').after(d);const i=d.querySelector('input');i.value=wert;i.focus();i.select();
  const ende=v=>{d.remove();fertig(v)};
  i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();ende(i.value.trim())}else if(e.key==='Escape'){e.preventDefault();ende(null)}});
  d.querySelector('.ok').onclick=()=>ende(i.value.trim())})}
@@ -778,8 +762,7 @@ function zeigen(){const z=Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p));doc
  zl.className=z.length&&SERVER?'offen':'';sp.style.display=SERVER&&z.length?'':'none';
  sp.textContent='💾 '+z.length+(z.length===1?' Änderung':' Änderungen')+' speichern';sp.classList.toggle('offen',z.length>0);
  document.querySelectorAll('.w').forEach(s=>{const e=ent[s.dataset.regel||s.textContent];s.classList.toggle('entschieden',!!e);s.dataset.e=e?e.a:''});
- document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>{tr.classList.toggle('e-offen',!!ent[tr.dataset.o]);   // 3.9.33 (O)
-  tr.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('an',!!ent[tr.dataset.o]&&ent[tr.dataset.o].a===b.dataset.a))})}
+ document.querySelectorAll('#ab tr[data-o], li[data-regel]').forEach(tr=>tr.classList.toggle('e-offen',!!ent[tr.dataset.o]))}   // 3.9.33 (O)
 function anwenden(o){let t=o;for(const k in REGELN){const i=REGELN[k].indexOf(' = ');if(i<0||k.toLowerCase()===o.toLowerCase())continue;
  const re=new RegExp('(^|[^\\p{L}\\p{N}])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','giu');t=t.replace(re,(m,v)=>v+REGELN[k].slice(i+3))}
  return t===o?o:o+' = '+t}
@@ -791,36 +774,43 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  if(b.dataset.a==='ok'){passt(b.closest('tr'));return}
  if(b.dataset.a==='satz'){satzHoeren(letztesWort);return}
  if(b.dataset.a==='okt'){const tr=document.querySelector('#ab tr[data-nr="'+b.dataset.nr+'"]');if(tr)passt(tr,true);return}
- if(b.dataset.a==='h')hoeren(o);else{const imPop=!!b.closest('#pop');setzen(o,b.dataset.a).then(()=>{if(imPop&&popArgs)oeffnen(...popArgs)})}});   // 3.9.35: Popup bleibt offen · 4.0 (F): erst nach der Eingabe
+ if(b.dataset.a==='h')hoeren(o);else setzen(o,b.dataset.a)});   // Station zeigt den neuen Stand (setzen → oeffnen)
 const pop=document.getElementById('pop');
-pop.addEventListener('click',e=>{if(e.target.closest('b.wort')&&Date.now()-popGezogen>300)hoeren(pop.dataset.o)});   // 3.9.29 (K1): Wort oben = nur das Wort
+pop.addEventListener('click',e=>{if(Date.now()-popGezogen<300)return;if(e.target.closest('.pop-zu')){pop.classList.toggle('zu');return}   // 4.1 (E): ▁ = ein-/aufklappen
+ if(e.target.closest('.wort')){hoeren(pop.dataset.o);return}   // 3.9.29 (K1): Wort oben = nur das Wort
+ if(e.target.closest('.pop-kopf'))pop.classList.remove('zu')});
 let popArgs=null;
 let buchText=null;function stellen(o){   // 3.9.37 (N): wie viele Stellen eine Regel trifft
  buchText=buchText||document.querySelector('.buch').textContent;
  const n=(buchText.match(new RegExp('(^|[^\\p{L}\\p{N}])'+o.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','giu'))||[]).length;
  return n>1?'gilt für alle '+n+' Stellen im Buch':n===1?'gilt für 1 Stelle im Buch':'kommt im Buch nicht vor'}
-const mit=document.getElementById('mit'),leiste=document.getElementById('leiste'),ppBox=document.getElementById('pp');   // 4.0 (P H V)
+const mit=document.getElementById('mit');   // 4.1 (S L V): eine Station – Player, Stand, 💾 und Meldungen darin, keine Leiste, keine Knöpfe rechts
 let popPos=null,popGezogen=0;try{popPos=JSON.parse(localStorage.getItem('hp-pop'))}catch(e){}
-function zu(){pop.style.display='none';leiste.appendChild(mit);ppBox.style.display=''}   // Player zurück in die Leiste, Knöpfe rechts wieder da
-function platz(x,y){pop.style.position='fixed';pop.style.left=Math.max(0,Math.min(x,innerWidth-pop.offsetWidth-8))+'px';pop.style.top=Math.max(0,Math.min(y,innerHeight-80))+'px'}
-function oeffnen(o,x,y,nr,fest){popArgs=[o,x,y,nr,fest];pop.dataset.o=o;const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');leiste.appendChild(mit);const n=Object.keys(ent).length;
- pop.innerHTML='<div class="pop-kopf" title="ziehen = verschieben · Doppelklick = wieder beim Wort">'+(SERVER?'<b class="wort" title="nur das Wort hören (mit Korrektur)">▶ ':'<b>')+o.replace(/</g,'&lt;')+'</b><button class="pop-zu" onclick="zu()" title="schliessen (Esc / q)">✕</button></div>'
- +(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small><br>':'')
- +'<div class="pop-z"><button class="pop-pp" onclick="toggle()" title="Pause / weiter (Leertaste)">⏯</button><span id="pop-mit"></span></div>'
- +'<div class="pop-z pop-gross">'+(tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle (↵)">✓ passt</button>':'')+'<button onclick="naechste()" title="nächste Stelle (→)">→ weiter</button></div>'
- +'<div class="pop-z">'+sprachKn()+'</div><div class="pop-z">'+selberKn(!!REGELN[o])+'<span class="rechts">'+zurueckKn+'</span></div>'
- +(SERVER&&n?'<div class="pop-z"><button class="pop-sp" onclick="speichern()" title="alle Änderungen in die Wortliste – in den Ton kommen sie beim Schlusslauf (hb → 4)">💾 '+n+(n===1?' Änderung':' Änderungen')+' speichern</button></div>':'');
- document.getElementById('pop-mit').replaceWith(mit);ppBox.style.display='none';pop.style.display='block';
- if(popPos)platz(popPos.x,popPos.y);else if(fest)platz(fest.x,fest.y);else{pop.style.position='absolute';pop.style.left=Math.min(x,innerWidth-390)+'px';pop.style.top=(y+14)+'px'}}
+if(SERVER){document.getElementById('st-mit').replaceWith(mit);mit.style.display='';document.getElementById('st-zahl').append(document.getElementById('zahl'),document.getElementById('sp'));
+ document.getElementById('st-meldung').replaceWith(document.getElementById('meldung'));const zl=document.getElementById('zeilen');zl.hidden=true;pop.appendChild(zl);
+ document.getElementById('leiste').remove();document.body.style.paddingBottom='40px'}
+else document.getElementById('pop-spieler').style.display='none';   // 4.1 (R): ohne Server bleibt die Leiste mit 📋 kopieren
+function zu(){pop.classList.add('zu')}   // 4.1 (E): einklappen statt schliessen
+function platz(x,y){pop.style.right='auto';pop.style.left=Math.max(0,Math.min(x,innerWidth-pop.offsetWidth-8))+'px';pop.style.top=Math.max(0,Math.min(y,innerHeight-40))+'px'}
+if(popPos)platz(popPos.x,popPos.y);
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function oeffnen(o,nr){popArgs=[o,nr];pop.dataset.o=o;pop.classList.remove('leer','zu');const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
+ document.getElementById('pop-titel').innerHTML=SERVER?'<span class="wort" title="nur das Wort hören (mit Korrektur)">▶ '+esc(o)+'</span>':esc(o);
+ document.getElementById('pop-ok').innerHTML=tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle (↵)">✓ passt</button>':'';
+ document.getElementById('pop-kn').innerHTML='<div class="pop-z">'+sprachKn()+'</div><div class="pop-z">'+selberKn(!!REGELN[o])+'<span class="rechts">'+zurueckKn+'</span></div>';
+ pop.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('an',!!ent[o]&&ent[o].a===b.dataset.a));   // gewählter Entscheid leuchtet
+ document.querySelectorAll('#ab tr.aktiv').forEach(x=>x.classList.remove('aktiv'));const tz=tr&&((gruppe[tr.dataset.g]||[tr])[0]);if(tz)tz.classList.add('aktiv');   // 4.1 (H): Zeile der Stelle
+ document.getElementById('pop-wort').innerHTML=(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small>':'')}
 pop.addEventListener('mousedown',e=>{if(!e.target.closest('.pop-kopf')||e.target.closest('button'))return;e.preventDefault();   // 4.0 (V): am Kopf ziehen
  const r=pop.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,x0=e.clientX,y0=e.clientY;let zieh=false;
  const mv=ev=>{if(!zieh&&Math.abs(ev.clientX-x0)+Math.abs(ev.clientY-y0)<4)return;zieh=true;popPos={x:ev.clientX-dx,y:ev.clientY-dy};platz(popPos.x,popPos.y)};
  const up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up);if(zieh){popGezogen=Date.now();try{localStorage.setItem('hp-pop',JSON.stringify(popPos))}catch(x){}}};
  addEventListener('mousemove',mv);addEventListener('mouseup',up)});
-pop.addEventListener('dblclick',e=>{if(!e.target.closest('.pop-kopf')||e.target.closest('button,b.wort'))return;popPos=null;try{localStorage.removeItem('hp-pop')}catch(x){}if(popArgs)oeffnen(...popArgs)});
+pop.addEventListener('dblclick',e=>{if(!e.target.closest('.pop-kopf')||e.target.closest('button,.wort'))return;popPos=null;try{localStorage.removeItem('hp-pop')}catch(x){}
+ pop.style.left='';pop.style.right='';pop.style.top=''});   // Doppelklick = zurück an den Standardplatz (oben rechts)
 document.querySelector('.buch').addEventListener('mouseup',e=>{if(e.detail>1)return;const s=getSelection().toString().trim().replace(/\s+/g,' ');
- if(s&&s.includes(' ')){oeffnen(s,e.pageX,e.pageY);return}const w=e.target.closest('.w'),mk=e.target.closest('mark.ab:not(.weg)');letztesWort=w;
- if(w){oeffnen(w.dataset.regel||w.textContent,e.pageX,e.pageY,mk&&mk.dataset.nr);if(mk)akt=mk;satzSpielen(w)}});   // 3.9.29 (K1): Klick = Satz + Popup
+ if(s&&s.includes(' ')){oeffnen(s);return}const w=e.target.closest('.w'),mk=e.target.closest('mark.ab:not(.weg)');letztesWort=w;
+ if(w){oeffnen(w.dataset.regel||w.textContent,mk&&mk.dataset.nr);if(mk)akt=mk;satzSpielen(w)}});   // 3.9.29 (K1): Klick = Satz + Popup
 document.querySelector('.buch').addEventListener('dblclick',e=>{const w=e.target.closest('.w');if(!w)return;   // 3.9.37: Doppelklick = nur dieses Wort
  getSelection().removeAllRanges();letztesWort=w;if(korrigiert(w)){hoeren(w.dataset.regel||w.textContent);return}
  const b=satzBereich(w);if(!b||!b.k)return;const ws=[...w.closest('p').querySelectorAll('.w')],n=ws[ws.indexOf(w)+1];
@@ -838,11 +828,10 @@ function leuchten(){requestAnimationFrame(leuchten);if(!zeiten.length)return;con
   if(r.top<110||r.bottom>innerHeight-180)w.scrollIntoView({block:'center',behavior:'smooth'})}}
 leuchten();
 // 3.9.29 (A1, A2): EIN Player für alles – alter Ton (Kapitel-MP3) und neu (frisch gesprochen); ⏯ rechts = Pause/weiter
-const hoert=document.getElementById('hoert'),ppk=document.getElementById('pp-k'),ppw=document.getElementById('pp-was');
+const hoert=document.getElementById('hoert'),ppk=document.getElementById('pp-k');
 let istNeu=false,neuText='',stopBei=null,altK=null,altW=null;
 const zeitVon=x=>x.dataset.t!==undefined?+x.dataset.t:+x.dataset.p*sp.duration;
-function anzeigen(){const t=istNeu?'▶ neu · '+neuText:'alter Ton · '+(hoert.dataset.k||'');hoert.className=ppw.className=istNeu?'neu':'alt';
- hoert.textContent=t;ppw.textContent=istNeu?'neu · '+neuText:'alter Ton'}
+function anzeigen(){const t=istNeu?'▶ neu · '+neuText:'alter Ton · '+(hoert.dataset.k||'');hoert.className=istNeu?'neu':'alt';hoert.textContent=t}
 ['play','pause','ended'].forEach(ev=>sp.addEventListener(ev,()=>{ppk.textContent=sp.paused?'▶':'⏸';if(ev==='play')anzeigen()}));
 sp.addEventListener('timeupdate',()=>{if(!istNeu&&stopBei!==null&&sp.currentTime>=stopBei){stopBei=null;sp.pause()}});   // Satzende
 function hell(){an.forEach(k=>{if(woerter[k]){woerter[k].style.boxShadow='';woerter[k].classList.remove('jetzt')}});an=new Set()}
@@ -875,7 +864,7 @@ document.querySelectorAll('.buch h3[data-neu]').forEach(h=>{let neu=[];try{neu=J
 document.querySelectorAll('#rg li').forEach(li=>{const o=li.dataset.o,erst=o.toLowerCase().split(/\s+/)[0];
  const st=[...document.querySelectorAll('.buch .w')].filter(w=>(w.dataset.regel||'').toLowerCase()===o.toLowerCase()&&w.textContent.toLowerCase()===erst);
  const b=li.querySelector('.rg-sp');b.textContent=st.length?'×'+st.length+' im Buch':'nicht im Buch';b.classList.toggle('leer',!st.length);
- li.querySelector('.rg').onclick=e=>{if(SERVER)hoeren(o);oeffnen(o,e.pageX,e.pageY)};
+ li.querySelector('.rg').onclick=()=>{if(SERVER)hoeren(o);oeffnen(o)};
  b.onclick=()=>{if(!st.length)return;const i=((+b.dataset.i||0)%st.length)+1,w=st[i-1];b.dataset.i=i;b.textContent='▶ '+i+'/'+st.length;
   document.querySelectorAll('.w.rg-ziel').forEach(x=>x.classList.remove('rg-ziel'));w.classList.add('rg-ziel');
   w.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;satzSpielen(w)}});
@@ -886,7 +875,7 @@ document.getElementById('rg-such').oninput=e=>{const q=e.target.value.trim().toL
 let letztesWort=null;
 function satzVon(w,ab=true){const p=w.closest('p');/* 3.9.34: ab = erst ab diesem Wort */let txt='',pos=-1;const tw=document.createTreeWalker(p,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
  for(let n=tw.nextNode();n;n=tw.nextNode()){if(n===w)pos=txt.length;if(n.nodeName==='BR')txt+='\n';
-  else if(n.nodeType===3&&!(n.parentElement&&n.parentElement.classList.contains('ab-hier')))txt+=n.textContent}
+  else if(n.nodeType===3)txt+=n.textContent}
  if(pos<0)return w.textContent;let a=pos;while(!ab&&a>0&&!(/[.!?…]/.test(txt[a-1])&&/\s/.test(txt[a]||' '))&&txt[a-1]!=='\n')a--;
  let e=pos;while(e<txt.length&&txt[e]!=='\n'&&!(/[.!?…]/.test(txt[e])&&/\s/.test(txt[e+1]||' ')))e++;return txt.slice(a,e+1).replace(/[ \t\u00a0]+/g,' ').replace(/ *\n */g,'\n').trim()}   // 4.0 (V): Zeilenenden bleiben
 async function satzHoeren(w){if(!w||!SERVER)return;const m=document.getElementById('meldung'),t=satzVon(w);sp.pause();
@@ -898,19 +887,21 @@ async function satzHoeren(w){if(!w||!SERVER)return;const m=document.getElementBy
 function korrigiert(w){if(!SERVER||!w.closest('p'))return false;const h=w.closest('p').previousElementSibling,t=satzVon(w);   // 3.9.29 (V4)
  let neu=[];try{neu=JSON.parse(h&&h.dataset.neu||'[]')}catch(e){}
  return neu.concat(Object.keys(ent)).some(o=>new RegExp('(^|[^\\p{L}\\p{N}])'+o.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','iu').test(t))}
-function abWort(w){satzSpielen(w)}   // 3.9.29 (A6): überall gleich – den Satz
+function hin(m){const tr=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"]'),w=m.querySelector('.w')||m;   // 4.1 (Z): zur Stelle, Station, Satz
+ document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));akt=m;m.classList.add('ziel');letztesWort=w;
+ m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;oeffnen((tr&&tr.dataset.o)||w.dataset.regel||w.textContent,m.dataset.nr);satzSpielen(w)}
+document.getElementById('ab').addEventListener('click',e=>{const tr=e.target.closest('tr[data-nr]');if(!tr||e.target.closest('button'))return;   // 4.1 (Z): ganze Zeile = ▶
+ const b=tr.querySelector('button.ab-play,button.fr-play');if(b)b.click()});
 // Abhören (3.9.9): ▶ spielt das Kapitel ab 2 s vor der Stelle, ✓ passt merkt sie sich
 document.querySelectorAll('button.ab-play').forEach(b=>b.onclick=()=>{const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]');
- if(!k)return;const tr=b.closest('tr'),m=tr&&document.querySelector('mark.ab[data-nr="'+tr.dataset.nr+'"]');   // 3.9.25: gleich im Text hin
- if(m){document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));m.classList.add('ziel');   // 3.9.29 (A6): den Satz
-  akt=m;m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;satzSpielen(m.querySelector('.w')||m);return}
- const t=+b.dataset.t;altSpielen(k,()=>t-2,null)});
+ const tr=b.closest('tr'),m=tr&&document.querySelector('mark.ab[data-nr="'+tr.dataset.nr+'"]');   // 3.9.25: gleich im Text hin
+ if(m){hin(m);return}   // 3.9.29 (A6): den Satz
+ if(tr)oeffnen(tr.dataset.o,tr.dataset.nr);if(k){const t=+b.dataset.t;altSpielen(k,()=>t-2,null)}});   // Stelle nicht im Text markiert: Station + Ton ab 2 s davor
 // 3.9.29 (E3): ▶ beim Fremdwort springt zur Stelle im Text – nochmals = nächste Stelle (2/9)
 document.querySelectorAll('button.fr-play').forEach(b=>b.onclick=()=>{const tr=b.closest('tr');
  const ms=[...document.querySelectorAll('mark.ab[data-nr="'+tr.dataset.nr+'"]')].filter((m,i,a)=>!i||a[i-1].dataset.j!==m.dataset.j);
  if(!ms.length)return;const i=((+b.dataset.i||0)%ms.length)+1,m=ms[i-1];b.dataset.i=i;b.textContent='▶ '+i+'/'+ms.length;
- document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));akt=m;m.classList.add('ziel');
- m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;abWort(m.querySelector('.w')||m)});
+ hin(m)});
 // 3.9.24 (K2): gleiches Wort, gleiche Art = eine Zeile «×N»; ✓ passt gilt für alle
 const gruppe={};document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{const g=tr.dataset.art+'|'+tr.dataset.o.toLowerCase();
  (gruppe[g]=gruppe[g]||[]).push(tr);tr.dataset.g=g});
@@ -947,24 +938,21 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e
  else if(e.key===' '){e.preventDefault();toggle()}   // 3.9.29 (A7): Leertaste = Pause/weiter
  else if(e.key==='e'&&tr){e.preventDefault();setzen(tr.dataset.o,'p')}
  else if(e.key==='s'&&(akt||letztesWort)){e.preventDefault();satzSpielen(akt?akt.querySelector('.w')||akt:letztesWort)}});
-function ppPasst(){const tr=akt&&document.querySelector('#ab tr[data-nr="'+akt.dataset.nr+'"]');   // 3.9.37 (P): Knopf rechts = ↵
- if(tr){zu();passt(tr,true)}else naechste()}
 let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
 function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')];
  if(!ms.length){document.getElementById('offen').textContent='✓ keine Stelle mehr im Filter';return}
  const key=x=>x.dataset.nr+'|'+(x.dataset.j||''),m=(akt&&ms.find(x=>key(x)!==key(akt)&&(akt.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)))||ms[0];
  document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));akt=m;
  m.classList.add('ziel');m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;   // 3.9.21: ~15 s ruhig
- if(pop.style.display==='block'){const w=m.querySelector('.w')||m,rc=m.getBoundingClientRect(),tr=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"]');letztesWort=w;
-  oeffnen((tr&&tr.dataset.o)||w.dataset.regel||w.textContent,0,0,m.dataset.nr,{x:rc.left,y:innerHeight/2+24})}   // 4.0 (W): Popup wandert mit · 4.1 (W2): Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»)
- if(m.dataset.art==='fremd'){abWort(m.querySelector('.w')||m);return}
+ {const w=m.querySelector('.w')||m,tr=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"]');letztesWort=w;
+  oeffnen((tr&&tr.dataset.o)||w.dataset.regel||w.textContent,m.dataset.nr)}   // Station zeigt die neue Stelle · 4.1 (W2): Wort der Stelle, nicht das erste Wort der Markierung
+ if(m.dataset.art==='fremd'){satzSpielen(m.querySelector('.w')||m);return}
  const b=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"] button.ab-play');if(!b)return;
  const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]'),t=+b.dataset.t;   // 3.9.25: läuft der Ton schon
  if(k&&!sp.paused&&!istNeu&&sp.dataset.k===k.dataset.src&&t>sp.currentTime-1&&t<sp.currentTime+25)return;      // und die Stelle kommt gleich: weiterlaufen
  b.click()}
 filtern();
-document.addEventListener('mousedown',e=>{if(!e.target.closest('#pop')&&!e.target.closest('.buch')&&pop.style.display==='block')zu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='q'&&!e.target.closest('input,textarea')&&!e.metaKey&&!e.ctrlKey&&!e.altKey))zu()});   // 4.0: Esc / q = Popup zu
+document.addEventListener('keydown',e=>{if(e.key==='Escape')zu();else if(e.key==='q'&&!e.target.closest('input,textarea')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)pop.classList.toggle('zu')});   // 4.1 (E): Esc = einklappen · q = ein-/aufklappen
 function kopieren(){const t=document.getElementById('zeilen').textContent;if(!t)return;const ok=()=>document.getElementById('meldung').textContent=' ✓ kopiert – in die Aussprache-Liste unter «KLINGEN FALSCH» einfügen (gleiche Wörter dort vorher löschen)';
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok);else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}}
 async function speichern(){const eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));

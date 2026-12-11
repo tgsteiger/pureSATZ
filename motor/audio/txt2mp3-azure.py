@@ -14,25 +14,9 @@
 import os, sys, glob, re, json, subprocess, zipfile, datetime, tempfile, shutil, hashlib
 from xml.sax.saxutils import escape
 
-SPRACHEN = {"fr": "fr-FR", "en": "en-GB", "es": "es-ES", "it": "it-IT", "de": "de-DE"}
-
-def sprachen(text, haupt, rate, stimme=""):
-    """SSML-Teil in <lang><prosody> (wie bisher). {fr: La Chaux-de-Fonds} aus der Aussprache-Liste wird ein eigener
-    Teil in dieser Sprache (ab 2.72.4); lang bleibt direkt unter voice, wie Azure es verlangt.
-    <lang> nur bei Multilingual-Stimmen (ab 2.74) – andere sprechen das Wort einfach in ihrer Sprache."""
-    mehr = not stimme or "multilingual" in stimme.lower()
-    text = re.sub(r"\{ipa:\s*([^{}|]+?)\s*(?:\|\s*([^{}]+?))?\s*\}",   # 3.9.37 (L): {ipa: la ˈbambələ|La Bambele} = Lautschrift
-                  lambda m: '<phoneme alphabet="ipa" ph="%s">%s</phoneme>' % (re.sub(r'<[^>]*>|"', '', m.group(1)), m.group(2) or "x"), text)
-    teile = re.split(r"\{([a-z]{2}(?:-[A-Z]{2})?):\s*([^{}]+?)\s*\}", text)    # Text, Code, Wort, Text, …
-    aus = []
-    for i in range(0, len(teile), 3):
-        for code, stueck in ((haupt, teile[i]),) + (((teile[i + 1], teile[i + 2]),) if i + 1 < len(teile) else ()):
-            if not stueck:
-                continue
-            code = (SPRACHEN.get(code, code) if code else "") if mehr else ""
-            p = '<prosody rate="%s">%s</prosody>' % (rate, stueck)
-            aus.append('<lang xml:lang="%s">%s</lang>' % (code, p) if code else p)
-    return "".join(aus)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import textvor                                  # Text zum Vorlesen + SSML-Bausteine (4.1: sprachen, pausen, TRENN)
+from textvor import sprachen, TRENN
 
 DIR = os.path.dirname(os.path.abspath(__file__))              # Skripte (motor/audio)
 DATEN = os.environ.get("AUDIO_DIR") or DIR                     # Buch: audio/ (audio.conf, Aussprache, Texte, MP3)
@@ -63,7 +47,6 @@ cover     = cover if cover and os.path.exists(cover) else ""
 hoch      = kbit >= 192                         # Produktion: verlustfrei von Azure, 44,1 kHz, Lautstärke angeglichen
 satzpause = int(conf.get("AZURE_SATZPAUSE", "0") or 0)   # 0 = aus, wie bisher
 trennpause = conf.get("AZURE_TRENNPAUSE", "")    # 3.9.12: Pause nach «:», «;», «·», «–» im Satz – leer = aus, wie bisher
-TRENN = re.compile(r"(&\w+;|\{[a-z]{2,3}(?:-[A-Z]{2})?:)|(?<=\w)([:;])\s+|\s+([·–—])\s+")
 trenn_soll = lambda t: trennpause if trennpause and TRENN.search(re.sub(r"&\w+;|\{[a-z]{2,3}(?:-[A-Z]{2})?:", "", open(t, encoding="utf-8").read())) else ""
 
 # Aufruf auswerten
@@ -285,10 +268,7 @@ def ssml(absaetze, titel=False):
     if titel:                                       # erster Absatz = Kapitelname, längere Pause davor und danach
         tp = '<break time="%s"/>' % titelpause
         inhalt = tp + teile[0] + tp + inhalt
-    inhalt = re.sub(r"\s*\[pause(?: (\d+) ?(ms|s))?\]\s*", lambda m: '<break time="%s"/>' % (m.group(1) + m.group(2) if m.group(1) else extrapause), inhalt, flags=re.I)   # 3.9.5: [pause] aus der Aussprache-Liste
-    if trennpause:                                  # 3.9.12: kurze Pause nach «:», «;», «·», «–» im Satz
-        inhalt = TRENN.sub(lambda m: m.group(1) or (m.group(2) + '<break time="%s"/>' % trennpause if m.group(2)
-                           else ' %s<break time="%s"/>' % (m.group(3), trennpause)), inhalt)
+    inhalt = textvor.pausen(inhalt, extrapause, trennpause)   # 3.9.5 [pause] · 3.9.12 Trennpause
     inhalt = sprachen(inhalt, sprache, rate, stimme)   # <lang><prosody>…, {fr: …} als eigener Teil
     return ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="de-DE">'
             '<voice name="%s">%s</voice></speak>' % (stimme, inhalt))
@@ -324,8 +304,6 @@ def dauer(datei):
                        capture_output=True, text=True)
     return float(r.stdout.strip() or 0)
 
-sys.path.insert(0, DIR)
-import textvor                                  # Text zum Vorlesen (früher text-vorbereiten.sh)
 tmp_dir = tempfile.mkdtemp(prefix="tts-azure-")  # Zwischenstücke (früher /tmp/tts-azure-…)
 erzeugt = []
 # 3.9.13: Marke «vertonen.laeuft» mit den noch offenen Kapiteln – Abhören (hb → hk, hb → vp) nimmt nur fertige

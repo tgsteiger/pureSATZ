@@ -8,7 +8,14 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - ✎ und IPA: Eingabefeld direkt im Popup statt Browser-Fenster (↵ OK · Esc zurück), Hinweise darunter.
 - s / Satz anhören klingt wie das Kapitel: Zeilenenden bleiben (kurze Pause), Trennpause nach «:», «;», «·», «–» (auch bei hb.sh probe).
 - Proben: audio/probe-*.txt unten in der Hörprüfung – ▶ je Variante, ✓ nehmen übernimmt {ipa: …|Wort} als Regel.
-- Popup wandert mit (→ weiter): zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
+- Station statt Popup: immer offen (oben rechts, verschiebbar, Platz bleibt), mit Player, ✓ passt, → weiter, Sprachen, ✎/IPA,
+  Stand + 💾 und Meldungen. Knöpfe rechts und Leiste unten entfallen (ohne Server bleibt die Leiste mit 📋 kopieren).
+  ▁ / Esc / q = einklappen, Klick auf den Kopf = aufklappen, Doppelklick = zurück an den Standardplatz.
+- Liste = Übersicht: Klick auf die Zeile springt zur Stelle und füllt die Station, aktive Zeile hervorgehoben; Sprach-/✎-Knöpfe
+  nur noch in der Station (✓ passt bleibt in der Zeile). Gewählter Entscheid leuchtet in der Station. Alte Kandidaten-Tabelle (tot) entfernt.
+- Aufgeräumt: sprachen() / [pause] / Trennpause nur noch in textvor.py (Kapitel und Proben gleich) · fremd.py: ein Azure-Helfer
+  für Wort/Satz, ein Starter fürs Vertonen im Hintergrund · CSS der Station in einer Regel · Mac: Proben zeigen afplay statt mpv.
+- → weiter: zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
 - Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
 
 ## 4.0 (Dezember 2026) – Hörprüfung: das Popup als kleine Arbeitsstation

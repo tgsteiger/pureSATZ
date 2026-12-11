@@ -116,7 +116,11 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   STANDARD = "de" (Python) → JS STD: Knopf + keine Markierung; gespeichert wird weiter «# deutsch:».
 - 4.1 Hörprüfung (fremd.py): kapitel_neu(kap) + POST /kapitel = hoerbuch.py vertonen <Kürzel> im JOB (wie nachvertonen, nur F0);
   JS .neu-sp speichert zuerst, sessionStorage vertont=warte + spielen=<kap> → stand() lädt neu → altSpielen. MP3-src mit ?v=mtime.
-  feld(o,a,wert) = Eingabe im Popup (Promise), setzen() ist async. proben_html(): audio/probe*.txt → /satz (▶), .pr-ok setzt ent {a:'i'}.
+  feld(o,a,wert) = Eingabe im Popup (Promise), setzen() ist async.
+  4.1 (R1): textvor.sprachen() / pausen() / TRENN / SPRACHEN = einzige Stelle für SSML (txt2mp3-azure.py + probe-azure.py importieren sie).
+  fremd.py: _azure(text, regeln) für Wort und Satz · _vertonen_starten(*kürzel) für nachvertonen() und kapitel_neu().
+  Station (#pop) = festes Gerüst (pop-titel, pop-wort, pop-spieler, pop-ok, pop-kn, st-zahl), oeffnen(o,nr) füllt nur die Teile;
+  SERVER: #mit/#zahl/#sp/#meldung ziehen beim Laden in die Station, #leiste wird entfernt · zu() = Klasse «zu» (einklappen). proben_html(): audio/probe*.txt → /satz (▶), .pr-ok setzt ent {a:'i'}.
   probe-azure.py: TRENN/TRENNPAUSE wie txt2mp3-azure.py; _satz behält Zeilenenden (textvor macht daraus ein Komma).
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.

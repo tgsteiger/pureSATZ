@@ -37,9 +37,9 @@ KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
     sh hb.sh schluessel               Azure-Schlüssel eingeben (→ ~/.config/pureSATZ/azure.conf), F0 oder S0
     sh hb.sh stufe                    Azure umschalten: F0 gratis ↔ S0 bezahlt (AZURE_STUFE in audio.conf)
     sh hb.sh pruefen                  Azure-Paket, Schlüssel, ffmpeg prüfen
-  Anhören und nachsehen (Windows: hb.bat statt sh hb.sh; ohne mpv: Datei doppelklicken)
-    mpv probe-ollie-t-8.mp3                       (Name steht nach jedem Lauf da)
-    mpv mp3-md-azure-ollie-t-8-k128/02.01*        ein Kapitel
+  Anhören und nachsehen (Mac: afplay · Linux: mpv · Windows: hb.bat statt sh hb.sh, Datei doppelklicken)
+    afplay probe-ollie-t-8.mp3                    (Mac · Linux: mpv … · Name steht nach jedem Lauf da)
+    afplay mp3-md-azure-ollie-t-8-k128/02.01*     ein Kapitel
     tail -30 mp3-md-azure-ollie-t-8-k128/einstellungen.txt   letzter Lauf
 Mehr: Hilfe «Hörbuch: Befehle zum Kopieren» (sh menu.sh → hb → h)"""
 import glob

@@ -26,6 +26,39 @@ def web(m):
 
 
 SPRACHTEIL = re.compile(r"(\{[a-z]{2,3}(?:-[A-Z]{2})?:[^{}]*\})")   # auch {ipa: …}
+# 4.1 (R1): SSML-Bausteine für Kapitel (txt2mp3-azure.py) und Proben (probe-azure.py) – an EINEM Ort, damit beide gleich klingen
+SPRACHEN = {"fr": "fr-FR", "en": "en-GB", "es": "es-ES", "it": "it-IT", "de": "de-DE"}
+TRENN = re.compile(r"(&\w+;|\{[a-z]{2,3}(?:-[A-Z]{2})?:)|(?<=\w)([:;])\s+|\s+([·–—])\s+")
+
+
+def sprachen(text, haupt, rate, stimme=""):
+    """SSML-Teil in <lang><prosody>. {fr: La Chaux-de-Fonds} aus der Aussprache-Liste wird ein eigener Teil in dieser Sprache
+    (ab 2.72.4); <lang> nur bei Multilingual-Stimmen (ab 2.74). {ipa: la ˈbambələ|La Bambele} = Lautschrift (3.9.37)."""
+    mehr = not stimme or "multilingual" in stimme.lower()
+    text = re.sub(r"\{ipa:\s*([^{}|]+?)\s*(?:\|\s*([^{}]+?))?\s*\}",
+                  lambda m: '<phoneme alphabet="ipa" ph="%s">%s</phoneme>' % (re.sub(r'<[^>]*>|"', '', m.group(1)), m.group(2) or "x"), text)
+    teile = re.split(r"\{([a-z]{2}(?:-[A-Z]{2})?):\s*([^{}]+?)\s*\}", text)    # Text, Code, Wort, Text, …
+    aus = []
+    for i in range(0, len(teile), 3):
+        for code, stueck in ((haupt, teile[i]),) + (((teile[i + 1], teile[i + 2]),) if i + 1 < len(teile) else ()):
+            if not stueck:
+                continue
+            code = (SPRACHEN.get(code, code) if code else "") if mehr else ""
+            p = '<prosody rate="%s">%s</prosody>' % (rate, stueck)
+            aus.append('<lang xml:lang="%s">%s</lang>' % (code, p) if code else p)
+    return "".join(aus)
+
+
+def pausen(text, extrapause="2000ms", trennpause=""):
+    """[pause] / [pause 3s] aus der Aussprache-Liste → <break>; trennpause: kurz nach «:», «;», «·», «–» im Satz (3.9.12)."""
+    text = re.sub(r"\s*\[pause(?: (\d+) ?(ms|s))?\]\s*", lambda m: '<break time="%s"/>' % (m.group(1) + m.group(2) if m.group(1) else extrapause),
+                  text, flags=re.I)
+    if trennpause:
+        text = TRENN.sub(lambda m: m.group(1) or (m.group(2) + '<break time="%s"/>' % trennpause if m.group(2)
+                         else ' %s<break time="%s"/>' % (m.group(3), trennpause)), text)
+    return text
+
+
 KLASSEN = {"alpha": r"^\W\d_", "digit": r"\d", "alnum": r"^\W_", "space": r"\s", "upper": "A-ZÄÖÜ",
            "lower": "a-zäöüß", "punct": r"!-/:-@\[-`{-~", "blank": r" \t"}
 

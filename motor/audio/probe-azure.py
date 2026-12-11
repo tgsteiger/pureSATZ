@@ -8,29 +8,10 @@
 import os, re, sys, subprocess, tempfile
 from xml.sax.saxutils import escape
 
-SPRACHEN = {"fr": "fr-FR", "en": "en-GB", "es": "es-ES", "it": "it-IT", "de": "de-DE"}
-
-def sprachen(text, haupt, rate, stimme=""):
-    """SSML-Teil in <lang><prosody> (wie bisher). {fr: La Chaux-de-Fonds} aus der Aussprache-Liste wird ein eigener
-    Teil in dieser Sprache (ab 2.72.4); lang bleibt direkt unter voice, wie Azure es verlangt.
-    <lang> nur bei Multilingual-Stimmen (ab 2.74) – andere sprechen das Wort einfach in ihrer Sprache."""
-    mehr = not stimme or "multilingual" in stimme.lower()
-    text = re.sub(r"\{ipa:\s*([^{}|]+?)\s*(?:\|\s*([^{}]+?))?\s*\}",   # 3.9.37 (L): {ipa: la ˈbambələ|La Bambele} = Lautschrift
-                  lambda m: '<phoneme alphabet="ipa" ph="%s">%s</phoneme>' % (m.group(1).replace('"', ''), m.group(2) or "x"), text)
-    teile = re.split(r"\{([a-z]{2}(?:-[A-Z]{2})?):\s*([^{}]+?)\s*\}", text)    # Text, Code, Wort, Text, …
-    aus = []
-    for i in range(0, len(teile), 3):
-        for code, stueck in ((haupt, teile[i]),) + (((teile[i + 1], teile[i + 2]),) if i + 1 < len(teile) else ()):
-            if not stueck:
-                continue
-            code = (SPRACHEN.get(code, code) if code else "") if mehr else ""
-            p = '<prosody rate="%s">%s</prosody>' % (rate, stueck)
-            aus.append('<lang xml:lang="%s">%s</lang>' % (code, p) if code else p)
-    return "".join(aus)
-
 DIR = os.path.dirname(os.path.abspath(__file__))              # Skripte (motor/audio)
 sys.path.insert(0, DIR)
-import textvor                                                 # Text zum Vorlesen (früher text-vorbereiten.sh)
+import textvor                                                 # Text zum Vorlesen + SSML-Bausteine (4.1, wie txt2mp3-azure.py)
+from textvor import sprachen
 DATEN = os.environ.get("AUDIO_DIR") or DIR                     # Buch: audio/
 
 # Probetext, falls audio/probe.txt fehlt (eigene Texte gehören in audio/probe.txt – bleiben bei Updates)
@@ -101,7 +82,6 @@ else:
     auswahl = [wahl]                                   # ganzer Name aus audio.conf
 rate = next((a for a in args if re.match(r"^[+-]?\d+%$", a)), conf.get("AZURE_RATE", "-8%"))
 TRENNPAUSE = conf.get("AZURE_TRENNPAUSE", "")             # 4.0 (V): Probe klingt wie das Kapitel (txt2mp3-azure.py)
-TRENN = re.compile(r"(&\w+;|\{[a-z]{2,3}(?:-[A-Z]{2})?:)|(?<=\w)([:;])\s+|\s+([·–—])\s+")
 sprache = conf.get("AZURE_SPRACHE", "")
 
 import azure.cognitiveservices.speech as speechsdk
@@ -144,10 +124,7 @@ for stimme in auswahl:
         text = ('<break time="%s"/>' % conf.get("AZURE_PAUSE", "1200ms")).join(escape(z.strip()) for z in zeilen if z.strip())
         if not text:
             print(f"Nichts zu hören: {quelle} ist leer (oder alles mit # auskommentiert)."); continue
-    text = re.sub(r"\s*\[pause(?: (\d+) ?(ms|s))?\]\s*", lambda m: '<break time="%s"/>' % (m.group(1) + m.group(2) if m.group(1) else conf.get("AZURE_EXTRAPAUSE", "2000ms")), text, flags=re.I)   # 3.9.4
-    if TRENNPAUSE:                                     # 4.0 (V): kurze Pause nach «:», «;», «·», «–» – wie txt2mp3-azure.py
-        text = TRENN.sub(lambda m: m.group(1) or (m.group(2) + '<break time="%s"/>' % TRENNPAUSE if m.group(2)
-                         else ' %s<break time="%s"/>' % (m.group(3), TRENNPAUSE)), text)
+    text = textvor.pausen(text, conf.get("AZURE_EXTRAPAUSE", "2000ms"), TRENNPAUSE)   # 3.9.4 [pause] · 4.0 (V) Trennpause – wie im Kapitel
     inhalt = sprachen(text, sprache, rate, stimme)      # <lang><prosody>…, {fr: …} als eigener Teil
     ssml = ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="de-DE">'
             f'<voice name="{stimme}">{inhalt}</voice></speak>')
@@ -156,6 +133,6 @@ for stimme in auswahl:
     r = synth.speak_ssml_async(ssml).get()
     if r.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:
         print(f"Fertig: {os.path.relpath(datei)}  ({stimme}, Tempo {rate}, {aus})")
-        print(f"  mpv {os.path.relpath(datei)}")
+        print(f"  {'afplay' if sys.platform == 'darwin' else 'mpv'} {os.path.relpath(datei)}")   # 4.1 (R5): Mac = afplay
     else:
         print(f"Fehler bei {stimme}:", r.cancellation_details.error_details)
