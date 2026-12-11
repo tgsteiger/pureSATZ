@@ -21,6 +21,8 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
   · en · es» mit Anzahl (stellt den Filter oben ein) · «keine Stelle im Filter – alle zeigen» · ✓ Kapitel passt (offene Stellen auf passt,
   Kapitel geprüft, audio/kapitel-geprueft.txt, oben «12/53 Kapitel geprüft») · am Kapitelende «✓ Kapitel passt?» · «✓ alles geprüft → Menü 4»
   · Filter starten immer mit allen Stellen · «↻ da weitermachen» bei der letzten Stelle.
+- Player in der Station: rot + «alt» = Kapitel-Ton ohne neue Korrekturen, grün + «neu» = frisch mit Korrektur (ganzer Text beim Darüberfahren);
+  Chrome/Brave/Vivaldi färben auch den Balken, andere Browser bekommen einen Tipp.
 - → weiter: zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
 - Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
 

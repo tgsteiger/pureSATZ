@@ -711,7 +711,8 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #pop .pop-z{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:6px} #pop .pop-z .rechts{margin-left:auto}
 #pop .pop-gross button{font-size:14px;padding:5px 12px;font-weight:bold}
 #pop #mit{flex:1;display:flex;align-items:center;gap:6px;min-width:0} #pop #mit audio{width:100%;height:30px;min-width:0}
-#pop #hoert{font-size:12px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pop #hoert{font-size:13px;font-weight:bold;cursor:help} #pop #mit{border-radius:22px;padding:2px 8px 2px 2px} #pop #mit.alt{background:#c0392b26} #pop #mit.neu{background:#2e7d3226}
+#mit.alt audio::-webkit-media-controls-panel{background-color:#f4d3cf} #mit.neu audio::-webkit-media-controls-panel{background-color:#d3ecd4}   /* 4.1 (F): Chrome/Brave/Vivaldi färben auch den Balken */
 #leiste{position:fixed;left:0;right:0;bottom:0;background:var(--box);border-top:3px solid var(--gold);padding:8px 16px;box-shadow:0 -4px 12px #0003}
 #leiste pre{margin:4px 0;max-height:70px;overflow:auto;font-size:12px}
 tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{color:#b0302a;font-size:12px;font-weight:normal}
@@ -755,7 +756,7 @@ button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <div class="hinweis">{{HINWEIS}}</div>
 <h2>Liste ({{AB_ANZAHL}})</h2>
-<small><span class="ab-art ab-anders">anders</span> · <span class="ab-art ab-fehlt">fehlt</span> · <span class="ab-art ab-unsicher">unsicher</span> · <span class="ab-art ab-pause">Pause?</span> · <span class="ab-art ab-fremd">fremd</span> (Fremdwort-Scan) · <span class="lg-o">orange</span> = noch speichern · <span class="lg-g">grün</span> = gespeichert, kommt beim Schlusslauf (hb → 4) in den Ton – im Text gleich gefärbt · ▶ springt hin · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md</small>
+<small><span class="ab-art ab-anders">anders</span> · <span class="ab-art ab-fehlt">fehlt</span> · <span class="ab-art ab-unsicher">unsicher</span> · <span class="ab-art ab-pause">Pause?</span> · <span class="ab-art ab-fremd">fremd</span> (Fremdwort-Scan) · <span class="lg-o">orange</span> = noch speichern · <span class="lg-g">grün</span> = gespeichert, kommt beim Schlusslauf (hb → 4) in den Ton – im Text gleich gefärbt · ▶ springt hin · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md · Player: <b style="color:#b0302a">alt</b> = Kapitel-Ton ohne neue Korrekturen, <b style="color:#2e7d32">neu</b> = frisch mit Korrektur</small>
 <table id="ab">{{AB_ZEILEN}}</table>
 <h2>Im Text – jedes Wort anklickbar, mehrere Wörter: mit der Maus markieren</h2>
 <div class="buch">{{BUCH}}</div>
@@ -878,7 +879,8 @@ leuchten();
 const hoert=document.getElementById('hoert');
 let istNeu=false,neuText='',stopBei=null,altK=null,altW=null;
 const zeitVon=x=>x.dataset.t!==undefined?+x.dataset.t:+x.dataset.p*sp.duration;
-function anzeigen(){const t=istNeu?'▶ neu · '+neuText:'alter Ton · '+(hoert.dataset.k||'');hoert.className=istNeu?'neu':'alt';hoert.textContent=t}
+function anzeigen(){hoert.className=istNeu?'neu':'alt';hoert.textContent=istNeu?'neu':'alt';   // 4.1 (F T): Player rot = alter Ton, grün = neu gesprochen
+ hoert.title=istNeu?'neuer Ton · '+neuText:'alter Ton (Kapitel-MP3, noch ohne neue Korrekturen) · '+(hoert.dataset.k||'');mit.classList.toggle('neu',istNeu);mit.classList.toggle('alt',!istNeu)}
 sp.addEventListener('play',anzeigen);   // 4.1: ein Play-Knopf (der des Players) – Leertaste = Pause/weiter
 sp.addEventListener('timeupdate',()=>{if(!istNeu&&stopBei!==null&&sp.currentTime>=stopBei){stopBei=null;sp.pause()}});   // Satzende
 function hell(){an.forEach(k=>{if(woerter[k]){woerter[k].style.boxShadow='';woerter[k].classList.remove('jetzt')}});an=new Set()}
@@ -1047,6 +1049,8 @@ document.querySelectorAll('button.kap-ok').forEach(b=>b.onclick=()=>kapitelPasst
 sp.addEventListener('ended',()=>{if(istNeu||!altK)return;const h=altK.closest('h3');if(!h||h.dataset.ok)return;   // 4.1 (D): Kapitel fertig gehört
  const m=document.getElementById('meldung');m.innerHTML='Kapitel fertig gehört – <button id="kap-ende">✓ Kapitel passt</button>';pop.classList.remove('zu');
  document.getElementById('kap-ende').onclick=()=>kapitelPasst(h)});
+if(SERVER&&!window.chrome&&!sessionStorage.getItem('tipp-chrome')){sessionStorage.setItem('tipp-chrome','1');   // 4.1: anderer Browser
+ document.getElementById('meldung').insertAdjacentHTML('afterend','<small style="display:block;opacity:.7">Tipp: Chrome, Brave oder Vivaldi zeigen den Player ganz farbig.</small>')}
 // 4.1 (S): da weitermachen, wo ich war
 addEventListener('load',()=>{let w=null;try{w=localStorage.getItem('hp-wo')}catch(e){}if(!w||sessionStorage.getItem('spielen'))return;
  const mk=document.querySelector('mark.ab[data-nr="'+CSS.escape(w)+'"]:not(.weg)');if(!mk||erledigt(zeileVon(mk)))return;
