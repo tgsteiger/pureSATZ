@@ -17,6 +17,10 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
   für Wort/Satz, ein Starter fürs Vertonen im Hintergrund · CSS der Station in einer Regel · Mac: Proben zeigen afplay statt mpv.
 - Läuft schon eine Hörprüfung (Port 8766 belegt): Frage «Alte beenden und neu starten? [J/n]» statt Fehler · Kopfzeile «hb Hörprüfung» statt «hb fremd server».
 - ✎/IPA ausprobieren: ↵ = übernehmen + Satz hören, ⇧↵ = nur das Wort, das Feld bleibt offen zum Weiterändern, Esc = fertig.
+- Führung zum Abschluss: entschiedene Stellen gelten sofort als erledigt (→ weiter überspringt, Zähler sinkt) · in der Station «offen: → alle · fehlt · anders · …
+  · en · es» mit Anzahl (stellt den Filter oben ein) · «keine Stelle im Filter – alle zeigen» · ✓ Kapitel passt (offene Stellen auf passt,
+  Kapitel geprüft, audio/kapitel-geprueft.txt, oben «12/53 Kapitel geprüft») · am Kapitelende «✓ Kapitel passt?» · «✓ alles geprüft → Menü 4»
+  · Filter starten immer mit allen Stellen · «↻ da weitermachen» bei der letzten Stelle.
 - → weiter: zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
 - Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
 

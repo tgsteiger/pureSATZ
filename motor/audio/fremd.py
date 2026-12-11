@@ -213,6 +213,19 @@ def zeiten(name, text, ordner):
     return t
 
 
+def geprueft_lesen():
+    """4.1 (A): Kapitel, die Thomas als geprüft markiert hat (audio/kapitel-geprueft.txt, ein Name pro Zeile)."""
+    p = os.path.join(DATEN, "kapitel-geprueft.txt")
+    return set(open(p, encoding="utf-8").read().split("\n")) - {""} if os.path.exists(p) else set()
+
+
+def geprueft_setzen(kap, ok):
+    g = geprueft_lesen()
+    g = g | {kap} if ok else g - {kap}
+    open(os.path.join(DATEN, "kapitel-geprueft.txt"), "w", encoding="utf-8").write("".join(k + "\n" for k in sorted(g)))
+    return {"ok": True, "anzahl": len(g)}
+
+
 def kapitel_alter_ton(kapitel=None, regeln=None, ordner=None):
     """3.9.18: {Kapitel: {original klein: ersatz}} – Regeln, die im Kapitel greifen, aber noch nicht im Ton sind
     (regeln.json = Stand beim Vertonen, wie txt2mp3-azure.py). Nur Kapitel mit solchen Regeln."""
@@ -248,6 +261,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
             "pause": "✎ übernimmt den Vorschlag «Wort. [pause] Wort»"}
     ok_knopf = '<button data-a="ok" title="passt – nicht mehr zeigen">✓ passt</button>' if server else ""
     neu_k = kapitel_alter_ton(kapitel, regeln, ordner)          # 3.9.17 (K1, V1)
+    geprueft = geprueft_lesen()                                  # 4.1 (A)
     def korr(x):                                           # auch «Welt der Informatik» → Regel «Informatik»
         for o_, e_ in neu_k.get(x["kap"], {}).items():
             if re.search(r"(?<!\w)%s(?!\w)" % re.escape(o_), x["o"] + " " + x["text"], re.I):
@@ -341,7 +355,10 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
                     for i in range(i0, i0 + len(WORT.findall(w))):
                         flag.setdefault(i, ("fremd", f"fremd: {w} ({SPRACHEN[l][1]}?)", fnr[w], False, l, j))
         neu_ = html.escape(json.dumps(sorted(neu_k.get(n, {})), ensure_ascii=False))   # 3.9.29 (V4)
-        return f'<h3 data-neu="{neu_}">{html.escape(n)}{knopf}</h3><p>{markieren(t, ts, flag)}</p>'
+        if server:                                          # 4.1 (K): alle offenen Stellen des Kapitels = passt, Kapitel geprüft
+            knopf += ' <button class="kap-ok" title="alle offenen Stellen dieses Kapitels auf passt setzen und das Kapitel als geprüft markieren">✓ Kapitel passt</button>'
+        ok_ = ' data-ok="1"' if n in geprueft else ""
+        return f'<h3 data-neu="{neu_}" data-kap="{html.escape(n)}"{ok_}>{html.escape(n)}{knopf}</h3><p>{markieren(t, ts, flag)}</p>'
     zaehl = {g: sum(len(re.findall(r"(?<!\w)%s(?!\w)" % re.escape(g), t)) for _, t in kapitel) for g in kand}
     ab_o = " | ".join(x["o"] for x in ab)                  # 3.9.29 (E6): schon abgehört (auch in Wortgruppe) = keine zweite Zeile
     fremd_l = [(w, l) for w, l in sorted(kand.items(), key=lambda x: (x[1], x[0].lower()))
@@ -590,6 +607,8 @@ def server():
                 if self.path == "/speichern":
                     ok = speichern(daten.get("eintraege", []))   # 3.9.37 (S1): nur speichern – vertont wird im Schlusslauf (hb → 4)
                     return self.senden(json.dumps({"ok": ok}), "application/json")
+                if self.path == "/geprueft":                           # 4.1 (A)
+                    return self.senden(json.dumps(geprueft_setzen(daten.get("kap", ""), bool(daten.get("ok")))), "application/json")
                 if self.path == "/kapitel":                            # 4.0 (K)
                     return self.senden(json.dumps(kapitel_neu(daten.get("kap", ""))), "application/json")
                 if self.path == "/stand":                              # 3.9.29 (V5)
@@ -712,7 +731,7 @@ mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{displa
 .lg-o,.lg-g{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px;padding:0 2px} .lg-g{outline-color:#2e7d32}
 #ab tr.e-offen td:first-child{box-shadow:inset 4px 0 0 #e67e22}
 .jetzt{outline:2px solid var(--gold);outline-offset:1px;font-weight:600}
-button.play{font-size:12px;margin-left:8px;vertical-align:1px} #ab tr[data-nr]{cursor:pointer} #ab tr[data-nr]:hover td{background:#9991} #ab tr.aktiv td{background:#b98b2e22} #ab button.an,#pop button.an{background:var(--gold);color:#fff} .proben{list-style:none;padding-left:0} .proben li{margin:3px 0} .proben li.gewaehlt span{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px} .pr-ok{font-size:12px} details{margin:4px 0} button.neu-sp{font-size:12px;margin-left:6px;vertical-align:1px}
+button.play{font-size:12px;margin-left:8px;vertical-align:1px} button.kap-ok{font-size:12px;margin-left:6px;vertical-align:1px} .buch h3[data-ok] .kap-ok{background:#2e7d32;color:#fff;border-color:#2e7d32} #pop-weiter button{font-size:12px;padding:2px 7px;border-color:var(--ab,var(--line))} #pop-weiter b{font-size:12px;margin:0 4px 0 0;display:inline} #ab tr[data-nr]{cursor:pointer} #ab tr[data-nr]:hover td{background:#9991} #ab tr.aktiv td{background:#b98b2e22} #ab button.an,#pop button.an{background:var(--gold);color:#fff} .proben{list-style:none;padding-left:0} .proben li{margin:3px 0} .proben li.gewaehlt span{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px} .pr-ok{font-size:12px} details{margin:4px 0} button.neu-sp{font-size:12px;margin-left:6px;vertical-align:1px}
 #rg{list-style:none;padding-left:0} #rg li{margin:2px 0} #rg .rg{cursor:pointer} #rg .rg:hover code{color:var(--gold)}
 #rg li.e-offen code{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px} .rg-sp{font-size:12px;margin-left:6px}
 .rg-sp.leer{opacity:.4} #rg-such{margin:6px 0;padding:4px 8px;width:min(320px,80vw)} .w.rg-ziel{outline:3px solid var(--gold);outline-offset:2px}
@@ -750,6 +769,7 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <div class="pop-inhalt"><div id="pop-wort"><small>Wort im Text anklicken – oder → weiter</small></div>
 <div class="pop-z" id="pop-spieler"><span id="st-mit"></span></div>
 <div class="pop-z pop-gross"><span id="pop-ok"></span><button onclick="naechste()" title="nächste Stelle (→)">→ weiter</button></div>
+<div class="pop-z" id="pop-weiter"></div>
 <div id="pop-kn"></div><div class="pop-z" id="st-zahl"></div><span id="st-meldung"></span></div></div>
 <div id="leiste"><span id="zahl">Noch nichts entschieden.</span>
 <button onclick="kopieren()">📋 kopieren</button><button id="sp" onclick="speichern()" style="display:none">💾 in Aussprache-Liste übernehmen</button>
@@ -787,7 +807,8 @@ function zeigen(){const z=Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p));doc
  zl.className=z.length&&SERVER?'offen':'';sp.style.display=SERVER&&z.length?'':'none';
  sp.textContent='💾 '+z.length+(z.length===1?' Änderung':' Änderungen')+' speichern';sp.classList.toggle('offen',z.length>0);
  document.querySelectorAll('.w').forEach(s=>{const e=ent[s.dataset.regel||s.textContent];s.classList.toggle('entschieden',!!e);s.dataset.e=e?e.a:''});
- document.querySelectorAll('#ab tr[data-o], li[data-regel]').forEach(tr=>tr.classList.toggle('e-offen',!!ent[tr.dataset.o]))}   // 3.9.33 (O)
+ document.querySelectorAll('#ab tr[data-o], li[data-regel]').forEach(tr=>tr.classList.toggle('e-offen',!!ent[tr.dataset.o]));   // 3.9.33 (O)
+ if(window.FB)filtern()}   // 4.1 (W): Zähler sofort
 function anwenden(o){let t=o;for(const k in REGELN){const i=REGELN[k].indexOf(' = ');if(i<0||k.toLowerCase()===o.toLowerCase())continue;
  const re=new RegExp('(^|[^\\p{L}\\p{N}])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','giu');t=t.replace(re,(m,v)=>v+REGELN[k].slice(i+3))}
  return t===o?o:o+' = '+t}
@@ -819,7 +840,8 @@ function zu(){pop.classList.add('zu')}   // 4.1 (E): einklappen statt schliessen
 function platz(x,y){pop.style.right='auto';pop.style.left=Math.max(0,Math.min(x,innerWidth-pop.offsetWidth-8))+'px';pop.style.top=Math.max(0,Math.min(y,innerHeight-40))+'px'}
 if(popPos)platz(popPos.x,popPos.y);
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-function oeffnen(o,nr){popArgs=[o,nr];pop.dataset.o=o;pop.classList.remove('leer','zu');const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
+function oeffnen(o,nr){popArgs=[o,nr];if(nr){try{localStorage.setItem('hp-wo',nr)}catch(e){}}   // 4.1 (S)
+ pop.dataset.o=o;pop.classList.remove('leer','zu');const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
  document.getElementById('pop-titel').innerHTML=SERVER?'<span class="wort" title="nur das Wort hören (mit Korrektur)">▶ '+esc(o)+'</span>':esc(o);
  document.getElementById('pop-ok').innerHTML=tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle (↵)">✓ passt</button>':'';
  document.getElementById('pop-kn').innerHTML='<div class="pop-z">'+sprachKn()+'</div><div class="pop-z">'+selberKn(!!REGELN[o])+'<span class="rechts">'+zurueckKn+'</span></div>';
@@ -939,18 +961,27 @@ async function passt(tr,weiter){if(tr.dataset.art==='fremd'){setzen(tr.dataset.o
   if(!j.ok){alert('✖ '+j.fehler);return}t.classList.add('weg');document.querySelectorAll('mark.ab[data-nr="'+t.dataset.nr+'"]').forEach(m=>m.classList.add('weg'))}
  filtern();if(weiter)naechste()}
 // 3.9.19 (F1–F3, T1–T3): Filter oben, nächste Stelle, ✓ passt direkt im Text
-let aus=new Set(['korr']);try{const f=localStorage.getItem('hp-filter');if(f!==null)aus=new Set(JSON.parse(f))}catch(e){}
-let spr=null;try{spr=localStorage.getItem('hp-sprache')||null}catch(e){}
+let aus=new Set(['korr']),spr=null;   // 4.1 (R): jede Hörprüfung startet mit allen Stellen – Filter gelten nur bis zum Schliessen
+const erledigt=tr=>!tr||tr.classList.contains('weg')||!!ent[tr.dataset.o];   // 4.1 (W): passt oder entschieden = erledigt (auch vor 💾)
+const zeileVon=m=>document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"]');
 function filtern(){const z={anders:0,fehlt:0,unsicher:0,pause:0,fremd:0,korr:0},zs={fr:0,en:0,es:0,it:0};let offen=0;
  document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{if(tr.classList.contains('weg')||tr.classList.contains('dupl'))return;const k=tr.classList.contains('korr');
+  if(!k&&ent[tr.dataset.o]){tr.style.display=aus.has(tr.dataset.art)||(spr&&tr.dataset.sp!==spr)?'none':'';return}   // 4.1 (W): entschieden zählt nicht mehr
   k?z.korr++:(z[tr.dataset.art]++,offen++);if(!k&&tr.dataset.sp in zs)zs[tr.dataset.sp]++;
   tr.style.display=aus.has(k?'korr':tr.dataset.art)||(spr&&tr.dataset.sp!==spr)?'none':''});
  document.querySelectorAll('mark.ab').forEach(m=>m.classList.toggle('aus',aus.has(m.classList.contains('korr')?'korr':m.dataset.art)||!!(spr&&m.dataset.sp!==spr)));
  document.querySelectorAll('#oben button.s').forEach(b=>{b.classList.toggle('an',spr===b.dataset.s);b.querySelector('.z').textContent=zs[b.dataset.s];
   b.classList.toggle('leer',!zs[b.dataset.s]&&spr!==b.dataset.s)});
- try{spr?localStorage.setItem('hp-sprache',spr):localStorage.removeItem('hp-sprache')}catch(e){}
  document.querySelectorAll('#oben button.f').forEach(b=>{b.classList.toggle('aus',aus.has(b.dataset.f));b.querySelector('.z').textContent=z[b.dataset.f]});
- document.getElementById('offen').textContent=offen+' offen';try{localStorage.setItem('hp-filter',JSON.stringify([...aus]))}catch(e){}}
+ const hs=document.querySelectorAll('.buch h3[data-kap]'),g=document.querySelectorAll('.buch h3[data-ok]').length;   // 4.1 (A)
+ document.getElementById('offen').textContent=offen+' offen · '+g+'/'+hs.length+' Kapitel geprüft';
+ const nb=(t,n,c,f)=>n?'<button style="--ab:'+c+'" onclick="'+f+'">→ '+t+' '+n+'</button>':'';   // 4.1 (N): weiter je Art – stellt den Filter oben gleich ein
+ document.getElementById('pop-weiter').innerHTML=offen?'<b>offen:</b>'+nb('alle',offen,'var(--gold)',"weiterNur()")
+  +[['fehlt','#8e44ad'],['anders','#d63031'],['unsicher','#e67e22'],['pause','#0984e3'],['fremd','#8d6e63']].map(([a,c])=>nb(a==='pause'?'Pause':a,z[a],c,"weiterNur('"+a+"')")).join('')
+  +[['en','#2e8b57'],['fr','#2f6fb5'],['es','#c0392b'],['it','#8e44ad']].map(([l,c])=>nb(l,zs[l],c,"weiterNur(null,'"+l+"')")).join(''):'';
+ OFFEN=offen}
+let OFFEN=0;
+function weiterNur(art,sprache){aus=new Set(art?ARTEN.filter(a=>a!==art):['korr']);spr=sprache||null;filtern();naechste()}   // 4.1 (N, F): ohne Angabe = alle zeigen
 const ARTEN=['anders','fehlt','unsicher','pause','fremd','korr'];   // 3.9.21: Klick = nur diese Art · nochmals = alle (ohne korrigierte)
 document.querySelectorAll('#oben button.f').forEach(b=>b.onclick=()=>{const f=b.dataset.f,nur=ARTEN.every(a=>a===f?!aus.has(a):aus.has(a));
  aus=new Set(nur?['korr']:ARTEN.filter(a=>a!==f));filtern()});
@@ -964,8 +995,12 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e
  else if(e.key==='e'&&tr){e.preventDefault();setzen(tr.dataset.o,'p')}
  else if(e.key==='s'&&(akt||letztesWort)){e.preventDefault();satzSpielen(akt?akt.querySelector('.w')||akt:letztesWort)}});
 let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
-function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')];
- if(!ms.length){document.getElementById('offen').textContent='✓ keine Stelle mehr im Filter';return}
+function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')].filter(m=>!erledigt(zeileVon(m)));   // 4.1 (W)
+ if(!ms.length){const m=document.getElementById('meldung');
+  if(!OFFEN){const alt=document.querySelectorAll('.alt-ton').length,n=Object.keys(ent).length;   // 4.1 (E): alles geprüft
+   m.innerHTML='<b style="color:#2e7d32">✓ alles geprüft</b>'+(n?' · zuerst 💾 speichern':'')+(alt?' · '+alt+' Kapitel warten auf neuen Ton':'')+' → Tab schliessen, im Menü 4 Schlusslauf'}
+  else m.innerHTML='Keine Stelle im Filter'+(spr?' ('+spr+')':'')+' · <button onclick="weiterNur()">alle zeigen ('+OFFEN+')</button>';   // 4.1 (F)
+  pop.classList.remove('zu');return}
  const key=x=>x.dataset.nr+'|'+(x.dataset.j||''),m=(akt&&ms.find(x=>key(x)!==key(akt)&&(akt.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)))||ms[0];
  document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));akt=m;
  m.classList.add('ziel');m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;   // 3.9.21: ~15 s ruhig
@@ -976,7 +1011,7 @@ function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):no
  const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]'),t=+b.dataset.t;   // 3.9.25: läuft der Ton schon
  if(k&&!sp.paused&&!istNeu&&sp.dataset.k===k.dataset.src&&t>sp.currentTime-1&&t<sp.currentTime+25)return;      // und die Stelle kommt gleich: weiterlaufen
  b.click()}
-filtern();
+filtern();window.FB=true;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')zu();else if(e.key==='q'&&!e.target.closest('input,textarea')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)pop.classList.toggle('zu')});   // 4.1 (E): Esc = einklappen · q = ein-/aufklappen
 function kopieren(){const t=document.getElementById('zeilen').textContent;if(!t)return;const ok=()=>document.getElementById('meldung').textContent=' ✓ kopiert – in die Aussprache-Liste unter «KLINGEN FALSCH» einfügen (gleiche Wörter dort vorher löschen)';
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok);else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}}
@@ -999,6 +1034,25 @@ document.querySelectorAll('button.pr-sp').forEach(b=>{if(!SERVER){b.style.displa
 document.querySelectorAll('button.pr-ok').forEach(b=>b.onclick=()=>{ent[b.dataset.o]={a:'i',p:b.dataset.p};zeigen();
  b.closest('ul').querySelectorAll('li').forEach(x=>x.classList.remove('gewaehlt'));b.closest('li').classList.add('gewaehlt');
  document.getElementById('meldung').textContent=' ✓ '+b.dataset.o+' übernommen – 💾 speichern'});
+// 4.1 (K, A): ✓ Kapitel passt – offene Stellen des Kapitels auf passt, Kapitel als geprüft merken (nochmals = wieder offen)
+async function kapitelPasst(h){const p=h.nextElementSibling,m=document.getElementById('meldung'),kap=h.dataset.kap;
+ if(h.dataset.ok){if(!confirm('Kapitel «'+kap+'» wieder als offen markieren?'))return;
+  const j=await (await fetch('/geprueft',{method:'POST',body:JSON.stringify({kap,ok:false})})).json();if(j.ok){delete h.dataset.ok;filtern()}return}
+ const trs=[...new Set([...p.querySelectorAll('mark.ab:not(.weg)')].map(x=>x.dataset.nr))].map(nr=>document.querySelector('#ab tr[data-nr="'+nr+'"]')).filter(tr=>tr&&!erledigt(tr));
+ if(trs.length&&!confirm(trs.length+(trs.length===1?' offene Stelle':' offene Stellen')+' in «'+kap+'» auf passt setzen?'))return;
+ try{for(const tr of trs)await passt(tr,false);
+  const j=await (await fetch('/geprueft',{method:'POST',body:JSON.stringify({kap,ok:true})})).json();
+  if(j.ok){h.dataset.ok='1';filtern();m.textContent=' ✓ '+kap+' geprüft'+(Object.keys(ent).length?' · 💾 speichern nicht vergessen':'')}}catch(x){m.textContent=' ✖ '+x}}
+document.querySelectorAll('button.kap-ok').forEach(b=>b.onclick=()=>kapitelPasst(b.closest('h3')));
+sp.addEventListener('ended',()=>{if(istNeu||!altK)return;const h=altK.closest('h3');if(!h||h.dataset.ok)return;   // 4.1 (D): Kapitel fertig gehört
+ const m=document.getElementById('meldung');m.innerHTML='Kapitel fertig gehört – <button id="kap-ende">✓ Kapitel passt</button>';pop.classList.remove('zu');
+ document.getElementById('kap-ende').onclick=()=>kapitelPasst(h)});
+// 4.1 (S): da weitermachen, wo ich war
+addEventListener('load',()=>{let w=null;try{w=localStorage.getItem('hp-wo')}catch(e){}if(!w||sessionStorage.getItem('spielen'))return;
+ const mk=document.querySelector('mark.ab[data-nr="'+CSS.escape(w)+'"]:not(.weg)');if(!mk||erledigt(zeileVon(mk)))return;
+ const h=mk.closest('p')&&mk.closest('p').previousElementSibling,kn=h&&h.querySelector('.kn');
+ const m=document.getElementById('meldung');m.innerHTML='<button id="da-weiter">↻ da weitermachen'+(kn?' ('+kn.textContent+' · '+w+')':'')+'</button>';
+ document.getElementById('da-weiter').onclick=()=>hin(mk)});
 // 4.0 (K): 🔊 neu sprechen – Ungespeichertes zuerst speichern, Kapitel neu (F0), danach Seite neu laden und abspielen
 document.querySelectorAll('button.neu-sp').forEach(b=>b.onclick=async()=>{const m=document.getElementById('meldung');
  try{if(Object.keys(ent).length){const eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));
