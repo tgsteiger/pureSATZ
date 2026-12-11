@@ -41,6 +41,8 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - Schneller zum Abschluss: «→ Pause» wählen → «✓ alle 76 Pause passt» (auch anders/fehlt/unsicher) · Kapitel-Übersicht über der Liste
   (offene je Kapitel, ✓ passt, Klick = hin) · Kopfzeile rechts zeigt «x / 53 Kapitel geprüft · n offen» statt der Scroll-Stelle
   · nach 💾 bleibt die Seite am gleichen Ort, die Station zeigt dasselbe Wort.
+- Eigene Marken «⚑ meine»: ⚑ in der Station (Wort/Satz) und «⚑ merken» beim Kapitel, «→ ⚑ meine N» springt durch, nochmals ⚑ = erledigt;
+  gespeichert in audio/hoerpruefung-merken.txt, gemerkte Kapitel oben in der Übersicht, oben «⚑ N».
 - → weiter: zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
 - Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
 

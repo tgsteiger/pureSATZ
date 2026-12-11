@@ -213,6 +213,19 @@ def zeiten(name, text, ordner):
     return t
 
 
+def merken_lesen():
+    """4.1 (M): eigene Marken «muss ich noch machen» – audio/hoerpruefung-merken.txt, eine pro Zeile (K|Kapitel oder W|Kapitel|Nr|Wort)."""
+    p = os.path.join(DATEN, "hoerpruefung-merken.txt")
+    return set(open(p, encoding="utf-8").read().split("\n")) - {""} if os.path.exists(p) else set()
+
+
+def merken_setzen(schluessel, ok):
+    m = merken_lesen()
+    m = m | {schluessel} if ok else m - {schluessel}
+    open(os.path.join(DATEN, "hoerpruefung-merken.txt"), "w", encoding="utf-8").write("".join(k + "\n" for k in sorted(m)))
+    return {"ok": True, "anzahl": len(m)}
+
+
 def geprueft_lesen():
     """4.1 (A): Kapitel, die Thomas als geprüft markiert hat (audio/kapitel-geprueft.txt, ein Name pro Zeile)."""
     p = os.path.join(DATEN, "kapitel-geprueft.txt")
@@ -359,6 +372,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
                         flag.setdefault(i, ("fremd", f"fremd: {w} ({SPRACHEN[l][1]}?)", fnr[w], False, l, j))
         neu_ = html.escape(json.dumps(sorted(neu_k.get(n, {})), ensure_ascii=False))   # 3.9.29 (V4)
         if server:                                          # 4.1 (K): alle offenen Stellen des Kapitels = passt, Kapitel geprüft
+            knopf += ' <button class="kap-merk" title="ganzes Kapitel merken: muss ich noch durchgehen">⚑ merken</button>'
             knopf += ' <button class="kap-ok" title="alle offenen Stellen dieses Kapitels auf passt setzen und das Kapitel als geprüft markieren">✓ Kapitel passt</button>'
         ok_ = ' data-ok="1"' if n in geprueft else ""
         return f'<h3 data-neu="{neu_}" data-kap="{html.escape(n)}"{ok_}>{html.escape(n)}{knopf}</h3><p>{markieren(t, ts, flag)}</p>'
@@ -386,7 +400,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
     return SEITE.replace("{{FARBEN}}", farben).replace("{{LEGENDE}}", legende).replace("{{HINWEIS}}", html.escape(hinweis)) \
         .replace("{{BUCH}}", buch).replace("{{PROBEN}}", proben).replace("{{BESTEHEND}}", bestehend).replace("{{DATEI}}", html.escape(os.path.basename(aussprache_datei()))) \
         .replace("{{SERVER}}", "true" if server else "false").replace("{{STANDARD}}", STANDARD) \
-        .replace("{{REGELN}}", regeln_js).replace("{{VORSCHLAG}}", vorschlag_js).replace("{{AB_ANZAHL}}", str(len(ab) + len(fremd_l))) \
+        .replace("{{REGELN}}", regeln_js).replace("{{MERKEN}}", json.dumps(sorted(merken_lesen()), ensure_ascii=False).replace("</", "<\\/")).replace("{{VORSCHLAG}}", vorschlag_js).replace("{{AB_ANZAHL}}", str(len(ab) + len(fremd_l))) \
         .replace("{{AB_ZEILEN}}", ab_zeilen or '<tr><td>Noch nichts abgehört oder alles passt – Menü hb → hk (abhören).</td></tr>')
 
 
@@ -610,6 +624,8 @@ def server():
                 if self.path == "/speichern":
                     ok = speichern(daten.get("eintraege", []))   # 3.9.37 (S1): nur speichern – vertont wird im Schlusslauf (hb → 4)
                     return self.senden(json.dumps({"ok": ok}), "application/json")
+                if self.path == "/merken":                             # 4.1 (M)
+                    return self.senden(json.dumps(merken_setzen(daten.get("k", ""), bool(daten.get("ok")))), "application/json")
                 if self.path == "/geprueft":                           # 4.1 (A)
                     return self.senden(json.dumps(geprueft_setzen(daten.get("kap", ""), bool(daten.get("ok")))), "application/json")
                 if self.path == "/kapitel":                            # 4.0 (K)
@@ -724,7 +740,7 @@ tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{
 #oben button.s.an{background:var(--gold);color:#fff} #oben button.s.leer{display:none} #oben .s .z{font-weight:bold}
 .mal{font-weight:bold;color:var(--gold);margin-left:6px} #ab tr.dupl{display:none!important}
 #oben .f .z{font-weight:bold;color:var(--ab,var(--gold))} #ab tr.weg{display:none} mark.ab.aus,mark.ab.weg{background:none;border-bottom:none}
-mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{display:block;margin:2px 0 4px;color:var(--ab)} #pop .pop-zeile{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0} #pop button.klein{font-size:12px;padding:1px 7px} #pop .alle-ok{background:#2e7d321f;border-color:#2e7d32;color:#2e7d32;font-weight:bold}
+mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{display:block;margin:2px 0 4px;color:var(--ab)} #pop .pop-zeile{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0} #pop button.klein{font-size:12px;padding:1px 7px} .w.merk{background:#8e44ad2e;border-bottom:3px solid #8e44ad;border-radius:3px} .w.merk::before{content:'⚑';font-size:10px;color:#8e44ad;vertical-align:super} #pop .merk-kn.an,.buch h3[data-merk] .kap-merk{background:#8e44ad;color:#fff;border-color:#8e44ad} button.kap-merk{font-size:12px;margin-left:6px;vertical-align:1px} #pop .alle-ok{background:#2e7d321f;border-color:#2e7d32;color:#2e7d32;font-weight:bold}
 #kap-liste{margin:8px 0} #kap-inhalt{columns:2;column-gap:24px;font-size:13px} .kz{display:flex;gap:8px;align-items:center;break-inside:avoid;padding:1px 0} .kz a{flex:1;color:inherit} .kz span{color:#b0302a;font-size:12px} .kz.ok a{color:#2e7d32} .kz button{font-size:11px;padding:0 6px} .kz.ok button{background:#2e7d32;color:#fff;border-color:#2e7d32} #pop .teile button.teil{font-size:13px} #pop .teile button.teil i{font-style:normal;font-size:11px;color:var(--gold);font-weight:bold} #pop .teile button.gewaehlt{outline:2px solid var(--gold);background:#b98b2e22} #pop .teile small{opacity:.7} .pop-feld .ok.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} .pop-feld .ok:not(.offen){opacity:.55} .pop-feld input.offen{outline:2px solid var(--gold)} .pop-feld{display:flex;flex-wrap:wrap;gap:4px;align-items:center} .pop-feld input{flex:1;min-width:180px;padding:4px 6px;font-size:15px} .pop-feld small{flex-basis:100%;opacity:.7}
 #sp.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} #zahl.offen{color:#b0302a;font-weight:bold} #zahl.gut{color:#2e7d32;font-weight:bold}
 #hoert.alt{color:#b0302a;font-weight:bold} #hoert.neu{color:#2e7d32;font-weight:bold}
@@ -782,7 +798,7 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <span id="meldung"></span><pre id="zeilen"></pre>
 <div id="mit" style="display:none"><audio id="spieler" controls preload="none"></audio> <span id="hoert"></span></div></div>
 <script>
-const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={};
+const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={},MERK=new Set({{MERKEN}});
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:a==='i'?o+' = {ipa: '+p+'|'+o+'}':o+' = {'+a+': '+o+'}'}   // 3.9.37 (L): i = Lautschrift
 function sprachKn(){return `<button class="b-de" data-a="d" title="Standard (${STD}) – so lassen, nicht mehr vorschlagen">${STD}</button>`   // 4.0 (S T)
  +[['fr','fr'],['en','en'],['es-MX','es'],['it','it']].filter(([l])=>l!==STD).map(([l,c])=>`<button class="b-${c}" data-a="${l}" title="${l==='es-MX'?'spanisch (Lateinamerika)':l}">${l}</button>`).join('')}
@@ -886,6 +902,7 @@ function oeffnen(o,nr){const f0=pop.querySelector('.pop-feld');if(f0&&f0.dataset
  document.getElementById('pop-titel').innerHTML=SERVER?'<span class="wort" title="nur das Wort hören (mit Korrektur)">▶ '+esc(o)+'</span>':esc(o);
  document.getElementById('pop-ok').innerHTML=(SERVER?'<button class="neu-hoeren" onclick="neuHoeren()" title="so klingt es nach dem Schlusslauf: Satz frisch gesprochen mit allen Korrekturen (Taste s)">▶ neu</button><button class="neu-hoeren" onclick="hoeren(pop.dataset.o)" title="nur das Wort bzw. den Ausdruck neu hören (⇧↵)">▶ Wort</button>':'')
   +'<button data-a="p" title="eigene Aussprache schreiben (Taste e)">✎</button>'   // 4.1 (O): ✎ oben zwischen neu und passt
+  +(SERVER?'<button class="merk-kn'+(letztesWort&&letztesWort.classList.contains('merk')?' an':'')+'" onclick="merken()" title="⚑ merken: muss ich noch machen · nochmals = erledigt">⚑</button>':'')
   +(tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="der neue Ton passt – Stelle erledigt, weiter zur nächsten (↵)">✓ passt</button>':'');
  const tl=teile(o).length>1?teilSprachen(o):null;
  document.getElementById('pop-kn').innerHTML=(tl?'<div class="pop-z teile"><small>Teil:</small>'+tl.map(([l,x],k)=>'<button class="teil'+(teil===k?' gewaehlt':'')+'" data-teil="'+k+'" title="nur diesem Wort eine Sprache geben – nochmals klicken = wieder alle">'+esc(x)+(l?' <i>'+l+'</i>':'')+'</button>').join('')+'<small>'+(teil===null?'nichts gewählt = Sprache für alles':'Sprache gilt nur für dieses Wort')+'</small></div>':'')
@@ -1026,7 +1043,8 @@ function filtern(){const z={anders:0,fehlt:0,unsicher:0,pause:0,fremd:0,korr:0},
  const hs=document.querySelectorAll('.buch h3[data-kap]'),g=document.querySelectorAll('.buch h3[data-ok]').length;   // 4.1 (A)
  document.getElementById('offen').textContent=offen+' offen · '+g+'/'+hs.length+' Kapitel geprüft';
  const nb=(t,n,c,f)=>n?'<button style="--ab:'+c+'" onclick="'+f+'">→ '+t+' '+n+'</button>':'';   // 4.1 (N): weiter je Art – stellt den Filter oben gleich ein
- document.getElementById('pop-weiter').innerHTML=offen?'<b>offen:</b>'+nb('alle',offen,'var(--gold)',"weiterNur()")
+ const mn=document.querySelectorAll('.buch .w.merk, .buch h3[data-merk]').length;   // 4.1 (M)
+ document.getElementById('pop-weiter').innerHTML=(offen||mn)?'<b>offen:</b>'+nb('⚑ meine',mn,'#8e44ad',"weiterMeine()")+nb('alle',offen,'var(--gold)',"weiterNur()")
   +[['fehlt','#8e44ad'],['anders','#d63031'],['unsicher','#e67e22'],['pause','#0984e3'],['fremd','#8d6e63']].map(([a,c])=>nb(a==='pause'?'Pause':a,z[a],c,"weiterNur('"+a+"')")).join('')
   +[['en','#2e8b57'],['fr','#2f6fb5'],['es','#c0392b'],['it','#8e44ad']].map(([l,c])=>nb(l,zs[l],c,"weiterNur(null,'"+l+"')")).join(''):'';
  const nur=aus.size===ARTEN.length-1?ARTEN.find(a=>!aus.has(a)):null;   // 4.1 (B): eine Art gewählt → alle auf einmal abhaken
@@ -1039,12 +1057,13 @@ async function allePasst(art){const trs=[...document.querySelectorAll('#ab tr[da
  m.textContent=' ✓ '+n+' Stellen «'+art+'» passt';weiterNur()}
 function fortschritt(){const f=document.getElementById('wo-fort');if(!f)return;   // 4.1 (F): Fortschritt statt Scroll-Stelle
  const hs=document.querySelectorAll('.buch h3[data-kap]'),g=document.querySelectorAll('.buch h3[data-ok]').length,p=Math.round(g*100/Math.max(1,hs.length));
- f.innerHTML='<span>'+g+' / '+hs.length+' Kapitel geprüft · '+OFFEN+' offen</span><span class="bal"><i style="width:'+p+'%;background:#2e7d32"></i></span><span>'+p+' %</span>'}
+ const mn=document.querySelectorAll('.buch .w.merk, .buch h3[data-merk]').length;
+ f.innerHTML='<span>'+g+' / '+hs.length+' Kapitel geprüft · '+OFFEN+' offen'+(mn?' · ⚑ '+mn:'')+'</span><span class="bal"><i style="width:'+p+'%;background:#2e7d32"></i></span><span>'+p+' %</span>'}
 function kapListe(){const d=document.getElementById('kap-liste');if(!d||!d.open)return;   // 4.1 (U): Kapitel-Übersicht
  const hs=[...document.querySelectorAll('.buch h3[data-kap]')];
- document.getElementById('kap-inhalt').innerHTML=hs.map((h,i)=>{const p=h.nextElementSibling;
+ document.getElementById('kap-inhalt').innerHTML=hs.map((h,i)=>[h,i]).sort((a,b)=>(b[0].dataset.merk?1:0)-(a[0].dataset.merk?1:0)).map(([h,i])=>{const p=h.nextElementSibling;
   const n=new Set([...(p?p.querySelectorAll('mark.ab:not(.weg)'):[])].filter(m=>!erledigt(zeileVon(m))).map(m=>m.dataset.nr)).size;
-  return '<div class="kz'+(h.dataset.ok?' ok':'')+'"><a href="#" data-k="'+i+'">K'+(i+1)+' · '+esc(h.dataset.kap)+'</a><span>'+(n?n+' offen':'')+'</span><button data-kok="'+i+'">'+(h.dataset.ok?'✓ geprüft':'✓ passt')+'</button></div>'}).join('')}
+  return '<div class="kz'+(h.dataset.ok?' ok':'')+'"><a href="#" data-k="'+i+'">'+(h.dataset.merk?'⚑ ':'')+'K'+(i+1)+' · '+esc(h.dataset.kap)+'</a><span>'+(n?n+' offen':'')+'</span><button data-kok="'+i+'">'+(h.dataset.ok?'✓ geprüft':'✓ passt')+'</button></div>'}).join('')}
 function weiterNur(art,sprache){aus=new Set(art?ARTEN.filter(a=>a!==art):['korr']);spr=sprache||null;filtern();naechste()}   // 4.1 (N, F): ohne Angabe = alle zeigen
 const ARTEN=['anders','fehlt','unsicher','pause','fremd','korr'];   // 3.9.21: Klick = nur diese Art · nochmals = alle (ohne korrigierte)
 document.querySelectorAll('#oben button.f').forEach(b=>b.onclick=()=>{const f=b.dataset.f,nur=ARTEN.every(a=>a===f?!aus.has(a):aus.has(a));
@@ -1104,6 +1123,23 @@ document.getElementById('kap-liste').addEventListener('toggle',kapListe);
 document.getElementById('kap-inhalt').addEventListener('click',e=>{const a=e.target.closest('a[data-k]'),b=e.target.closest('button[data-kok]');const hs=document.querySelectorAll('.buch h3[data-kap]');
  if(a){e.preventDefault();hs[+a.dataset.k].scrollIntoView({block:'start',behavior:'smooth'});gescrollt=Date.now()+9000}
  if(b)kapitelPasst(hs[+b.dataset.kok])});
+// 4.1 (M): eigene Marken «⚑ muss ich noch machen»
+const wortKey=w=>{const p=w.closest('p'),h=p&&p.previousElementSibling;return h&&h.dataset.kap?'W|'+h.dataset.kap+'|'+[...p.querySelectorAll('.w')].indexOf(w)+'|'+w.textContent:null};
+(()=>{for(const k of MERK){const t=k.split('|');const h=[...document.querySelectorAll('.buch h3[data-kap]')].find(x=>x.dataset.kap===t[1]);if(!h)continue;
+ if(t[0]==='K'){h.dataset.merk='1';continue}const ws=[...h.nextElementSibling.querySelectorAll('.w')];
+ const w=ws[+t[2]]&&ws[+t[2]].textContent===t[3]?ws[+t[2]]:ws.find(x=>x.textContent===t[3]);if(w){w.classList.add('merk');w.dataset.mk=k}}})();
+document.querySelectorAll('.buch h3[data-merk] .kap-merk').forEach(b=>b.textContent='⚑ gemerkt');
+async function merkSenden(k,ok){if(!SERVER)return true;try{return (await (await fetch('/merken',{method:'POST',body:JSON.stringify({k,ok})})).json()).ok}catch(x){document.getElementById('meldung').textContent=' ✖ '+fehlerText(x);return false}}
+async function merken(){const w=letztesWort||wortFuer(pop.dataset.o||'');if(!w)return;const ok=!w.classList.contains('merk'),k=w.dataset.mk||wortKey(w);if(!k)return;
+ if(!await merkSenden(k,ok))return;w.classList.toggle('merk',ok);if(ok){w.dataset.mk=k;MERK.add(k)}else{delete w.dataset.mk;MERK.delete(k)}
+ document.getElementById('meldung').textContent=ok?' ⚑ gemerkt: '+w.textContent:' ✓ erledigt: '+w.textContent;if(popArgs)oeffnen(...popArgs);filtern()}
+document.querySelectorAll('button.kap-merk').forEach(b=>b.onclick=async()=>{const h=b.closest('h3'),ok=!h.dataset.merk,k='K|'+h.dataset.kap;
+ if(!await merkSenden(k,ok))return;if(ok){h.dataset.merk='1';b.textContent='⚑ gemerkt'}else{delete h.dataset.merk;b.textContent='⚑ merken'}filtern()});
+function weiterMeine(){const ls=[...document.querySelectorAll('.buch .w.merk, .buch h3[data-merk]')];if(!ls.length)return;
+ const ref=letztesWort,x=(ref&&ls.find(e=>e!==ref&&(ref.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)))||ls[0];
+ const w=x.tagName==='H3'?x.nextElementSibling.querySelector('.w'):x;if(!w)return;letztesWort=w;
+ (x.tagName==='H3'?x:w).scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;const mk=w.closest('mark.ab');
+ oeffnen(w.dataset.regel||w.textContent,mk&&mk.dataset.nr);satzSpielen(w)}
 async function kapitelPasst(h){const p=h.nextElementSibling,m=document.getElementById('meldung'),kap=h.dataset.kap;
  if(h.dataset.ok){if(!confirm('Kapitel «'+kap+'» wieder als offen markieren?'))return;
   const j=await (await fetch('/geprueft',{method:'POST',body:JSON.stringify({kap,ok:false})})).json();if(j.ok){delete h.dataset.ok;filtern()}return}
