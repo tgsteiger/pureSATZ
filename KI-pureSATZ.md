@@ -1,6 +1,6 @@
 # KI-pureSATZ – Wiedereinstieg für Claude (ab pureSATZ 3.5)
 
-Stand: 11.12.2026 · Motor 4.0 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
+Stand: 11.12.2026 · Motor 4.1 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
 Regeln für die Zusammenarbeit (Sprache, «go», Befehle): `pureWORLD/CLAUDE-WIEDEREINSTIEGE.md` (privat).
 Buchinhalt: `buecher/<Buch>/KI-<Buch>.md` (z. B. KI-Leben123.md). Grosser Umbau: `claude-modernisierung-puresatz.md`.
 Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
@@ -114,6 +114,11 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   #mit (Player) wird ins Popup verschoben (replaceWith, synchron – Ton läuft weiter), zu() legt ihn zurück in #leiste und zeigt #pp wieder.
   popPos in localStorage «hp-pop» (fixed), sonst absolute beim Klick; naechste() öffnet das Popup bei offenem Popup an der neuen Stelle (fest = Mitte).
   STANDARD = "de" (Python) → JS STD: Knopf + keine Markierung; gespeichert wird weiter «# deutsch:».
+- 4.1 Hörprüfung (fremd.py): kapitel_neu(kap) + POST /kapitel = hoerbuch.py vertonen <Kürzel> im JOB (wie nachvertonen, nur F0);
+  JS .neu-sp speichert zuerst, sessionStorage vertont=warte + spielen=<kap> → stand() lädt neu → altSpielen. MP3-src mit ?v=mtime.
+  feld(o,a,wert) = Eingabe im Popup (Promise), setzen() ist async. proben_html(): audio/probe*.txt → /satz (▶), .pr-ok setzt ent {a:'i'}.
+  probe-azure.py: TRENN/TRENNPAUSE wie txt2mp3-azure.py; _satz behält Zeilenenden (textvor macht daraus ein Komma).
+- 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.
 
 ## Offen / Ideen

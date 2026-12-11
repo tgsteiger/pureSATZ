@@ -100,6 +100,8 @@ elif wahl.isdigit():
 else:
     auswahl = [wahl]                                   # ganzer Name aus audio.conf
 rate = next((a for a in args if re.match(r"^[+-]?\d+%$", a)), conf.get("AZURE_RATE", "-8%"))
+TRENNPAUSE = conf.get("AZURE_TRENNPAUSE", "")             # 4.0 (V): Probe klingt wie das Kapitel (txt2mp3-azure.py)
+TRENN = re.compile(r"(&\w+;|\{[a-z]{2,3}(?:-[A-Z]{2})?:)|(?<=\w)([:;])\s+|\s+([·–—])\s+")
 sprache = conf.get("AZURE_SPRACHE", "")
 
 import azure.cognitiveservices.speech as speechsdk
@@ -143,6 +145,9 @@ for stimme in auswahl:
         if not text:
             print(f"Nichts zu hören: {quelle} ist leer (oder alles mit # auskommentiert)."); continue
     text = re.sub(r"\s*\[pause(?: (\d+) ?(ms|s))?\]\s*", lambda m: '<break time="%s"/>' % (m.group(1) + m.group(2) if m.group(1) else conf.get("AZURE_EXTRAPAUSE", "2000ms")), text, flags=re.I)   # 3.9.4
+    if TRENNPAUSE:                                     # 4.0 (V): kurze Pause nach «:», «;», «·», «–» – wie txt2mp3-azure.py
+        text = TRENN.sub(lambda m: m.group(1) or (m.group(2) + '<break time="%s"/>' % TRENNPAUSE if m.group(2)
+                         else ' %s<break time="%s"/>' % (m.group(3), TRENNPAUSE)), text)
     inhalt = sprachen(text, sprache, rate, stimme)      # <lang><prosody>…, {fr: …} als eigener Teil
     ssml = ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="de-DE">'
             f'<voice name="{stimme}">{inhalt}</voice></speak>')

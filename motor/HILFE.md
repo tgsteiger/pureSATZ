@@ -1325,8 +1325,8 @@ Ab 3.9.22 haben alle Punkte Kürzel mit zwei Buchstaben, nach Gruppen: **h…** 
 | `$` · `o` · `h` · `c` | | Terminal in `audio/` · Ordner öffnen · diese Hilfe · Azure-Paket, Schlüssel, ffmpeg prüfen |
 
 Oben steht, wo du bist (› Hörbuch) und was gerade gilt: Stimme, Tempo, Qualität (aus `audio.conf`).
-Das Menü bleibt offen, bis Enter (oder `z`) – nach einem Lauf bleiben die Meldungen stehen. Bei jeder Frage
-(Stimme, Tempo, Kürzel, Weiter?) heisst `z` zurück.
+Das Menü bleibt offen, bis Enter (oder `q`) – nach einem Lauf bleiben die Meldungen stehen. Bei jeder Frage
+(Stimme, Tempo, Kürzel, Weiter?) heisst `q` zurück (`z` geht still weiter). Ganz beenden: im Hauptmenü `q` → beenden? [j/N].
 
 `vf` oder `vk`? **`vf`** schaut selbst, was fehlt oder sich geändert hat – der Normalfall. **`vk`** macht genau die Kapitel,
 die du nennst, auch wenn sie aktuell sind – zum Vergleichen (anderes Tempo) oder nach einer neuen Aussprache-Regel.
@@ -1407,8 +1407,11 @@ Regeln:
   `La Bambele = {ipa: la ˈbambɛlɛ|La Bambele}` (vor dem `|` die Lautschrift, danach das Wort, falls die Stimme sie
   nicht kennt). Zeichen: `ˈ` Betonung (vor der Silbe) · `ə` dumpfes e · `ɛ` offenes e · `æ` ä · `ʃ` sch · `ç` ich ·
   `x` ach · `ː` lang. Gut für Namen, Liedtitel und Berner Wörter (`Bärndütsch`, `Gümligen`). In der Hörprüfung:
-  Knopf **IPA** im Popup. Ausprobieren: mehrere Varianten in eine Probedatei (`L eins. {ipa: …}`, Leerzeile dazwischen),
-  dann `sh hb.sh probe probe-namen.txt`.
+  Knopf **IPA** im Popup. Ausprobieren: mehrere Varianten in eine Probedatei `audio/probe-<name>.txt`
+  (`L eins. {ipa: …}`, Leerzeile dazwischen). In der Hörprüfung ganz unten unter **Proben**: ▶ = anhören wie im Kapitel,
+  **✓ nehmen** = Variante als Regel übernehmen, dann 💾 speichern (ab 4.1). Ohne Browser: `sh hb.sh probe probe-namen.txt`.
+- **Ein Kapitel gleich neu hören (ab 4.1):** in der Hörprüfung beim Kapitel **🔊 neu sprechen** – speichert zuerst
+  Ungespeichertes, spricht das Kapitel neu (nur F0, gratis) und spielt es danach ab.
 - **Ganze Zeile als Regel** (z. B. Liedtitel): die Zeile wie im Buch links, rechts so, wie sie klingen soll:
   `Werde stark: Stand Up And B Strong – Prince = Werde stark. {en: Stand Up And Be Strong}, von {en: Prince}.`
   Punkte = Pausen, `[pause 250ms]` = genaue Pause. Solche Zeilen zuoberst in die Liste (lange vor kurzen).

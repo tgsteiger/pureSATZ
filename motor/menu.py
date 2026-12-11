@@ -2,7 +2,7 @@
 """
 menu.py – Menü mit den häufigsten Befehlen (ab 2.50, Buchstaben 2.51). Aufruf im Buchordner: sh menu.sh (Windows: menu.bat)
 
-Ein Buchstabe pro Befehl, m / g / t / c / w / p / o / n mit Untermenü; Geschichten mit festem Kürzel (g → e). ↑ ↓ = letzte Eingaben, Enter (oder z) = zurück (im Hauptmenü: beenden? [j/N]).
+Ein Buchstabe pro Befehl, m / g / t / c / w / p / o / n mit Untermenü; Geschichten mit festem Kürzel (g → e). ↑ ↓ = letzte Eingaben, Enter (oder q) = zurück (im Hauptmenü: beenden? [j/N]); z geht still weiter.
 Ganze Befehle gehen auch: final · leseprobe uz 18,20 · personen Eltern.
 MD, PDF und Ordner öffnen im eigenen Programm (das Menü wartet nicht), Bauen läuft hier im Fenster.
 Klang (!) und Verlauf stehen in .menu (kommt nicht zu GitHub). Klang: motor/klang.wav (oder klang.wav im Buchordner), sonst Piepton.
@@ -46,7 +46,7 @@ class Beenden(Exception):
 
 
 def beenden_frage():
-    """Vor dem Beenden fragen; Enter = nein (ein z zu viel schadet nicht)."""
+    """Vor dem Beenden fragen; Enter = nein (ein q zu viel schadet nicht)."""
     try:
         a = frage(" Menü beenden? [j/N]: ").lower()
     except KeyboardInterrupt:
@@ -346,9 +346,7 @@ def untermenue(titel, eintraege, zusatz=""):
     e = frage(" Wahl: ").lower()
     if zusatz and len(e) == 2 and e[0] in eintraege and e[1] in zusatz:
         return e
-    if e == "q" and "q" not in eintraege:
-        if beenden_frage():
-            raise Beenden
+    if e in ("q", "z") and e not in eintraege:         # q = zurück (Standard), z geht still weiter
         return None
     e = "ü" if e == "u" and "ü" in eintraege and "u" not in eintraege else e      # ohne ü-Taste
     return e if e in eintraege else None
@@ -497,7 +495,7 @@ def kuerzel(alle=None, datei=None):
             if len(t) == 2 and not z.startswith("#") and t[0] not in alt.values():
                 alt[t[1].strip()] = t[0].lower()
     km = {n: k for n, k in alt.items() if n in alle}
-    vergeben = set(km.values()) | {"z"}
+    vergeben = set(km.values()) | {"z", "q"}          # q/z = zurück, nie Kürzel
     for n in sorted(alle, key=lambda n: os.path.getmtime(alle[n])):      # neue: wie angelegt
         if n not in km:
             w = [x for x in re.split(r"[^a-zäöüß]+", n.lower()) if x] or ["g"]
@@ -671,7 +669,7 @@ def hoerbuch_menue():
         try:
             if not hoerbuch_schritt(H, audio, hb):
                 return
-        except KeyboardInterrupt:                     # Strg+C bei einer Frage: wie q
+        except KeyboardInterrupt:                     # Strg+C bei einer Frage: beenden? [j/N]
             print()
             if beenden_frage():
                 raise Beenden
@@ -737,9 +735,9 @@ def hoerbuch_schritt(H, audio, hb):
         zeichen = FETT("▶") if t_ == empf else GRUEN("✓") if fertig else GRAU("○")
         print(f"  {zeichen} {FETT(t_)}  {titel:<24}{stand}" + (FETT("   ← hier weiter") if t_ == empf else ""))
         print("       " + GRAU(was))
-    print("  " + GRAU("Ausprobieren ist sicher: jeder Schritt fragt zuerst, z = zurück."))
+    print("  " + GRAU("Ausprobieren ist sicher: jeder Schritt fragt zuerst, q = zurück."))
     print(" " + GRAU("─" * 61))
-    print(f"  {FETT('m')} mehr …   {FETT('fs')} {st} ↔ {'S0' if st == 'F0' else 'F0'}   {FETT('h')} hilfe   {FETT('z')} zurück")
+    print(f"  {FETT('m')} mehr …   {FETT('fs')} {st} ↔ {'S0' if st == 'F0' else 'F0'}   {FETT('h')} hilfe   {FETT('q')} zurück")
     k = frage(f" Wahl [↵ = {empf}]: ").lower().strip() or empf
     if k == "m":                                      # alle Einzelschritte wie bisher
         spalten_zeigen([("Hören", [("hp", "Probe hören · Stimme wählen"), ("hw", "Wörter hören (KLINGEN FALSCH)"),
@@ -768,16 +766,12 @@ def hoerbuch_schritt(H, audio, hb):
     if k == "wl":
         wortliste_uebernehmen(audio, H)
         return True
-    if k == "z":
+    if k in ("q", "z"):                                  # q = zurück (Standard), z geht still weiter
         return False
-    if k == "q":
-        if beenden_frage():
-            raise Beenden
-        return True
     gelaufen = False
     neu = lambda muster: sorted(glob.glob(os.path.join(audio, muster)), key=os.path.getmtime)
     def tempo_frage():                                # Enter = eingestellt · "" · None = zurück
-        print(f" Tempo – Enter = {c.get('AZURE_RATE', '-8%')} (eingestellt) · z. B. -5% · 0% normal · z = zurück")
+        print(f" Tempo – Enter = {c.get('AZURE_RATE', '-8%')} (eingestellt) · z. B. -5% · 0% normal · q = zurück")
         t_ = frage(" Tempo: ").strip()
         return None if t_.lower() in ("z", "q") else (t_ if not t_ or t_.endswith("%") else t_ + "%")
     def abspielen(muster, seit):
@@ -828,12 +822,12 @@ def hoerbuch_schritt(H, audio, hb):
         return False                                  # 3.9.37 (S): kein Vertonen nach jeder Hörprüfung
     if k == "p":
         print(" Probe: liest audio/probe.txt vor und spielt sie ab (neue Datei probe-….mp3).")
-        print(f" Stimme – Enter = {name} (eingestellt) · {andere} = {fav[andere]} · l = alle Stimmen zeigen · z = zurück")
+        print(f" Stimme – Enter = {name} (eingestellt) · {andere} = {fav[andere]} · l = alle Stimmen zeigen · q = zurück")
         s_ = frage(" Stimme: ").strip()
         if s_ == "l":
             lauf(hb + ["probe", "l"])
             gelaufen = False
-            print(f" Stimme – Nummer oder Name aus der Liste (z. B. de-CH-LeniNeural) · Enter = {name} (eingestellt) · z = zurück")
+            print(f" Stimme – Nummer oder Name aus der Liste (z. B. de-CH-LeniNeural) · Enter = {name} (eingestellt) · q = zurück")
             s_ = frage(" Stimme: ").strip()
         if s_ in ("z", "q"):
             return True
@@ -890,7 +884,7 @@ def hoerbuch_schritt(H, audio, hb):
         if frage(" Weiter? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
             lauf(hb + ["paket"])
     elif k == "r":
-        v = frage(" Enter = Hörprobe · v = Vergleich 96 · 128 · 192 kbit · z = zurück: ").lower()
+        v = frage(" Enter = Hörprobe · v = Vergleich 96 · 128 · 192 kbit · q = zurück: ").lower()
         if v in ("z", "q"):
             return True
         seit = time.time()
@@ -937,7 +931,7 @@ def hoerbuch_schritt(H, audio, hb):
         print(" Kapitel vertonen: nur die gewählten, immer neu (MP3 wird ersetzt).")
         da = [re.sub(r"\D", "", os.path.basename(p).split("_", 1)[0]) for p in glob.glob(os.path.join(audio, "txt-md", "*.txt"))]
         while True:                                   # Kürzel gleich prüfen, falsche nochmals fragen
-            wahl = frage(" Kapitel – z. B. 0603,0605 · 06 = Teil 6 · z = zurück: ").strip()
+            wahl = frage(" Kapitel – z. B. 0603,0605 · 06 = Teil 6 · q = zurück: ").strip()
             falsch = [w for w in wahl.replace(" ", ",").split(",") if w and not any(d.startswith(w.replace(".", "")) for d in da)]
             if wahl.lower() in ("", "z", "q") or not falsch:
                 break
@@ -971,10 +965,8 @@ def hoerbuch_schritt(H, audio, hb):
         print(" " + ROT(f"✗ Unbekannt: {k}") + GRAU(" – h = Hilfe"))
     if gelaufen:                                      # Meldungen stehen lassen
         gelaufen = False
-        a = frage(" Enter = Hörbuch-Menü · z = zurück: ").lower()
-        if a == "q" and beenden_frage():
-            raise Beenden
-        return a != "z"
+        a = frage(" Enter = Hörbuch-Menü · q = zurück: ").lower()
+        return a not in ("q", "z")
     return True
 
 
@@ -1466,7 +1458,7 @@ def befehle():
         print(f"  {befehl:<{breit}}{text if len(text) <= rest else text[:rest - 1] + '…'}")
     print(" Ganze Hilfe: h (hilfe.html im Browser)")
     e = frage(" Eingabe (Enter = zurück): ", merken=True)
-    return "" if e.lower() == "z" else e             # z hier = zurück, nicht beenden
+    return "" if e.lower() in ("q", "z") else e     # q/z hier = zurück, nicht beenden
 
 
 def terminal(ordner=BASE):
@@ -1595,7 +1587,7 @@ def main():
                 if not e and neu:
                     e = "ul"
             w = e.lower()
-            if w in ("", "z", "q"):                   # Hauptmenü: Enter / z = beenden? [j/N] – nur j schliesst
+            if w in ("", "z", "q"):                   # Hauptmenü: Enter / q = beenden? [j/N] – nur j schliesst
                 if beenden_frage():
                     break
                 continue
@@ -1795,7 +1787,7 @@ def main():
             einstellungen(speichern=True)
         except Beenden:
             break
-        except KeyboardInterrupt:                     # Strg+C bei einer Frage: wie q
+        except KeyboardInterrupt:                     # Strg+C bei einer Frage: beenden? [j/N]
             print()
             if beenden_frage():
                 break

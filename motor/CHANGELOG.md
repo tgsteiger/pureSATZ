@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.1 (Dezember 2026) – Hörprüfung: neu sprechen, Proben im Browser
+- 🔊 neu sprechen beim Kapitel: speichert Ungespeichertes, spricht das Kapitel neu (nur F0) und spielt es nach dem Neuladen ab.
+- ✎ und IPA: Eingabefeld direkt im Popup statt Browser-Fenster (↵ OK · Esc zurück), Hinweise darunter.
+- s / Satz anhören klingt wie das Kapitel: Zeilenenden bleiben (kurze Pause), Trennpause nach «:», «;», «·», «–» (auch bei hb.sh probe).
+- Proben: audio/probe-*.txt unten in der Hörprüfung – ▶ je Variante, ✓ nehmen übernimmt {ipa: …|Wort} als Regel.
+- Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
+
 ## 4.0 (Dezember 2026) – Hörprüfung: das Popup als kleine Arbeitsstation
 - Popup verschiebbar: am Kopf ziehen, die Stelle bleibt für die nächsten Wörter (Doppelklick auf den Kopf = wieder beim Wort). ✕ oder Esc schliesst.
 - Knöpfe nach Zweck in Zeilen: ⏯ + Player · ✓ passt · → weiter · de fr es-MX en it · ✎ IPA (– Entscheid zurücknehmen rechts).
@@ -10,6 +17,8 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - ✓ passt, → weiter, ↵ und → im offenen Popup: das Popup wandert mit zur nächsten Stelle.
 - «de» = Standardsprache: das Wort sieht im Text wieder normal aus (nicht mehr durchgestrichen), solange ungespeichert nur der orange Rahmen.
   Die Standardsprache steht als STANDARD = "de" oben in audio/fremd.py (Vorbereitung für Bücher in anderen Sprachen).
+- Taste q = zurück (Standard wie less/htop): überall angezeigt statt z, eine Ebene zurück; im Hauptmenü q = beenden? [j/N]. z geht still weiter.
+  Popup: Esc oder q schliesst. Cockpit (pureWORLD) beim Beenden mit Ungesendetem: x = ohne abgleichen, q = zurück.
 - Klarere Hinweise auf den Knöpfen de und –. Cockpit/Mac: erster Buchstabe in der Eingabezeile mit ⌫ löschbar (pureWORLD).
 
 ## 3.9.37 (Dezember 2026) – Hörprüfung: wo bin ich? · «8ung» als ein Wort

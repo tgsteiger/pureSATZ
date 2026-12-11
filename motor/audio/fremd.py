@@ -320,9 +320,12 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
         ts = zeiten(n, t, ordner) if mp3 and os.path.exists(mp3) else None
         knopf = ""
         if mp3 and os.path.exists(mp3):
-            src = urllib.parse.quote(os.path.relpath(mp3, DATEN))
+            src = urllib.parse.quote(os.path.relpath(mp3, DATEN)) + f"?v={int(os.path.getmtime(mp3))}"   # 4.0 (K): neuer Ton = neue Adresse
             knopf = (f' <button class="play" data-kap="{html.escape(n)}" data-src="{src}" title="{"wortgenau" if ts else "ungefähr – genau nach neuem Vertonen"}">'
                      f'▶ mithören{"" if ts else " ≈"}</button>')
+            if server:                                      # 4.0 (K): Kapitel neu sprechen (F0) und gleich abspielen
+                knopf += (f' <button class="neu-sp" data-kap="{html.escape(n)}" title="dieses Kapitel neu sprechen – mit allen Korrekturen'
+                          f' (Ungespeichertes wird zuerst gespeichert), danach spielt es ab · nur F0 (gratis)">🔊 neu sprechen</button>')
             if neu_k.get(n):                                # 3.9.17 (V1): Regel neuer als der Ton
                 knopf += (f' <small class="alt-ton" title="{html.escape(", ".join(neu_k[n]))}">alter Ton – Schlusslauf hb → 4</small>')
         flag = {i: (x["art"], f"{x['nr']}. {x['art']}: {x['gehoert']}", x["nr"], bool(korr(x)), sprache(x))
@@ -363,12 +366,39 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
                         f'<code>{html.escape(z)}</code></span> <button class="rg-sp" title="zur Stelle im Text – nochmals = nächste"></button></li>'
                         for z in sorted(regeln.values(), key=str.lower))
     regeln_js = json.dumps({orig(z): z for z in regeln.values()}, ensure_ascii=False).replace("</", "<\\/")
+    proben = proben_html()                                 # 4.0 (P): audio/probe*.txt im Browser anhören
     return SEITE.replace("{{FARBEN}}", farben).replace("{{LEGENDE}}", legende).replace("{{HINWEIS}}", html.escape(hinweis)) \
         .replace("{{ZEILEN}}", zeilen or '<tr><td colspan="4">Keine neuen Kandidaten – im Text unten jedes Wort anklickbar.</td></tr>') \
-        .replace("{{BUCH}}", buch).replace("{{BESTEHEND}}", bestehend).replace("{{DATEI}}", html.escape(os.path.basename(aussprache_datei()))) \
+        .replace("{{BUCH}}", buch).replace("{{PROBEN}}", proben).replace("{{BESTEHEND}}", bestehend).replace("{{DATEI}}", html.escape(os.path.basename(aussprache_datei()))) \
         .replace("{{SERVER}}", "true" if server else "false").replace("{{STANDARD}}", STANDARD).replace("{{ANZAHL}}", str(len(kand))) \
         .replace("{{REGELN}}", regeln_js).replace("{{VORSCHLAG}}", vorschlag_js).replace("{{AB_ANZAHL}}", str(len(ab) + len(fremd_l))) \
         .replace("{{AB_ZEILEN}}", ab_zeilen or '<tr><td>Noch nichts abgehört oder alles passt – Menü hb → hk (abhören).</td></tr>')
+
+
+def proben_html():
+    """4.0 (P): audio/probe*.txt – je Block (Leerzeile dazwischen) ein ▶; Block mit {ipa: …|Wort} bekommt «✓ nehmen»."""
+    aus = []
+    for f in sorted(glob.glob(os.path.join(DATEN, "probe*.txt")), key=os.path.getmtime, reverse=True):
+        titel, bloecke = "", []
+        for b in re.split(r"\n\s*\n", open(f, encoding="utf-8").read()):
+            zeilen = [z for z in b.strip().splitlines() if z.strip()]
+            if not titel and zeilen and zeilen[0].startswith("#"):
+                titel = zeilen[0].lstrip("# ").strip()
+            text = " ".join(z.strip() for z in zeilen if not z.lstrip().startswith("#"))
+            if text:
+                bloecke.append(text)
+        if not bloecke:
+            continue
+        li = []
+        for t in bloecke:
+            m = re.search(r"\{ipa:\s*([^{}|]+?)\s*\|\s*([^{}]+?)\s*\}", t)
+            nehmen = (f' <button class="pr-ok" data-o="{html.escape(m.group(2))}" data-p="{html.escape(m.group(1))}"'
+                      f' title="als Regel übernehmen: {html.escape(m.group(2))} = {{ipa: …}} – danach 💾 speichern">✓ nehmen</button>') if m else ""
+            li.append(f'<li data-t="{html.escape(t)}"><button class="pr-sp" title="anhören – mit der Aussprache-Liste wie im Kapitel">▶</button>'
+                      f'{nehmen} <span>{html.escape(t)}</span></li>')
+        aus.append(f'<details><summary><b>{html.escape(os.path.basename(f))}</b> · {len(bloecke)} Varianten'
+                   f'{" · " + html.escape(titel) if titel else ""}</summary><ul class="proben">{"".join(li)}</ul></details>')
+    return "".join(aus) or "<small>Keine Proben – audio/probe-&lt;name&gt;.txt anlegen (Blöcke mit Leerzeile dazwischen).</small>"
 
 
 def bauen(server=False):
@@ -421,6 +451,22 @@ def nachvertonen():
     log = open(os.path.join(DATEN, "vertonen-hintergrund.log"), "w", encoding="utf-8")
     JOB["p"] = subprocess.Popen([sys.executable, os.path.join(DIR, "hoerbuch.py"), "vertonen"], stdin=subprocess.DEVNULL,
                                 stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUNBUFFERED="1"))
+
+
+def kapitel_neu(kap):
+    """4.0 (K): ein Kapitel neu sprechen (F0, gratis) – im Hintergrund wie nachvertonen(), die Seite spielt es danach ab."""
+    if konf().get("AZURE_STUFE", "F0").upper() == "S0":
+        return {"fehler": "S0 (bezahlt): neu sprechen im Menü (hb → vp) – oder zuerst hb → fs auf F0"}
+    if JOB["p"] and JOB["p"].poll() is None:
+        return {"fehler": "es wird schon vertont – kurz warten, dann nochmals"}
+    code = re.sub(r"\D", "", kap.split("_", 1)[0])
+    if not code:
+        return {"fehler": f"kein Kürzel in «{kap}»"}
+    JOB["nochmal"], JOB["info"] = False, ""
+    log = open(os.path.join(DATEN, "vertonen-hintergrund.log"), "w", encoding="utf-8")
+    JOB["p"] = subprocess.Popen([sys.executable, os.path.join(DIR, "hoerbuch.py"), "vertonen", code], stdin=subprocess.DEVNULL,
+                                stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUNBUFFERED="1"))
+    return {"ok": True}
 
 
 def job_stand():
@@ -482,7 +528,8 @@ def _satz(text, extra):
     neu_o = {teil(z).group(1).lower() for z in extra if teil(z)}
     zeilen = list(extra) + [z for z in basis if not teil(z) or teil(z).group(1).lower() not in neu_o]   # 3.9.29 (K2): zuerst
     open(os.path.join(DATEN, "_fremd-satz-regeln.txt"), "w", encoding="utf-8").write("\n".join(zeilen) + "\n")
-    open(os.path.join(DATEN, "_fremd-hoeren.txt"), "w", encoding="utf-8").write(" ".join(text.split()) + "\n")
+    open(os.path.join(DATEN, "_fremd-hoeren.txt"), "w", encoding="utf-8").write(   # 4.0 (V): Zeilenenden bleiben (kurze Pause wie im Kapitel)
+        "\n".join(" ".join(z.split()) for z in text.splitlines() if z.strip()) + "\n")
     for alt in glob.glob(os.path.join(DATEN, "_fremd-hoeren-*.mp3")):
         os.remove(alt)
     r = subprocess.run([sys.executable, os.path.join(DIR, "probe-azure.py"), "_fremd-hoeren.txt"], cwd=DATEN, capture_output=True,
@@ -557,6 +604,8 @@ def server():
                 if self.path == "/speichern":
                     ok = speichern(daten.get("eintraege", []))   # 3.9.37 (S1): nur speichern – vertont wird im Schlusslauf (hb → 4)
                     return self.senden(json.dumps({"ok": ok}), "application/json")
+                if self.path == "/kapitel":                            # 4.0 (K)
+                    return self.senden(json.dumps(kapitel_neu(daten.get("kap", ""))), "application/json")
                 if self.path == "/stand":                              # 3.9.29 (V5)
                     return self.senden(json.dumps(job_stand()), "application/json")
                 if self.path == "/passt":                          # 3.9.9: Abhör-Stelle passt
@@ -645,7 +694,7 @@ tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{
 #oben button.s.an{background:var(--gold);color:#fff} #oben button.s.leer{display:none} #oben .s .z{font-weight:bold}
 .mal{font-weight:bold;color:var(--gold);margin-left:6px} #ab tr.dupl{display:none!important}
 #oben .f .z{font-weight:bold;color:var(--ab,var(--gold))} #ab tr.weg{display:none} mark.ab.aus,mark.ab.weg{background:none;border-bottom:none}
-mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{display:block;margin:2px 0 4px;color:var(--ab)}
+mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{display:block;margin:2px 0 4px;color:var(--ab)} .pop-feld{display:flex;flex-wrap:wrap;gap:4px;align-items:center} .pop-feld input{flex:1;min-width:180px;padding:4px 6px;font-size:15px} .pop-feld small{flex-basis:100%;opacity:.7}
 #sp.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} #zahl.offen{color:#b0302a;font-weight:bold} #zahl.gut{color:#2e7d32;font-weight:bold}
 #hoert.alt{color:#b0302a;font-weight:bold} #hoert.neu{color:#2e7d32;font-weight:bold}
 #leiste audio{height:30px;vertical-align:middle;width:min(420px,60vw)} #hoert{font-size:13px;opacity:.8}
@@ -656,7 +705,7 @@ mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{displa
 .lg-o,.lg-g{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px;padding:0 2px} .lg-g{outline-color:#2e7d32}
 #ab tr.e-offen td:first-child{box-shadow:inset 4px 0 0 #e67e22}
 .jetzt{outline:2px solid var(--gold);outline-offset:1px;font-weight:600}
-button.play{font-size:12px;margin-left:8px;vertical-align:1px} li .knoepfe{margin-left:6px}
+button.play{font-size:12px;margin-left:8px;vertical-align:1px} .proben{list-style:none;padding-left:0} .proben li{margin:3px 0} .proben li.gewaehlt span{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px} .pr-ok{font-size:12px} details{margin:4px 0} button.neu-sp{font-size:12px;margin-left:6px;vertical-align:1px} li .knoepfe{margin-left:6px}
 #rg{list-style:none;padding-left:0} #rg li{margin:2px 0} #rg .rg{cursor:pointer} #rg .rg:hover code{color:var(--gold)}
 #rg li.e-offen code{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px} .rg-sp{font-size:12px;margin-left:6px}
 .rg-sp.leer{opacity:.4} #rg-such{margin:6px 0;padding:4px 8px;width:min(320px,80vw)} .w.rg-ziel{outline:3px solid var(--gold);outline-offset:2px}
@@ -687,6 +736,9 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <h2>Schon in der Aussprache-Liste</h2>
 <small>Klick auf einen Eintrag = anhören + bearbeiten · ×N = zur Stelle im Text</small><br>
 <input id="rg-such" placeholder="suchen …" autocomplete="off"><ul id="rg">{{BESTEHEND}}</ul>
+<h2>Proben</h2>
+<small>audio/probe-*.txt · ▶ = anhören wie im Kapitel · ✓ nehmen = als Regel übernehmen, dann 💾 speichern · Auswahl: im Text sichtbar, kommt beim Schlusslauf in den Ton</small>
+{{PROBEN}}
 <div id="pp"><button id="pp-k" onclick="toggle()" title="Pause / weiter (Leertaste)">▶</button><small id="pp-was"></small>
 <button class="pp-b" onclick="ppPasst()" title="passt (↵) – bei «fremd»: so lassen">✓ passt</button><button class="pp-b" onclick="naechste()" title="nächste Stelle ohne Entscheid (→)">→ weiter</button></div>
 <div id="pop"></div>
@@ -704,9 +756,19 @@ function selberKn(regel){return '<button data-a="p" title="eigene Aussprache">�
 const zurueckKn='<button data-a="x" title="Entscheid zurücknehmen – das Wort kann wieder vorgeschlagen werden">–</button>';
 function knoepfe(o,regel){return sprachKn()+selberKn(regel)+zurueckKn}
 document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>{const k_=tr.querySelector('.knoepfe');if(k_)k_.innerHTML=knoepfe(tr.dataset.o,!!tr.dataset.regel)});
-function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');
- const p=prompt('Aussprache für «'+o+'» (z. B. Scha-le · Pause: Wort. [pause] Wort):',ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);if(!p)return;ent[o]={a,p}}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
- const p=prompt('Lautschrift (IPA) für «'+o+'» – ˈ Betonung davor · ə dumpfes e · ɛ offenes e · æ ä · ʃ sch · ç ich · x ach · ː lang · Beispiel: la ˈbambɛlɛ',ent[o]&&ent[o].a==='i'?ent[o].p:m?m[1].trim():o.toLowerCase());if(!p)return;ent[o]={a,p}}else ent[o]={a};zeigen();if(SERVER&&'p i fr en es es-MX it'.split(' ').includes(a)){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}}   // 3.9.29 (V2)
+async function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');   // 4.0 (F): Textfeld im Popup statt prompt()
+ const p=await feld(o,a,ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);if(!p)return;ent[o]={a,p}}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
+ const p=await feld(o,a,ent[o]&&ent[o].a==='i'?ent[o].p:m?m[1].trim():o.toLowerCase());if(!p)return;ent[o]={a,p}}else ent[o]={a};zeigen();
+ if((a==='p'||a==='i')&&pop.style.display==='block'&&pop.dataset.o===o&&popArgs)oeffnen(...popArgs);if(SERVER&&'p i fr en es es-MX it'.split(' ').includes(a)){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}}   // 3.9.29 (V2)
+function feld(o,a,wert){return new Promise(fertig=>{   // 4.0 (F): Eingabe im Popup – ↵ OK · Esc zurück
+ if(pop.style.display!=='block'||pop.dataset.o!==o)oeffnen(o,0,0,null,{x:Math.max(8,innerWidth/2-190),y:innerHeight/3});
+ const alt=pop.querySelector('.pop-feld');if(alt)alt.remove();const d=document.createElement('div');d.className='pop-z pop-feld';
+ d.innerHTML='<b>'+(a==='i'?'Lautschrift (IPA)':'✎ Aussprache')+'</b><input autocomplete="off" spellcheck="false"><button class="ok">OK</button><small>'
+  +(a==='i'?'ˈ Betonung davor · ə dumpfes e · ɛ offenes e · æ ä · ʃ sch · ç ich · x ach · ː lang – z. B. la ˈbambɛlɛ':'z. B. Scha-le · Pause: Wort. [pause] Wort')+' · ↵ OK · Esc zurück</small>';
+ pop.firstChild.after(d);const i=d.querySelector('input');i.value=wert;i.focus();i.select();
+ const ende=v=>{d.remove();fertig(v)};
+ i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();ende(i.value.trim())}else if(e.key==='Escape'){e.preventDefault();ende(null)}});
+ d.querySelector('.ok').onclick=()=>ende(i.value.trim())})}
 function wortFuer(o){const passt=x=>x&&o.toLowerCase().includes(x.textContent.toLowerCase());if(passt(letztesWort))return letztesWort;
  const a=akt&&(akt.querySelector('.w')||akt);if(passt(a))return a;const f=o.split(/\s+/)[0].toLowerCase();
  return [...document.querySelectorAll('.buch .w')].find(x=>x.textContent.toLowerCase()===f)||null}
@@ -729,7 +791,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  if(b.dataset.a==='ok'){passt(b.closest('tr'));return}
  if(b.dataset.a==='satz'){satzHoeren(letztesWort);return}
  if(b.dataset.a==='okt'){const tr=document.querySelector('#ab tr[data-nr="'+b.dataset.nr+'"]');if(tr)passt(tr,true);return}
- if(b.dataset.a==='h')hoeren(o);else{setzen(o,b.dataset.a);if(b.closest('#pop')&&popArgs)oeffnen(...popArgs)}});   // 3.9.35: Popup bleibt offen
+ if(b.dataset.a==='h')hoeren(o);else{const imPop=!!b.closest('#pop');setzen(o,b.dataset.a).then(()=>{if(imPop&&popArgs)oeffnen(...popArgs)})}});   // 3.9.35: Popup bleibt offen · 4.0 (F): erst nach der Eingabe
 const pop=document.getElementById('pop');
 pop.addEventListener('click',e=>{if(e.target.closest('b.wort')&&Date.now()-popGezogen>300)hoeren(pop.dataset.o)});   // 3.9.29 (K1): Wort oben = nur das Wort
 let popArgs=null;
@@ -742,7 +804,7 @@ let popPos=null,popGezogen=0;try{popPos=JSON.parse(localStorage.getItem('hp-pop'
 function zu(){pop.style.display='none';leiste.appendChild(mit);ppBox.style.display=''}   // Player zurück in die Leiste, Knöpfe rechts wieder da
 function platz(x,y){pop.style.position='fixed';pop.style.left=Math.max(0,Math.min(x,innerWidth-pop.offsetWidth-8))+'px';pop.style.top=Math.max(0,Math.min(y,innerHeight-80))+'px'}
 function oeffnen(o,x,y,nr,fest){popArgs=[o,x,y,nr,fest];pop.dataset.o=o;const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');leiste.appendChild(mit);const n=Object.keys(ent).length;
- pop.innerHTML='<div class="pop-kopf" title="ziehen = verschieben · Doppelklick = wieder beim Wort">'+(SERVER?'<b class="wort" title="nur das Wort hören (mit Korrektur)">▶ ':'<b>')+o.replace(/</g,'&lt;')+'</b><button class="pop-zu" onclick="zu()" title="schliessen (Esc)">✕</button></div>'
+ pop.innerHTML='<div class="pop-kopf" title="ziehen = verschieben · Doppelklick = wieder beim Wort">'+(SERVER?'<b class="wort" title="nur das Wort hören (mit Korrektur)">▶ ':'<b>')+o.replace(/</g,'&lt;')+'</b><button class="pop-zu" onclick="zu()" title="schliessen (Esc / q)">✕</button></div>'
  +(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small><br>':'')
  +'<div class="pop-z"><button class="pop-pp" onclick="toggle()" title="Pause / weiter (Leertaste)">⏯</button><span id="pop-mit"></span></div>'
  +'<div class="pop-z pop-gross">'+(tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle (↵)">✓ passt</button>':'')+'<button onclick="naechste()" title="nächste Stelle (→)">→ weiter</button></div>'
@@ -826,7 +888,7 @@ function satzVon(w,ab=true){const p=w.closest('p');/* 3.9.34: ab = erst ab diese
  for(let n=tw.nextNode();n;n=tw.nextNode()){if(n===w)pos=txt.length;if(n.nodeName==='BR')txt+='\n';
   else if(n.nodeType===3&&!(n.parentElement&&n.parentElement.classList.contains('ab-hier')))txt+=n.textContent}
  if(pos<0)return w.textContent;let a=pos;while(!ab&&a>0&&!(/[.!?…]/.test(txt[a-1])&&/\s/.test(txt[a]||' '))&&txt[a-1]!=='\n')a--;
- let e=pos;while(e<txt.length&&txt[e]!=='\n'&&!(/[.!?…]/.test(txt[e])&&/\s/.test(txt[e+1]||' ')))e++;return txt.slice(a,e+1).replace(/\s+/g,' ').trim()}
+ let e=pos;while(e<txt.length&&txt[e]!=='\n'&&!(/[.!?…]/.test(txt[e])&&/\s/.test(txt[e+1]||' ')))e++;return txt.slice(a,e+1).replace(/[ \t\u00a0]+/g,' ').replace(/ *\n */g,'\n').trim()}   // 4.0 (V): Zeilenenden bleiben
 async function satzHoeren(w){if(!w||!SERVER)return;const m=document.getElementById('meldung'),t=satzVon(w);sp.pause();
  const sb=satzBereich(w);if(sb&&sb.k){altK=sb.k;altW=sb.n}
  m.textContent=' ⏳ Satz mit Korrekturen …';
@@ -901,7 +963,7 @@ function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):no
  b.click()}
 filtern();
 document.addEventListener('mousedown',e=>{if(!e.target.closest('#pop')&&!e.target.closest('.buch')&&pop.style.display==='block')zu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')zu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='q'&&!e.target.closest('input,textarea')&&!e.metaKey&&!e.ctrlKey&&!e.altKey))zu()});   // 4.0: Esc / q = Popup zu
 function kopieren(){const t=document.getElementById('zeilen').textContent;if(!t)return;const ok=()=>document.getElementById('meldung').textContent=' ✓ kopiert – in die Aussprache-Liste unter «KLINGEN FALSCH» einfügen (gleiche Wörter dort vorher löschen)';
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok);else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}}
 async function speichern(){const eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));
@@ -912,8 +974,28 @@ async function speichern(){const eintraege=Object.entries(ent).map(([o,e])=>({o,
 async function stand(){if(!SERVER)return;try{const j=await (await fetch('/stand',{method:'POST',body:'{}'})).json(),m=document.getElementById('meldung');   // 3.9.29 (V5)
  if(j.laeuft){m.textContent=' ⏳ vertont neu (F0): '+j.zeile;setTimeout(stand,3000);return}
  if(j.info)m.textContent=' '+j.info;
+ if(j.fertig&&sessionStorage.getItem('vertont')==='warte'&&(j.info||'').startsWith('✖')){sessionStorage.removeItem('vertont');sessionStorage.removeItem('spielen');return}   // 4.0 (K): Fehler stehen lassen
  if(j.fertig&&sessionStorage.getItem('vertont')==='warte'){sessionStorage.removeItem('vertont');
   if(Object.keys(ent).length)m.textContent=' ✓ neu vertont – Seite neu laden (F5), wenn du gespeichert hast';else{sessionStorage.setItem('gespeichert','neu vertont');location.reload()}}}catch(e){}}
+// 4.0 (P): Proben im Browser anhören · ✓ nehmen = Regel {ipa: …} wie ein Entscheid
+document.querySelectorAll('button.pr-sp').forEach(b=>{if(!SERVER){b.style.display='none';return}b.onclick=async()=>{const li=b.closest('li'),t=li.dataset.t,m=document.getElementById('meldung');
+ document.querySelectorAll('.proben li.jetzt').forEach(x=>x.classList.remove('jetzt'));li.classList.add('jetzt');m.textContent=' ⏳ Probe …';sp.pause();
+ try{const r=await fetch('/satz',{method:'POST',body:JSON.stringify({text:t,extra:Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p))})});
+  if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}neuSpielen(await r.blob(),'Probe: '+t.slice(0,40));m.textContent=' ▶ Probe: '+t.slice(0,60)}catch(x){m.textContent=' ✖ '+x}}});
+document.querySelectorAll('button.pr-ok').forEach(b=>b.onclick=()=>{ent[b.dataset.o]={a:'i',p:b.dataset.p};zeigen();
+ b.closest('ul').querySelectorAll('li').forEach(x=>x.classList.remove('gewaehlt'));b.closest('li').classList.add('gewaehlt');
+ document.getElementById('meldung').textContent=' ✓ '+b.dataset.o+' übernommen – 💾 speichern'});
+// 4.0 (K): 🔊 neu sprechen – Ungespeichertes zuerst speichern, Kapitel neu (F0), danach Seite neu laden und abspielen
+document.querySelectorAll('button.neu-sp').forEach(b=>b.onclick=async()=>{const m=document.getElementById('meldung');
+ try{if(Object.keys(ent).length){const eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));
+   const j=await (await fetch('/speichern',{method:'POST',body:JSON.stringify({eintraege})})).json();if(!j.ok){m.textContent=' ✖ '+j.fehler;return}
+   for(const k in ent)delete ent[k];zeigen()}
+  const j=await (await fetch('/kapitel',{method:'POST',body:JSON.stringify({kap:b.dataset.kap})})).json();
+  if(j.fehler){m.textContent=' ✖ '+j.fehler;return}
+  b.disabled=true;b.textContent='⏳ spricht …';sessionStorage.setItem('vertont','warte');sessionStorage.setItem('spielen',b.dataset.kap);stand()}catch(x){m.textContent=' ✖ '+x}});
+addEventListener('load',()=>{const sk=sessionStorage.getItem('spielen');if(!sk||sessionStorage.getItem('vertont'))return;sessionStorage.removeItem('spielen');
+ const k=document.querySelector('button.play[data-kap="'+CSS.escape(sk)+'"]');if(!k)return;k.scrollIntoView({block:'center'});altSpielen(k,()=>0,null);
+ setTimeout(()=>{if(sp.paused)document.getElementById('meldung').textContent=' ✓ neu gesprochen – ▶ mithören klicken'},1500)});
 addEventListener('pagehide',()=>{if(SERVER)navigator.sendBeacon('/weg')});
 addEventListener('load',()=>{if(SERVER){fetch('/da',{method:'POST'});stand()}});   // 3.9.21: neu geladen = Server bleibt   // 3.9.18 (B1): Tab zu → Server aus
 addEventListener('beforeunload',e=>{if(Object.keys(ent).length){e.preventDefault();e.returnValue=''}});   // 3.9.16: nichts verlieren

@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.0
+# pureSATZ Hilfe · pureSATZ · Motor 4.1
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1269,7 +1269,7 @@ Kürzel | alt | Was passiert
 `az` | `s` | Azure-Schlüssel und Region eingeben (→ `~/.config/pureSATZ/azure.conf`, gilt sofort): `1` = F0 gratis, `2` = S0 bezahlt
 `$` · `o` · `h` · `c` |  | Terminal in `audio/` · Ordner öffnen · diese Hilfe · Azure-Paket, Schlüssel, ffmpeg prüfen
 
-Oben steht, wo du bist (› Hörbuch) und was gerade gilt: Stimme, Tempo, Qualität (aus `audio.conf`). Das Menü bleibt offen, bis Enter (oder `z`) – nach einem Lauf bleiben die Meldungen stehen. Bei jeder Frage (Stimme, Tempo, Kürzel, Weiter?) heisst `z` zurück.
+Oben steht, wo du bist (› Hörbuch) und was gerade gilt: Stimme, Tempo, Qualität (aus `audio.conf`). Das Menü bleibt offen, bis Enter (oder `q`) – nach einem Lauf bleiben die Meldungen stehen. Bei jeder Frage (Stimme, Tempo, Kürzel, Weiter?) heisst `q` zurück (`z` geht still weiter). Ganz beenden: im Hauptmenü `q` → beenden? [j/N].
 
 `vf` oder `vk`? `vf` schaut selbst, was fehlt oder sich geändert hat – der Normalfall. `vk` macht genau die Kapitel, die du nennst, auch wenn sie aktuell sind – zum Vergleichen (anderes Tempo) oder nach einer neuen Aussprache-Regel.
 
@@ -1330,7 +1330,8 @@ Regeln:
 - Ein Punkt am Ende des Originals greift nicht (`Dipl.`) – mit dem nächsten Wort schreiben: `Dipl. Techniker = …`.
 - `# jahreszahlen: aus` oben: die Stimme spricht Jahreszahlen selbst (Ollie kann es).
 - In einer anderen Sprache sprechen: `La Chaux-de-Fonds = {fr: La Chaux-de-Fonds}` – die Stimme spricht das Wort französisch. Kürzel: `fr`, `en`, `es`, `it` (oder genau, z. B. `fr-CH`). Gilt für Multilingual-Stimmen wie Ollie und Florian. Gibt es für das Wort schon eine Zeile (`Chalet = Scha-le`), diese ersetzen, nicht eine zweite dazuschreiben. Lateinamerikanisches Spanisch: `{es-MX: Orishas llegó}`.
-- Lautschrift (IPA, ab 3.9.37): wenn keine Schreibweise klappt, Laut für Laut vorgeben: `La Bambele = {ipa: la ˈbambɛlɛ|La Bambele}` (vor dem `|` die Lautschrift, danach das Wort, falls die Stimme sie nicht kennt). Zeichen: `ˈ` Betonung (vor der Silbe) · `ə` dumpfes e · `ɛ` offenes e · `æ` ä · `ʃ` sch · `ç` ich · `x` ach · `ː` lang. Gut für Namen, Liedtitel und Berner Wörter (`Bärndütsch`, `Gümligen`). In der Hörprüfung: Knopf IPA im Popup. Ausprobieren: mehrere Varianten in eine Probedatei (`L eins. {ipa: …}`, Leerzeile dazwischen), dann `sh hb.sh probe probe-namen.txt`.
+- Lautschrift (IPA, ab 3.9.37): wenn keine Schreibweise klappt, Laut für Laut vorgeben: `La Bambele = {ipa: la ˈbambɛlɛ|La Bambele}` (vor dem `|` die Lautschrift, danach das Wort, falls die Stimme sie nicht kennt). Zeichen: `ˈ` Betonung (vor der Silbe) · `ə` dumpfes e · `ɛ` offenes e · `æ` ä · `ʃ` sch · `ç` ich · `x` ach · `ː` lang. Gut für Namen, Liedtitel und Berner Wörter (`Bärndütsch`, `Gümligen`). In der Hörprüfung: Knopf IPA im Popup. Ausprobieren: mehrere Varianten in eine Probedatei `audio/probe-<name>.txt` (`L eins. {ipa: …}`, Leerzeile dazwischen). In der Hörprüfung ganz unten unter Proben: ▶ = anhören wie im Kapitel, ✓ nehmen = Variante als Regel übernehmen, dann 💾 speichern (ab 4.1). Ohne Browser: `sh hb.sh probe probe-namen.txt`.
+- Ein Kapitel gleich neu hören (ab 4.1): in der Hörprüfung beim Kapitel 🔊 neu sprechen – speichert zuerst Ungespeichertes, spricht das Kapitel neu (nur F0, gratis) und spielt es danach ab.
 - Ganze Zeile als Regel (z. B. Liedtitel): die Zeile wie im Buch links, rechts so, wie sie klingen soll: `Werde stark: Stand Up And B Strong – Prince = Werde stark. {en: Stand Up And Be Strong}, von {en: Prince}.` Punkte = Pausen, `[pause 250ms]` = genaue Pause. Solche Zeilen zuoberst in die Liste (lange vor kurzen). Was in `{en: …}`, `{ipa: …}` steht, ändern spätere Regeln nicht mehr (3.9.37).
 
 Was bei Ollie Korrektur brauchte (Beispiele aus «Leben 1.0, 2.0, 3.0»):
