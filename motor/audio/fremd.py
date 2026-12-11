@@ -751,7 +751,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #pop .pop-kopf{display:flex;align-items:center;gap:6px;cursor:move;margin:-8px -8px 6px;padding:6px 8px;border-bottom:1px solid var(--line);border-radius:8px 8px 0 0;background:#9991;user-select:none}
 #pop .pop-kopf b{margin:0;flex:1} #pop .pop-zu{border:none;background:none;font-size:26px;line-height:1;padding:0 6px;opacity:.7} #pop .pop-zu:hover{opacity:1}
 #pop .pop-z{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:6px} #pop .pop-z .rechts{margin-left:auto}
-#pop .pop-gross button{font-size:14px;padding:5px 12px;font-weight:bold}
+#pop .pop-gross button{font-size:14px;padding:5px 12px;font-weight:bold} #pop .pop-unten{justify-content:flex-end;border-top:1px solid var(--line);padding-top:8px;margin-top:10px;gap:6px}   /* 4.1: weiter weg vom Bearbeiten */
 #pop #mit{flex:1;display:flex;align-items:center;gap:6px;min-width:0} #pop #mit audio{width:100%;height:30px;min-width:0}
 #pop #hoert{font-size:13px;font-weight:bold;cursor:help} #pop #mit{border-radius:22px;padding:2px 8px 2px 2px} #pop #mit.alt{background:#c0392b26} #pop #mit.neu{background:#2e7d3226}
 #mit.alt audio::-webkit-media-controls-panel{background-color:#f4d3cf} #mit.neu audio::-webkit-media-controls-panel{background-color:#d3ecd4}   /* 4.1 (F): Chrome/Brave/Vivaldi färben auch den Balken */
@@ -786,7 +786,7 @@ mark.ab[class*="ab-"]{background:color-mix(in srgb,var(--ab) 25%,transparent);bo
 button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 #wo{display:none;margin-top:3px;font-size:12px;color:#888;align-items:center;gap:10px} #wo b{color:var(--gold);margin:0}   /* 3.9.37 (K1) */
 #wo .bal{width:140px;height:5px;background:var(--line);border-radius:3px;overflow:hidden} #wo .bal i{display:block;height:100%;background:var(--gold)}
-#wo .rechts{margin-left:auto;display:flex;align-items:center;gap:8px} .buch h3 .kn{font-size:11px;background:#9994;border-radius:4px;padding:1px 6px;margin-right:8px}
+#wo #wo-ok{font-size:12px;padding:1px 8px} #wo #wo-ok.ok{background:#2e7d32;color:#fff;border-color:#2e7d32} .kz.akt{background:#b98b2e22;box-shadow:inset 3px 0 var(--gold);font-weight:bold} #wo .rechts{margin-left:auto;display:flex;align-items:center;gap:8px} .buch h3 .kn{font-size:11px;background:#9994;border-radius:4px;padding:1px 6px;margin-right:8px}
 </style></head><body>
 <div id="oben"><b>Hörprüfung</b> <span id="offen"></span> ·
 <button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f ab-fremd" data-f="fremd">fremd <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
@@ -814,9 +814,10 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <div id="pop" class="leer"><div class="pop-kopf" title="ziehen = verschieben · Klick = auf/zu · Doppelklick = zurück an den Standardplatz"><b id="pop-titel">Wort anklicken</b><button class="pop-zu" title="einklappen / aufklappen (Esc / q)"></button></div>
 <div class="pop-inhalt"><div id="pop-wort"><small>Wort im Text anklicken – oder → weiter</small></div>
 <div class="pop-z" id="pop-spieler"><span id="st-mit"></span></div>
-<div class="pop-z pop-gross"><span id="pop-ok"></span><button onclick="naechste()" title="nächste Stelle (→)">→ weiter</button><button onclick="naechsterSatz()" title="nächsten Satz abspielen (Taste n)">⏭ Satz</button></div>
+<div class="pop-z pop-gross"><span id="pop-ok"></span></div>
 <div class="pop-z" id="pop-weiter"></div>
-<div id="pop-kn"></div><div class="pop-z" id="st-zahl"></div><span id="st-meldung"></span></div></div>
+<div id="pop-kn"></div><div class="pop-z" id="st-zahl"></div><span id="st-meldung"></span>
+<div class="pop-z pop-gross pop-unten"><button onclick="naechsterSatz()" title="nächsten Satz abspielen (Taste n)">⏭ Satz</button><button onclick="naechste()" title="nächste Stelle (→)">→ weiter</button></div></div></div>
 <div id="leiste"><span id="zahl">Noch nichts entschieden.</span>
 <button onclick="kopieren()">📋 kopieren</button><button id="sp" onclick="speichern()" style="display:none">💾 in Aussprache-Liste übernehmen</button>
 <span id="meldung"></span><pre id="zeilen"></pre>
@@ -1091,13 +1092,17 @@ function fortschritt(){const f=document.getElementById('wo-fort');if(!f)return; 
  const mn=document.querySelectorAll('.buch .w.merk, .buch h3[data-merk]').length;
  f.innerHTML='<span>'+g+' / '+hs.length+' Kapitel geprüft · '+OFFEN+' offen'+(mn?' · ⚑ '+mn:'')+'</span><span class="bal"><i style="width:'+p+'%;background:#2e7d32"></i></span><span>'+p+' %</span>'}
 function kapListe(){const d=document.getElementById('kap-liste'),sp=document.getElementById('kap-sprung');   // 4.1 (U, J): Kapitel-Übersicht und Sprungliste oben
- if(sp&&sp.style.display!=='none')sp.innerHTML=kapZeilen();if(d&&d.open)document.getElementById('kap-inhalt').innerHTML=kapZeilen()}
+ if(sp&&sp.style.display!=='none')sp.innerHTML=kapZeilen();if(d&&d.open)document.getElementById('kap-inhalt').innerHTML=kapZeilen();woKnopf()}
 function oben(el){if(!el)return;scrollTo({top:el.getBoundingClientRect().top+scrollY-document.getElementById('oben').offsetHeight-12,behavior:'smooth'})}   // 4.1: unter die Kopfzeile, nicht dahinter
-function kapSprung(){const sp=document.getElementById('kap-sprung');const auf=sp.style.display==='none';sp.style.display=auf?'':'none';if(auf)sp.innerHTML=kapZeilen()}
+function kapSprung(){const sp=document.getElementById('kap-sprung');const auf=sp.style.display==='none';sp.style.display=auf?'':'none';if(auf){sp.innerHTML=kapZeilen();const a=sp.querySelector('.kz.akt');if(a)sp.scrollTop=a.offsetTop-sp.offsetTop-sp.clientHeight/3}}
+let kapAkt=-1;   // 4.1 (A): Kapitel, in dem ich gerade bin
+function kapOffen(h){const p=h.nextElementSibling;return new Set([...(p?p.querySelectorAll('mark.ab:not(.weg)'):[])].filter(m=>!erledigt(zeileVon(m))).map(m=>m.dataset.nr)).size}
+function woKnopf(){const b=document.getElementById('wo-ok'),h=document.querySelectorAll('.buch h3[data-kap]')[kapAkt];if(!b||!h)return;const n=kapOffen(h);   // 4.1 (B)
+ b.textContent=h.dataset.ok?'✓ K'+(kapAkt+1)+' geprüft':'✓ K'+(kapAkt+1)+' passt'+(n?' ('+n+' offen)':'');b.classList.toggle('ok',!!h.dataset.ok)}
 function kapZeilen(){const hs=[...document.querySelectorAll('.buch h3[data-kap]')];
  return hs.map((h,i)=>[h,i]).sort((a,b)=>(b[0].dataset.merk?1:0)-(a[0].dataset.merk?1:0)).map(([h,i])=>{const p=h.nextElementSibling;
   const n=new Set([...(p?p.querySelectorAll('mark.ab:not(.weg)'):[])].filter(m=>!erledigt(zeileVon(m))).map(m=>m.dataset.nr)).size;
-  return '<div class="kz'+(h.dataset.ok?' ok':'')+'"><a href="#" data-k="'+i+'">'+(h.dataset.merk?'⚑ ':'')+'K'+(i+1)+' · '+esc(h.dataset.kap)+'</a><span>'+(n?n+' offen':'')+'</span><button data-kok="'+i+'">'+(h.dataset.ok?'✓ geprüft':'✓ passt')+'</button></div>'}).join('')}
+  return '<div class="kz'+(h.dataset.ok?' ok':'')+(i===kapAkt?' akt':'')+'"><a href="#" data-k="'+i+'">'+(h.dataset.merk?'⚑ ':'')+'K'+(i+1)+' · '+esc(h.dataset.kap)+'</a><span>'+(n?n+' offen':'')+'</span><button data-kok="'+i+'">'+(h.dataset.ok?'✓ geprüft':'✓ passt')+'</button></div>'}).join('')}
 function weiterNur(art,sprache){aus=new Set(art?ARTEN.filter(a=>a!==art):['korr']);spr=sprache||null;filtern();naechste()}   // 4.1 (N, F): ohne Angabe = alle zeigen
 const ARTEN=['anders','fehlt','unsicher','pause','fremd','korr'];   // 3.9.21: Klick = nur diese Art · nochmals = alle (ohne korrigierte)
 document.querySelectorAll('#oben button.f').forEach(b=>b.onclick=()=>{const f=b.dataset.f,nur=ARTEN.every(a=>a===f?!aus.has(a):aus.has(a));
@@ -1167,7 +1172,7 @@ const kapKlick=e=>{const a=e.target.closest('a[data-k]'),b=e.target.closest('but
  if(a){e.preventDefault();document.getElementById('kap-sprung').style.display='none';oben(hs[+a.dataset.k]);gescrollt=Date.now()+9000}
  if(b)kapitelPasst(hs[+b.dataset.kok]);if(a)document.getElementById('kap-sprung').style.display='none'};
 document.getElementById('kap-inhalt').addEventListener('click',kapKlick);document.getElementById('kap-sprung').addEventListener('click',kapKlick);
-document.getElementById('wo').addEventListener('click',kapSprung);   // Klick auf «K20 · Name» oben = Sprungliste
+document.getElementById('wo').addEventListener('click',e=>{const b=e.target.closest('#wo-ok');if(b){const h=document.querySelectorAll('.buch h3[data-kap]')[kapAkt];if(h)kapitelPasst(h,true);return}kapSprung()});   // Klick auf «K20 · Name» oben = Sprungliste
 // 4.1 (M): eigene Marken «⚑ muss ich noch machen»
 const wortKey=w=>{const p=w.closest('p'),h=p&&p.previousElementSibling;return h&&h.dataset.kap?'W|'+h.dataset.kap+'|'+[...p.querySelectorAll('.w')].indexOf(w)+'|'+w.textContent:null};
 (()=>{for(const k of MERK){const t=k.split('|');const h=[...document.querySelectorAll('.buch h3[data-kap]')].find(x=>x.dataset.kap===t[1]);if(!h)continue;
@@ -1185,7 +1190,7 @@ function weiterMeine(){const ls=[...document.querySelectorAll('.buch .w.merk, .b
  const w=x.tagName==='H3'?x.nextElementSibling.querySelector('.w'):x;if(!w)return;letztesWort=w;
  (x.tagName==='H3'?x:w).scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;const mk=w.closest('mark.ab');
  oeffnen(w.dataset.regel||w.textContent,mk&&mk.dataset.nr);satzSpielen(w)}
-async function kapitelPasst(h){const p=h.nextElementSibling,m=document.getElementById('meldung'),kap=h.dataset.kap;
+async function kapitelPasst(h,weiter){const p=h.nextElementSibling,m=document.getElementById('meldung'),kap=h.dataset.kap;
  if(h.dataset.ok){if(!confirm('Kapitel «'+kap+'» wieder als offen markieren?'))return;
   const j=await (await fetch('/geprueft',{method:'POST',body:JSON.stringify({kap,ok:false})})).json();if(j.ok){delete h.dataset.ok;filtern()}return}
  const trs=[...new Set([...p.querySelectorAll('mark.ab:not(.weg)')].map(x=>document.querySelector('#ab tr[data-nr="'+x.dataset.nr+'"]'))
@@ -1193,11 +1198,12 @@ async function kapitelPasst(h){const p=h.nextElementSibling,m=document.getElemen
  if(trs.length&&!confirm(trs.length+(trs.length===1?' offene Stelle':' offene Stellen')+' in «'+kap+'» auf passt setzen?'))return;
  try{for(const tr of trs)await passt(tr,false);
   const j=await (await fetch('/geprueft',{method:'POST',body:JSON.stringify({kap,ok:true})})).json();
-  if(j.ok){h.dataset.ok='1';filtern();m.textContent=' ✓ '+kap+' geprüft'+(Object.keys(ent).length?' · 💾 speichern nicht vergessen':'')}}catch(x){m.textContent=' ✖ '+fehlerText(x)}}
+  if(j.ok){h.dataset.ok='1';filtern();m.textContent=' ✓ '+kap+' geprüft'+(Object.keys(ent).length?' · 💾 speichern nicht vergessen':'');
+   if(weiter){akt=h;naechste()}}}catch(x){m.textContent=' ✖ '+fehlerText(x)}}   // 4.1 (C): weiter zur nächsten offenen Stelle
 document.querySelectorAll('button.kap-ok').forEach(b=>b.onclick=()=>kapitelPasst(b.closest('h3')));
 sp.addEventListener('ended',()=>{if(istNeu||!altK)return;const h=altK.closest('h3');if(!h||h.dataset.ok)return;   // 4.1 (D): Kapitel fertig gehört
  const m=document.getElementById('meldung');m.innerHTML='Kapitel fertig gehört – <button id="kap-ende">✓ Kapitel passt</button>';pop.classList.remove('zu');
- document.getElementById('kap-ende').onclick=()=>kapitelPasst(h)});
+ document.getElementById('kap-ende').onclick=()=>kapitelPasst(h,true)});
 if(SERVER&&!window.chrome&&!sessionStorage.getItem('tipp-chrome')){sessionStorage.setItem('tipp-chrome','1');   // 4.1: anderer Browser
  document.getElementById('meldung').insertAdjacentHTML('afterend','<small style="display:block;opacity:.7">Tipp: Chrome, Brave oder Vivaldi zeigen den Player ganz farbig.</small>')}
 addEventListener('load',()=>{let w=null;try{w=localStorage.getItem('hp-wo')}catch(e){}const mk=w&&document.querySelector('mark.ab[data-nr="'+CSS.escape(w)+'"]');if(mk&&!akt)akt=mk});   // 4.1: → weiter geht nach dem Neustart ab der letzten Stelle weiter, nicht wieder von vorn
@@ -1233,7 +1239,8 @@ addEventListener('beforeunload',e=>{if(Object.keys(ent).length){e.preventDefault
   hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<o+40)k=i});
   const b=document.querySelector('.buch'),ende=b.getBoundingClientRect().bottom<o;if(ende)k=-1;
   if(k===alt)return;alt=k;if(k<0){wo.style.display='none';return}
-  wo.innerHTML='<b>K'+(k+1)+'</b><span>'+nm[k].replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;')+'</span><span class="rechts" id="wo-fort"></span>';fortschritt();
+  kapAkt=hs[k].dataset.kap?[...document.querySelectorAll('.buch h3[data-kap]')].indexOf(hs[k]):-1;
+  wo.innerHTML='<b>K'+(k+1)+'</b><span>'+nm[k].replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;')+'</span>'+(kapAkt>=0?'<button id="wo-ok" title="dieses Kapitel ist gut – offene Stellen auf passt, dann weiter zum nächsten offenen Kapitel"></button>':'')+'<span class="rechts" id="wo-fort"></span>';fortschritt();kapListe();
   wo.style.display='flex'};
  addEventListener('scroll',zeig,{passive:true});zeig()})();
 </script></body></html>"""
