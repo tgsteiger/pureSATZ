@@ -955,7 +955,8 @@ function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):no
  const key=x=>x.dataset.nr+'|'+(x.dataset.j||''),m=(akt&&ms.find(x=>key(x)!==key(akt)&&(akt.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)))||ms[0];
  document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));akt=m;
  m.classList.add('ziel');m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;   // 3.9.21: ~15 s ruhig
- if(pop.style.display==='block'){const w=m.querySelector('.w')||m,rc=m.getBoundingClientRect();letztesWort=w;oeffnen(w.dataset.regel||w.textContent,0,0,m.dataset.nr,{x:rc.left,y:innerHeight/2+24})}   // 4.0 (W): Popup wandert mit
+ if(pop.style.display==='block'){const w=m.querySelector('.w')||m,rc=m.getBoundingClientRect(),tr=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"]');letztesWort=w;
+  oeffnen((tr&&tr.dataset.o)||w.dataset.regel||w.textContent,0,0,m.dataset.nr,{x:rc.left,y:innerHeight/2+24})}   // 4.0 (W): Popup wandert mit · 4.1 (W2): Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»)
  if(m.dataset.art==='fremd'){abWort(m.querySelector('.w')||m);return}
  const b=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"] button.ab-play');if(!b)return;
  const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]'),t=+b.dataset.t;   // 3.9.25: läuft der Ton schon

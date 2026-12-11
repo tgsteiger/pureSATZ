@@ -8,6 +8,7 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - ✎ und IPA: Eingabefeld direkt im Popup statt Browser-Fenster (↵ OK · Esc zurück), Hinweise darunter.
 - s / Satz anhören klingt wie das Kapitel: Zeilenenden bleiben (kurze Pause), Trennpause nach «:», «;», «·», «–» (auch bei hb.sh probe).
 - Proben: audio/probe-*.txt unten in der Hörprüfung – ▶ je Variante, ✓ nehmen übernimmt {ipa: …|Wort} als Regel.
+- Popup wandert mit (→ weiter): zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
 - Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
 
 ## 4.0 (Dezember 2026) – Hörprüfung: das Popup als kleine Arbeitsstation
