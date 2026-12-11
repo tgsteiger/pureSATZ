@@ -41,6 +41,12 @@ def main():
     if not dateien:
         print("Nichts geändert – nichts zu tun.")
         return
+    if version == alt and any(d.startswith("motor/") for d in dateien):   # 11.12.2026 (V): letzte Stelle selbst hochzählen
+        t = version.split(".")
+        version = ".".join(t[:2] + [str(int(t[2]) + 1)]) if len(t) > 2 and t[2].isdigit() else version + ".1"
+        open("motor/VERSION", "w", encoding="utf-8").write(version + "\n")
+        dateien += [] if "motor/VERSION" in dateien else ["motor/VERSION"]
+        print(f"Version automatisch: {alt} → {version} (grössere Schritte wie 4.2 von Hand in motor/VERSION)")
     eintrag, dabei = [], False                       # neuester Abschnitt im CHANGELOG
     for z in open("motor/CHANGELOG.md", encoding="utf-8"):
         if re.match(r"##\s+\d", z):
