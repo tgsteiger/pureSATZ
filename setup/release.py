@@ -92,9 +92,15 @@ def main():
 
     subprocess.run([sys.executable, os.path.join("motor", "hilfe.py")], cwd=HIER)   # hilfe.html + hilfe-ki.md neu
     titel = next((z[2:].strip() for z in eintrag if z.startswith("- ")), "")
+    ki, rest = os.path.join(HIER, "KI-COMMIT.txt"), []     # 11.12.2026: Titel = neueste Änderung aus KI-COMMIT.txt (letzte Zeile, letzter «·»-Teil)
+    if os.path.exists(ki):
+        rest = [z.strip() for z in open(ki, encoding="utf-8").read().splitlines() if z.strip()]
+        if rest:
+            titel = re.sub(r"^pureSATZ [\d.]+:\s*", "", rest[-1].split(" · ")[-1]).strip() or titel
+        os.remove(ki)                                       # verbraucht – kommt als Text in den Commit
     text = f"{version}: {titel}"[:90]
     git("add", "-A")
-    c = subprocess.run(["git", "commit", "-m", text], cwd=HIER)
+    c = subprocess.run(["git", "commit", "-m", text] + (["-m", "\n".join(rest)] if rest else []), cwd=HIER)
     p = subprocess.run(["git", "push"], cwd=HIER)
     if c.returncode or p.returncode:
         sys.exit("✗ git commit/push hat nicht geklappt (siehe oben).")

@@ -817,7 +817,7 @@ function anwenden(o){let t=o;for(const k in REGELN){const i=REGELN[k].indexOf(' 
 async function hoeren(o){const e=ent[o],m=document.getElementById('meldung');m.textContent=' ⏳ '+o+' …';
  const z=e?zeile(o,e.a,e.p):(REGELN[o]||anwenden(o));   // ohne Entscheid: die bestehende Regel (3.9.17: auch in Wortgruppen)
  try{const r=await fetch('/hoeren',{method:'POST',body:JSON.stringify({o,zeile:z})});
- if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}neuSpielen(await r.blob(),o);m.textContent=' ▶ '+o}catch(x){m.textContent=' ✖ '+x}}
+ if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}neuSpielen(await r.blob(),o);m.textContent=' ▶ '+o}catch(x){m.textContent=' ✖ '+fehlerText(x)}}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const o=b.closest('[data-o]').dataset.o;
  if(b.dataset.a==='ok'){passt(b.closest('tr'));return}
  if(b.dataset.a==='satz'){satzHoeren(letztesWort);return}
@@ -934,7 +934,7 @@ async function satzHoeren(w){if(!w||!SERVER)return;const m=document.getElementBy
  m.textContent=' ⏳ Satz mit Korrekturen …';
  try{const r=await fetch('/satz',{method:'POST',body:JSON.stringify({text:t,extra:Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p))})});
   if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}neuSpielen(await r.blob(),'Satz mit Korrektur');
-  m.textContent=' ▶ Satz (neu): '+t.slice(0,60)+(t.length>60?' …':'')}catch(x){m.textContent=' ✖ '+x}}
+  m.textContent=' ▶ Satz (neu): '+t.slice(0,60)+(t.length>60?' …':'')}catch(x){m.textContent=' ✖ '+fehlerText(x)}}
 function korrigiert(w){if(!SERVER||!w.closest('p'))return false;const h=w.closest('p').previousElementSibling,t=satzVon(w);   // 3.9.29 (V4)
  let neu=[];try{neu=JSON.parse(h&&h.dataset.neu||'[]')}catch(e){}
  return neu.concat(Object.keys(ent)).some(o=>new RegExp('(^|[^\\p{L}\\p{N}])'+o.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','iu').test(t))}
@@ -1034,7 +1034,7 @@ async function stand(){if(!SERVER)return;try{const j=await (await fetch('/stand'
 document.querySelectorAll('button.pr-sp').forEach(b=>{if(!SERVER){b.style.display='none';return}b.onclick=async()=>{const li=b.closest('li'),t=li.dataset.t,m=document.getElementById('meldung');
  document.querySelectorAll('.proben li.jetzt').forEach(x=>x.classList.remove('jetzt'));li.classList.add('jetzt');m.textContent=' ⏳ Probe …';sp.pause();
  try{const r=await fetch('/satz',{method:'POST',body:JSON.stringify({text:t,extra:Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p))})});
-  if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}neuSpielen(await r.blob(),'Probe: '+t.slice(0,40));m.textContent=' ▶ Probe: '+t.slice(0,60)}catch(x){m.textContent=' ✖ '+x}}});
+  if(!r.ok){m.textContent=' ✖ '+((await r.json()).fehler||r.status);return}neuSpielen(await r.blob(),'Probe: '+t.slice(0,40));m.textContent=' ▶ Probe: '+t.slice(0,60)}catch(x){m.textContent=' ✖ '+fehlerText(x)}}});
 document.querySelectorAll('button.pr-ok').forEach(b=>b.onclick=()=>{ent[b.dataset.o]={a:'i',p:b.dataset.p};zeigen();
  b.closest('ul').querySelectorAll('li').forEach(x=>x.classList.remove('gewaehlt'));b.closest('li').classList.add('gewaehlt');
  document.getElementById('meldung').textContent=' ✓ '+b.dataset.o+' übernommen – 💾 speichern'});
@@ -1046,7 +1046,7 @@ async function kapitelPasst(h){const p=h.nextElementSibling,m=document.getElemen
  if(trs.length&&!confirm(trs.length+(trs.length===1?' offene Stelle':' offene Stellen')+' in «'+kap+'» auf passt setzen?'))return;
  try{for(const tr of trs)await passt(tr,false);
   const j=await (await fetch('/geprueft',{method:'POST',body:JSON.stringify({kap,ok:true})})).json();
-  if(j.ok){h.dataset.ok='1';filtern();m.textContent=' ✓ '+kap+' geprüft'+(Object.keys(ent).length?' · 💾 speichern nicht vergessen':'')}}catch(x){m.textContent=' ✖ '+x}}
+  if(j.ok){h.dataset.ok='1';filtern();m.textContent=' ✓ '+kap+' geprüft'+(Object.keys(ent).length?' · 💾 speichern nicht vergessen':'')}}catch(x){m.textContent=' ✖ '+fehlerText(x)}}
 document.querySelectorAll('button.kap-ok').forEach(b=>b.onclick=()=>kapitelPasst(b.closest('h3')));
 sp.addEventListener('ended',()=>{if(istNeu||!altK)return;const h=altK.closest('h3');if(!h||h.dataset.ok)return;   // 4.1 (D): Kapitel fertig gehört
  const m=document.getElementById('meldung');m.innerHTML='Kapitel fertig gehört – <button id="kap-ende">✓ Kapitel passt</button>';pop.classList.remove('zu');
@@ -1066,12 +1066,13 @@ document.querySelectorAll('button.neu-sp').forEach(b=>b.onclick=async()=>{const 
    for(const k in ent)delete ent[k];zeigen()}
   const j=await (await fetch('/kapitel',{method:'POST',body:JSON.stringify({kap:b.dataset.kap})})).json();
   if(j.fehler){m.textContent=' ✖ '+j.fehler;return}
-  b.disabled=true;b.textContent='⏳ spricht …';sessionStorage.setItem('vertont','warte');sessionStorage.setItem('spielen',b.dataset.kap);stand()}catch(x){m.textContent=' ✖ '+x}});
+  b.disabled=true;b.textContent='⏳ spricht …';sessionStorage.setItem('vertont','warte');sessionStorage.setItem('spielen',b.dataset.kap);stand()}catch(x){m.textContent=' ✖ '+fehlerText(x)}});
 addEventListener('load',()=>{const sk=sessionStorage.getItem('spielen');if(!sk||sessionStorage.getItem('vertont'))return;sessionStorage.removeItem('spielen');
  const k=document.querySelector('button.play[data-kap="'+CSS.escape(sk)+'"]');if(!k)return;k.scrollIntoView({block:'center'});altSpielen(k,()=>0,null);
  setTimeout(()=>{if(sp.paused)document.getElementById('meldung').textContent=' ✓ neu gesprochen – ▶ mithören klicken'},1500)});
 addEventListener('pagehide',()=>{if(SERVER)navigator.sendBeacon('/weg')});
-addEventListener('load',()=>{if(SERVER){fetch('/da',{method:'POST'});stand()}});   // 3.9.21: neu geladen = Server bleibt   // 3.9.18 (B1): Tab zu → Server aus
+function fehlerText(x){return String(x).includes('fetch')?'Hörprüfung läuft nicht mehr (Server aus) – im Hörbuch-Menü 3 neu starten, dann diesen Tab schliessen':x}   // 4.1
+addEventListener('load',()=>{if(SERVER){fetch('/da',{method:'POST'});stand();setInterval(()=>fetch('/da',{method:'POST'}).catch(()=>{}),3000)}});   // 4.1: Puls alle 3 s – ein zweiter Tab zu beendet den Server nicht mehr   // 3.9.21: neu geladen = Server bleibt   // 3.9.18 (B1): Tab zu → Server aus
 addEventListener('beforeunload',e=>{if(Object.keys(ent).length){e.preventDefault();e.returnValue=''}});   // 3.9.16: nichts verlieren
 // 3.9.37 (K1): beim Scrollen oben zeigen, in welchem Kapitel man ist
 (()=>{const hs=[...document.querySelectorAll('.buch h3')],wo=document.getElementById('wo');if(!hs.length)return;
