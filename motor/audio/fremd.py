@@ -607,8 +607,31 @@ def server():
 
     try:
         srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H)
-    except OSError:
-        sys.exit(f"Port {PORT} belegt – läuft die Prüfseite schon? http://localhost:{PORT}")
+    except OSError:                                              # 4.1 (A): alte Hörprüfung läuft noch (Tab offen, anderes Fenster)
+        try:
+            ja = input("Es läuft schon eine Hörprüfung (alter Stand?). Alte beenden und neu starten? [J/n]: ").strip().lower() not in ("n", "nein", "q")
+        except EOFError:
+            ja = False
+        if not ja:
+            sys.exit(f"Hörprüfung läuft schon: http://localhost:{PORT}")
+        pids = subprocess.run(["lsof", "-ti", f"tcp:{PORT}"], capture_output=True, text=True).stdout.split() if shutil.which("lsof") else []
+        for p in pids:
+            try:
+                os.kill(int(p), 15)
+            except (ValueError, OSError):
+                pass
+        if not pids and shutil.which("fuser"):                    # Linux ohne lsof
+            subprocess.run(["fuser", "-k", f"{PORT}/tcp"], capture_output=True)
+        for _ in range(20):                                       # bis zu 4 s warten, bis der Port frei ist
+            time.sleep(0.2)
+            try:
+                srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H)
+                break
+            except OSError:
+                continue
+        else:
+            sys.exit(f"Port {PORT} bleibt belegt – im anderen Fenster Ctrl+C oder: lsof -ti tcp:{PORT} | xargs kill")
+        print("✓ alte Hörprüfung beendet")
     print(f"Hörprüfung: http://localhost:{PORT}   (beenden: Tab schliessen oder Ctrl+C)")
     if os.environ.get("BROWSER") != "true":
         webbrowser.open(f"http://localhost:{PORT}")

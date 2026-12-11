@@ -233,7 +233,7 @@ def lauf(cmd, ordner=BASE, env=None, titel=None):
     gelaufen, t = True, time.time()
     breit = min(RAND - 1, shutil.get_terminal_size((80, 24)).columns - 2)   # endet bei Spalte 71 wie Menü und Kopfzeile
     linie = lambda vorne, n: " " + GOLDFEIN("── ") + vorne + " " + GOLDFEIN("─" * max(3, breit - n))
-    name = "hb " + " ".join(cmd[2:]) + hb_stimme(cmd[2:]) if cmd[1:2] and cmd[1].endswith("hoerbuch.py") else titel or zuletzt
+    name = "hb " + " ".join(cmd[2:]).replace("fremd server", "Hörprüfung") + hb_stimme(cmd[2:]) if cmd[1:2] and cmd[1].endswith("hoerbuch.py") else titel or zuletzt
     print(linie(FETT(name), len(name) + 4))           # Startlinie: ── sy ─────
     try:
         r = subprocess.run(cmd, cwd=ordner, env=env).returncode
