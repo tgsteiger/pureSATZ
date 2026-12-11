@@ -22,7 +22,8 @@ DIR = os.path.dirname(os.path.abspath(__file__))              # Skripte (motor/a
 DATEN = os.environ.get("AUDIO_DIR") or DIR                     # Buch: audio/ (audio.conf, Aussprache, Texte, MP3)
 MAX_ZEICHEN = 4000              # pro Anfrage, sicher unter dem 10-Minuten-Limit von Azure
 SATZPAUSE_MIN, SATZPAUSE_MAX = 600, 1500
-ABKUERZUNGEN = {"dr", "z", "b", "ca", "bzw", "usw", "nr", "st", "s", "u", "a", "d", "h"}
+ABKUERZUNGEN = {"dr", "z", "b", "ca", "bzw", "usw", "nr", "st", "s", "u", "a", "d", "h",
+                "dipl", "prof", "ing", "inkl", "evtl", "ggf", "vgl", "bspw", "etc", "sog"}   # 4.1: «Dipl. Techniker» ohne Satzpause
 
 # Einstellungen aus audio.conf
 conf = {}

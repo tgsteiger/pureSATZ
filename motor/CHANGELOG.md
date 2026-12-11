@@ -37,6 +37,10 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - Ausdrücke aus mehreren Wörtern: in der Station «Teil: Trance · Healing» – Teil wählen, dann Sprache = nur für dieses Wort
   («Trance Healing = {fr: Trance} {en: Healing}»), nichts gewählt = für alles; geht auch mit offenem ✎-Feld · «▶ Wort» neben «▶ neu»
   · Satz für einen Ausdruck beginnt bei dessen erstem Wort.
+- Abkürzungen (Dipl., Prof., inkl., evtl. …) sind kein Satzende: Satz hören/⏭ Satz laufen weiter, beim Vertonen keine Satzpause mehr danach.
+- Schneller zum Abschluss: «→ Pause» wählen → «✓ alle 76 Pause passt» (auch anders/fehlt/unsicher) · Kapitel-Übersicht über der Liste
+  (offene je Kapitel, ✓ passt, Klick = hin) · Kopfzeile rechts zeigt «x / 53 Kapitel geprüft · n offen» statt der Scroll-Stelle
+  · nach 💾 bleibt die Seite am gleichen Ort, die Station zeigt dasselbe Wort.
 - → weiter: zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
 - Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
 
