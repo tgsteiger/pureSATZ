@@ -213,6 +213,20 @@ def zeiten(name, text, ordner):
     return t
 
 
+def gut_lesen():
+    """4.1 (L): Regeln der Wortliste, die Thomas als «gut» abgehakt hat (audio/wortliste-gut.txt, Original pro Zeile).
+    Eigene Datei statt Umstellen in der Aussprache-Liste – dort zählt die Reihenfolge der Regeln."""
+    p = os.path.join(DATEN, "wortliste-gut.txt")
+    return set(open(p, encoding="utf-8").read().split("\n")) - {""} if os.path.exists(p) else set()
+
+
+def gut_setzen(originale, ok):
+    g = gut_lesen()
+    g = g | set(originale) if ok else g - set(originale)
+    open(os.path.join(DATEN, "wortliste-gut.txt"), "w", encoding="utf-8").write("".join(k + "\n" for k in sorted(g)))
+    return {"ok": True, "anzahl": len(g)}
+
+
 def merken_lesen():
     """4.1 (M): eigene Marken «muss ich noch machen» – audio/hoerpruefung-merken.txt, eine pro Zeile (K|Kapitel oder W|Kapitel|Nr|Wort)."""
     p = os.path.join(DATEN, "hoerpruefung-merken.txt")
@@ -392,8 +406,12 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
                      f'.w[data-e="{l}"]{{background:{c}55;border-bottom:3px solid {c}}}'
                      for l, (_, _, c) in SPRACHEN.items())
     legende = " ".join(f'<span class="w c {l}">{n}</span>' for l, (_, n, _) in SPRACHEN.items())
-    bestehend = "".join(f'<li data-o="{html.escape(orig(z))}" data-regel="1"><span class="rg" title="anhören + bearbeiten">'   # 3.9.36 (L1, L2)
-                        f'<code>{html.escape(z)}</code></span> <button class="rg-sp" title="zur Stelle im Text – nochmals = nächste"></button></li>'
+    gut = gut_lesen()                                      # 4.1 (L)
+    gut_attr = lambda z: ' data-gut="1"' if orig(z) in gut else ""
+    bestehend = "".join(f'<li data-o="{html.escape(orig(z))}" data-regel="1"{gut_attr(z)}><input type="checkbox" class="rg-wahl">'
+                        f'<span class="rg" title="anhören + bearbeiten">'   # 3.9.36 (L1, L2)
+                        f'<code>{html.escape(z)}</code></span> <button class="rg-sp" title="zur Stelle im Text – nochmals = nächste"></button>'
+                        f' <button class="rg-gut" title="klingt gut – abhaken (nochmals = wieder offen)"></button></li>'
                         for z in sorted(regeln.values(), key=str.lower))
     regeln_js = json.dumps({orig(z): z for z in regeln.values()}, ensure_ascii=False).replace("</", "<\\/")
     proben = proben_html()                                 # 4.0 (P): audio/probe*.txt im Browser anhören
@@ -445,6 +463,9 @@ def speichern(eintraege):
     if os.path.exists(p):
         shutil.copy(p, p + ".bak")
     weg = {e["o"].strip().lower() for e in eintraege}
+    g = gut_lesen()                                          # 4.1 (L): geänderte Regel = wieder ungeprüft
+    if any(x.lower() in weg for x in g):
+        gut_setzen([x for x in g if x.lower() in weg], False)
     def original(z):
         m = re.match(r"^\s*#\s*deutsch\s*:\s*(.+?)\s*$", z, re.I) or re.match(r"^ *([^#].*[^ ]) *= *(.*[^ ]) *$", z)
         return m.group(1).lower() if m else None
@@ -624,6 +645,8 @@ def server():
                 if self.path == "/speichern":
                     ok = speichern(daten.get("eintraege", []))   # 3.9.37 (S1): nur speichern – vertont wird im Schlusslauf (hb → 4)
                     return self.senden(json.dumps({"ok": ok}), "application/json")
+                if self.path == "/gut":                                # 4.1 (L)
+                    return self.senden(json.dumps(gut_setzen(daten.get("o", []), bool(daten.get("ok")))), "application/json")
                 if self.path == "/merken":                             # 4.1 (M)
                     return self.senden(json.dumps(merken_setzen(daten.get("k", ""), bool(daten.get("ok")))), "application/json")
                 if self.path == "/geprueft":                           # 4.1 (A)
@@ -740,7 +763,7 @@ tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{
 #oben button.s.an{background:var(--gold);color:#fff} #oben button.s.leer{display:none} #oben .s .z{font-weight:bold}
 .mal{font-weight:bold;color:var(--gold);margin-left:6px} #ab tr.dupl{display:none!important}
 #oben .f .z{font-weight:bold;color:var(--ab,var(--gold))} #ab tr.weg{display:none} mark.ab.aus,mark.ab.weg{background:none;border-bottom:none}
-mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{display:block;margin:2px 0 4px;color:var(--ab)} #pop .pop-zeile{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0} #pop button.klein{font-size:12px;padding:1px 7px} .w.merk{background:#8e44ad2e;border-bottom:3px solid #8e44ad;border-radius:3px} .w.merk::before{content:'⚑';font-size:10px;color:#8e44ad;vertical-align:super} #pop .merk-kn.an,.buch h3[data-merk] .kap-merk{background:#8e44ad;color:#fff;border-color:#8e44ad} button.kap-merk{font-size:12px;margin-left:6px;vertical-align:1px} #pop .alle-ok{background:#2e7d321f;border-color:#2e7d32;color:#2e7d32;font-weight:bold}
+mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{display:block;margin:2px 0 4px;color:var(--ab)} #pop .pop-zeile{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0} #pop button.klein{font-size:12px;padding:1px 7px} #rg li[data-gut]{opacity:.5} #rg li[data-gut] code{text-decoration:line-through #2e7d32} .rg-gut{font-size:12px;margin-left:6px} #rg li[data-gut] .rg-gut{color:#2e7d32} .rg-wahl{margin-right:6px} .w.merk{background:#8e44ad2e;border-bottom:3px solid #8e44ad;border-radius:3px} .w.merk::before{content:'⚑';font-size:10px;color:#8e44ad;vertical-align:super} #pop .merk-kn.an,.buch h3[data-merk] .kap-merk{background:#8e44ad;color:#fff;border-color:#8e44ad} button.kap-merk{font-size:12px;margin-left:6px;vertical-align:1px} #pop .alle-ok{background:#2e7d321f;border-color:#2e7d32;color:#2e7d32;font-weight:bold}
 #kap-liste{margin:8px 0} #kap-sprung{max-height:60vh;overflow:auto;columns:2;column-gap:24px;font-size:13px;padding:6px 0;border-top:1px solid var(--line)} #wo{cursor:pointer} #kap-inhalt{columns:2;column-gap:24px;font-size:13px} .kz{display:flex;gap:8px;align-items:center;break-inside:avoid;padding:1px 0} .kz a{flex:1;color:inherit} .kz span{color:#b0302a;font-size:12px} .kz.ok a{color:#2e7d32} .kz button{font-size:11px;padding:0 6px} .kz.ok button{background:#2e7d32;color:#fff;border-color:#2e7d32} #pop .teile button.teil{font-size:13px} #pop .teile button.teil i{font-style:normal;font-size:11px;color:var(--gold);font-weight:bold} #pop .teile button.gewaehlt{outline:2px solid var(--gold);background:#b98b2e22} #pop .teile small{opacity:.7} .pop-feld .ok.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} .pop-feld .ok:not(.offen){opacity:.55} .pop-feld input.offen{outline:2px solid var(--gold)} .pop-feld{display:flex;flex-wrap:wrap;gap:4px;align-items:center} .pop-feld input{flex:1;min-width:180px;padding:4px 6px;font-size:15px} .pop-feld small{flex-basis:100%;opacity:.7}
 #sp.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} #zahl.offen{color:#b0302a;font-weight:bold} #zahl.gut{color:#2e7d32;font-weight:bold}
 #hoert.alt{color:#b0302a;font-weight:bold} #hoert.neu{color:#2e7d32;font-weight:bold}
@@ -782,8 +805,9 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <h2>Im Text – jedes Wort anklickbar, mehrere Wörter: mit der Maus markieren</h2>
 <div class="buch">{{BUCH}}</div>
 <h2>Schon in der Aussprache-Liste</h2>
-<small>Klick auf einen Eintrag = anhören + bearbeiten · ×N = zur Stelle im Text</small><br>
-<input id="rg-such" placeholder="suchen …" autocomplete="off"><ul id="rg">{{BESTEHEND}}</ul>
+<small>Klick auf einen Eintrag = anhören + bearbeiten · ×N = zur Stelle im Text · ✓ gut = abhaken (bleibt in der Liste und wirkt weiter)</small><br>
+<input id="rg-such" placeholder="suchen …" autocomplete="off"> <label><input type="checkbox" id="rg-offen"> nur ungeprüfte</label>
+<button id="rg-alle-gut" title="alle angekreuzten als gut abhaken">✓ ausgewählte gut</button> <span id="rg-zahl"></span><ul id="rg">{{BESTEHEND}}</ul>
 <h2>Proben</h2>
 <small>audio/probe-*.txt · ▶ = anhören wie im Kapitel · ✓ nehmen = als Regel übernehmen, dann 💾 speichern · Auswahl: im Text sichtbar, kommt beim Schlusslauf in den Ton</small>
 {{PROBEN}}
@@ -982,8 +1006,15 @@ document.querySelectorAll('#rg li').forEach(li=>{const o=li.dataset.o,erst=o.toL
  b.onclick=()=>{if(!st.length)return;const i=((+b.dataset.i||0)%st.length)+1,w=st[i-1];b.dataset.i=i;b.textContent='▶ '+i+'/'+st.length;
   document.querySelectorAll('.w.rg-ziel').forEach(x=>x.classList.remove('rg-ziel'));w.classList.add('rg-ziel');
   w.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;satzSpielen(w)}});
-document.getElementById('rg-such').oninput=e=>{const q=e.target.value.trim().toLowerCase();
- document.querySelectorAll('#rg li').forEach(li=>li.style.display=!q||li.textContent.toLowerCase().includes(q)?'':'none')};
+function rgStand(){const ul=document.getElementById('rg'),ls=[...ul.querySelectorAll('li')],q=document.getElementById('rg-such').value.trim().toLowerCase(),nur=document.getElementById('rg-offen').checked;   // 4.1 (L, F)
+ ls.sort((a,b)=>(a.dataset.gut?1:0)-(b.dataset.gut?1:0)).forEach(li=>{ul.appendChild(li);li.querySelector('.rg-gut').textContent=li.dataset.gut?'↺ offen':'✓ gut';
+  li.style.display=(!q||li.textContent.toLowerCase().includes(q))&&!(nur&&li.dataset.gut)?'':'none'});
+ document.getElementById('rg-zahl').textContent=ls.filter(l=>l.dataset.gut).length+' von '+ls.length+' gut'}
+async function rgGut(lis,ok){if(!lis.length)return;if(SERVER){try{const j=await (await fetch('/gut',{method:'POST',body:JSON.stringify({o:lis.map(l=>l.dataset.o),ok})})).json();if(!j.ok)return}catch(x){document.getElementById('meldung').textContent=' ✖ '+fehlerText(x);return}}
+ lis.forEach(l=>{if(ok)l.dataset.gut='1';else delete l.dataset.gut;l.querySelector('.rg-wahl').checked=false});rgStand()}
+document.getElementById('rg').addEventListener('click',e=>{const b=e.target.closest('.rg-gut');if(b){const li=b.closest('li');rgGut([li],!li.dataset.gut)}});
+document.getElementById('rg-alle-gut').onclick=()=>rgGut([...document.querySelectorAll('#rg li')].filter(l=>l.querySelector('.rg-wahl').checked),true);
+document.getElementById('rg-such').oninput=rgStand;document.getElementById('rg-offen').onchange=rgStand;rgStand();
 // 3.9.29 (V3): ▸ vor jedem Absatz entfernt – Klick auf ein Wort spielt den Satz
 // 3.9.26 (S1–S3): ganzen Satz frisch sprechen – mit Aussprache-Liste und ungespeicherten Entscheiden
 let letztesWort=null;
@@ -1083,7 +1114,13 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e
  else if(e.key==='n'){e.preventDefault();naechsterSatz()}   // 4.1 (N): nächster Satz
  else if(e.key==='s'&&(akt||letztesWort)){e.preventDefault();satzSpielen(letztesWort||akt.querySelector('.w')||akt)}});   // 4.1: s = der zuletzt gespielte Satz
 let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
+const uebersprungen=new Set();
 function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')].filter(m=>!erledigt(zeileVon(m)));   // 4.1 (W)
+ const kk=x=>x.dataset.nr+'|'+(x.dataset.j||''),amEnde=akt&&ms.length&&!ms.some(x=>kk(x)!==kk(akt)&&(akt.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING));
+ if(!ms.length||amEnde){const r=[...document.querySelectorAll('#ab tr[data-nr]')].find(t=>t.style.display!=='none'&&!t.classList.contains('dupl')&&!t.classList.contains('korr')&&!erledigt(t)
+   &&!uebersprungen.has(t.dataset.nr)&&!document.querySelector('mark.ab[data-nr="'+t.dataset.nr+'"]:not(.weg)'));   // 4.1: Stelle ohne Markierung im Text
+  if(r){uebersprungen.add(r.dataset.nr);const b=r.querySelector('button.ab-play,button.fr-play');if(b){r.scrollIntoView({block:'center'});b.click();return}}
+  if(amEnde){uebersprungen.clear();akt=null;document.getElementById('meldung').textContent=' ↻ Buchende – wieder von vorn ('+OFFEN+' offen)'}}   // 4.1: Runde fertig, sichtbar
  if(!ms.length){const m=document.getElementById('meldung');
   if(!OFFEN){const alt=document.querySelectorAll('.alt-ton').length,n=Object.keys(ent).length;   // 4.1 (E): alles geprüft
    m.innerHTML='<b style="color:#2e7d32">✓ alles geprüft</b>'+(n?' · zuerst 💾 speichern':'')+(alt?' · '+alt+' Kapitel warten auf neuen Ton':'')+' → Tab schliessen, im Menü 4 Schlusslauf'}
@@ -1104,6 +1141,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')zu();else if(e.key==
 function kopieren(){const t=document.getElementById('zeilen').textContent;if(!t)return;const ok=()=>document.getElementById('meldung').textContent=' ✓ kopiert – in die Aussprache-Liste unter «KLINGEN FALSCH» einfügen (gleiche Wörter dort vorher löschen)';
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok);else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}}
 async function speichern(){const eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));
+ const erl=new Set();document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{if(tr.dataset.art!=='fremd'&&tr.dataset.k&&!tr.classList.contains('weg')&&ent[tr.dataset.o])(gruppe[tr.dataset.g]||[tr]).forEach(t=>erl.add(t))});
+ for(const t of erl)try{await fetch('/passt',{method:'POST',body:JSON.stringify({k:t.dataset.k})})}catch(x){}   // 4.1: entschiedene Stellen kommen nach dem Neuladen nicht wieder
  const r=await fetch('/speichern',{method:'POST',body:JSON.stringify({eintraege})}),j=await r.json();
  if(j.ok){for(const k in ent)delete ent[k];sessionStorage.setItem('gespeichert',j.ok);neuLaden()}else alert('✖ '+j.fehler)}
 (()=>{const g=sessionStorage.getItem('gespeichert');if(g){sessionStorage.removeItem('gespeichert');const zl=document.getElementById('zahl');
@@ -1149,7 +1188,8 @@ function weiterMeine(){const ls=[...document.querySelectorAll('.buch .w.merk, .b
 async function kapitelPasst(h){const p=h.nextElementSibling,m=document.getElementById('meldung'),kap=h.dataset.kap;
  if(h.dataset.ok){if(!confirm('Kapitel «'+kap+'» wieder als offen markieren?'))return;
   const j=await (await fetch('/geprueft',{method:'POST',body:JSON.stringify({kap,ok:false})})).json();if(j.ok){delete h.dataset.ok;filtern()}return}
- const trs=[...new Set([...p.querySelectorAll('mark.ab:not(.weg)')].map(x=>x.dataset.nr))].map(nr=>document.querySelector('#ab tr[data-nr="'+nr+'"]')).filter(tr=>tr&&!erledigt(tr));
+ const trs=[...new Set([...p.querySelectorAll('mark.ab:not(.weg)')].map(x=>document.querySelector('#ab tr[data-nr="'+x.dataset.nr+'"]'))
+   .concat([...document.querySelectorAll('#ab tr[data-nr] button.ab-play')].filter(b=>b.dataset.kap===kap).map(b=>b.closest('tr'))))].filter(tr=>tr&&!tr.classList.contains('dupl')&&!erledigt(tr));
  if(trs.length&&!confirm(trs.length+(trs.length===1?' offene Stelle':' offene Stellen')+' in «'+kap+'» auf passt setzen?'))return;
  try{for(const tr of trs)await passt(tr,false);
   const j=await (await fetch('/geprueft',{method:'POST',body:JSON.stringify({kap,ok:true})})).json();
@@ -1160,6 +1200,7 @@ sp.addEventListener('ended',()=>{if(istNeu||!altK)return;const h=altK.closest('h
  document.getElementById('kap-ende').onclick=()=>kapitelPasst(h)});
 if(SERVER&&!window.chrome&&!sessionStorage.getItem('tipp-chrome')){sessionStorage.setItem('tipp-chrome','1');   // 4.1: anderer Browser
  document.getElementById('meldung').insertAdjacentHTML('afterend','<small style="display:block;opacity:.7">Tipp: Chrome, Brave oder Vivaldi zeigen den Player ganz farbig.</small>')}
+addEventListener('load',()=>{let w=null;try{w=localStorage.getItem('hp-wo')}catch(e){}const mk=w&&document.querySelector('mark.ab[data-nr="'+CSS.escape(w)+'"]');if(mk&&!akt)akt=mk});   // 4.1: → weiter geht nach dem Neustart ab der letzten Stelle weiter, nicht wieder von vorn
 // 4.1 (S): da weitermachen, wo ich war
 addEventListener('load',()=>{let w=null;try{w=localStorage.getItem('hp-wo')}catch(e){}if(!w||sessionStorage.getItem('spielen'))return;
  const mk=document.querySelector('mark.ab[data-nr="'+CSS.escape(w)+'"]:not(.weg)');if(!mk||erledigt(zeileVon(mk)))return;

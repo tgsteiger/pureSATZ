@@ -4,6 +4,8 @@ pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umsc
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
 ## 4.1 (Dezember 2026) – Hörprüfung: neu sprechen, Proben im Browser
+- Hörprüfung wird jetzt wirklich weniger: Stellen mit Entscheid (z. B. de, ✎) gelten nach 💾 als erledigt; → weiter macht nach dem Neustart bei der letzten Stelle weiter statt wieder vorn; Stellen ohne Markierung im Text kommen am Buchende dran; dann «↻ Buchende – wieder von vorn (N offen)»
+- Wortliste: ✓ gut pro Regel, Ankreuzen + «✓ ausgewählte gut», abgehakte grau am Ende, «x von N gut», «nur ungeprüfte»; gespeichert in audio/wortliste-gut.txt (Regel-Reihenfolge bleibt), eine geänderte Regel ist wieder ungeprüft
 - 🔊 neu sprechen beim Kapitel: speichert Ungespeichertes, spricht das Kapitel neu (nur F0) und spielt es nach dem Neuladen ab.
 - ✎ und IPA: Eingabefeld direkt im Popup statt Browser-Fenster (↵ OK · Esc zurück), Hinweise darunter.
 - s / Satz anhören klingt wie das Kapitel: Zeilenenden bleiben (kurze Pause), Trennpause nach «:», «;», «·», «–» (auch bei hb.sh probe).
