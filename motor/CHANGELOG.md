@@ -25,6 +25,8 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
   Chrome/Brave/Vivaldi färben auch den Balken, andere Browser bekommen einen Tipp.
 - Station: grüner Knopf «▶ neu» (Satz frisch mit allen Korrekturen = so klingt es nach dem Schlusslauf) und grünes «✓ passt» = der neue Ton passt.
 - Fix: zwei Tabs der Hörprüfung offen, einen geschlossen → Server ging aus («Failed to fetch»). Jetzt Puls alle 3 s; Meldung sagt klar «Server aus – Menü 3».
+- «⏭ Satz» / Taste n = nächsten Satz abspielen · ✎-Feld zeigt das Wort («✎ Dancefloor:») und wandert nicht mit – beim Wortwechsel wird Getipptes
+  automatisch als Entscheid übernommen (orange, mit – zurücknehmbar).
 - → weiter: zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
 - Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
 

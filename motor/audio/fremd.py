@@ -699,7 +699,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 .entschieden{outline:2px solid var(--gold);outline-offset:1px}
 {{FARBEN}}
 #pop .anz{opacity:.7} mark.ab.weg:not(.aus){background:#2e7d3218!important;border-bottom:2px solid #2e7d32!important}   /* 3.9.37 (P) */
-#pop.zu .pop-inhalt{display:none} #pop.zu .pop-kopf{margin-bottom:-8px;border-bottom:none} #pop.leer #pop-kn{display:none}
+#pop.zu .pop-inhalt{display:none} #pop .pop-zu::after{content:'▾'} #pop.zu .pop-zu::after{content:'▸'}   /* 4.1: offen ▾ · zu ▸ */ #pop.zu .pop-kopf{margin-bottom:-8px;border-bottom:none} #pop.leer #pop-kn{display:none}
 #pop #zahl{font-size:13px;margin-right:6px} #pop #sp{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold}
 #pop #meldung{display:block;font-size:12px;margin-top:4px;opacity:.85} #pop .wort{cursor:pointer} #pop .wort:hover{color:var(--gold)}
 #pop button[data-a="okt"],#pop .neu-hoeren{font-weight:bold;background:#2e7d321f;border-color:#2e7d32;color:#2e7d32}   /* 4.1 (G): grün = neuer Ton */
@@ -766,10 +766,10 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <h2>Proben</h2>
 <small>audio/probe-*.txt · ▶ = anhören wie im Kapitel · ✓ nehmen = als Regel übernehmen, dann 💾 speichern · Auswahl: im Text sichtbar, kommt beim Schlusslauf in den Ton</small>
 {{PROBEN}}
-<div id="pop" class="leer"><div class="pop-kopf" title="ziehen = verschieben · Klick = auf/zu · Doppelklick = zurück an den Standardplatz"><b id="pop-titel">Wort anklicken</b><button class="pop-zu" title="einklappen / aufklappen (Esc / q)">▁</button></div>
+<div id="pop" class="leer"><div class="pop-kopf" title="ziehen = verschieben · Klick = auf/zu · Doppelklick = zurück an den Standardplatz"><b id="pop-titel">Wort anklicken</b><button class="pop-zu" title="einklappen / aufklappen (Esc / q)"></button></div>
 <div class="pop-inhalt"><div id="pop-wort"><small>Wort im Text anklicken – oder → weiter</small></div>
 <div class="pop-z" id="pop-spieler"><span id="st-mit"></span></div>
-<div class="pop-z pop-gross"><span id="pop-ok"></span><button onclick="naechste()" title="nächste Stelle (→)">→ weiter</button></div>
+<div class="pop-z pop-gross"><span id="pop-ok"></span><button onclick="naechste()" title="nächste Stelle (→)">→ weiter</button><button onclick="naechsterSatz()" title="nächsten Satz abspielen (Taste n)">⏭ Satz</button></div>
 <div class="pop-z" id="pop-weiter"></div>
 <div id="pop-kn"></div><div class="pop-z" id="st-zahl"></div><span id="st-meldung"></span></div></div>
 <div id="leiste"><span id="zahl">Noch nichts entschieden.</span>
@@ -788,11 +788,16 @@ async function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=
  feld(o,a,ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);return}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
  feld(o,a,ent[o]&&ent[o].a==='i'?ent[o].p:m?m[1].trim():o.toLowerCase());return}else ent[o]={a};zeigen();
  if(pop.dataset.o===o&&popArgs)oeffnen(...popArgs);if(SERVER&&'p i fr en es es-MX it'.split(' ').includes(a)){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}}   // 3.9.29 (V2)
+function naechsterSatz(){let w=letztesWort||(akt&&(akt.querySelector('.w')||akt));const alle=[...document.querySelectorAll('.buch .w')];   // 4.1 (S)
+ let n=null;if(w){const b=satzBereich(w);n=b&&b.n;if(!n){const i=alle.indexOf((b&&b.a)||w);const p=w.closest('p');n=alle.slice(i+1).find(x=>x.closest('p')!==p)||null}}
+ else n=alle[0];if(!n)return;letztesWort=n;const r=n.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-60)n.scrollIntoView({block:'center',behavior:'smooth'});
+ gescrollt=Date.now()+9000;satzSpielen(n)}
 function neuHoeren(){const o=pop.dataset.o,w=(letztesWort&&o&&o.toLowerCase().includes(letztesWort.textContent.toLowerCase())&&letztesWort)||wortFuer(o);w?satzHoeren(w):hoeren(o)}   // 4.1 (G): grüner Ton
 function feld(o,a,wert){   // 4.0 (F) · 4.1 (F W): Eingabe in der Station – ↵ = übernehmen + Satz hören, ⇧↵ = nur das Wort, Feld bleibt offen · Esc = fertig
  if(pop.dataset.o!==o)oeffnen(o);pop.classList.remove('zu');
  const alt=pop.querySelector('.pop-feld');if(alt)alt.remove();const d=document.createElement('div');d.className='pop-z pop-feld';
- d.innerHTML='<b>'+(a==='i'?'Lautschrift (IPA)':'✎ Aussprache')+'</b><input autocomplete="off" spellcheck="false"><button class="ok">OK</button><small>'
+ d.dataset.o=o;d.dataset.a=a;d.dataset.start=wert;   // 4.1 (B)
+ d.innerHTML='<b>'+(a==='i'?'IPA ':'✎ ')+esc(o)+':</b><input autocomplete="off" spellcheck="false"><button class="ok">OK</button><small>'
   +(a==='i'?'ˈ Betonung davor · ə dumpfes e · ɛ offenes e · æ ä · ʃ sch · ç ich · x ach · ː lang – z. B. la ˈbambɛlɛ':'z. B. Scha-le · Pause: Wort. [pause] Wort')
   +' · ↵ Satz hören · ⇧↵ nur Wort · weiter ändern · Esc fertig</small>';
  document.getElementById('pop-wort').after(d);const i=d.querySelector('input');i.value=wert;i.focus();i.select();
@@ -842,7 +847,9 @@ function zu(){pop.classList.add('zu')}   // 4.1 (E): einklappen statt schliessen
 function platz(x,y){pop.style.right='auto';pop.style.left=Math.max(0,Math.min(x,innerWidth-pop.offsetWidth-8))+'px';pop.style.top=Math.max(0,Math.min(y,innerHeight-40))+'px'}
 if(popPos)platz(popPos.x,popPos.y);
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-function oeffnen(o,nr){popArgs=[o,nr];if(nr){try{localStorage.setItem('hp-wo',nr)}catch(e){}}   // 4.1 (S)
+function oeffnen(o,nr){const f0=pop.querySelector('.pop-feld');if(f0&&f0.dataset.o!==o){const v=f0.querySelector('input').value.trim();   // 4.1 (M): Feld wandert nicht mit –
+  f0.remove();if(v&&v!==f0.dataset.start){ent[f0.dataset.o]={a:f0.dataset.a,p:v};zeigen()}}                                         // Ungetipptes nicht verlieren: als Entscheid übernehmen
+ popArgs=[o,nr];if(nr){try{localStorage.setItem('hp-wo',nr)}catch(e){}}   // 4.1 (S)
  pop.dataset.o=o;pop.classList.remove('leer','zu');const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
  document.getElementById('pop-titel').innerHTML=SERVER?'<span class="wort" title="nur das Wort hören (mit Korrektur)">▶ '+esc(o)+'</span>':esc(o);
  document.getElementById('pop-ok').innerHTML=(SERVER?'<button class="neu-hoeren" onclick="neuHoeren()" title="so klingt es nach dem Schlusslauf: Satz frisch gesprochen mit allen Korrekturen (Taste s)">▶ neu</button>':'')   // 4.1 (G)
@@ -997,7 +1004,8 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e
  else if(e.key==='Enter'&&tr){e.preventDefault();passt(tr,true)}
  else if(e.key===' '){e.preventDefault();toggle()}   // 3.9.29 (A7): Leertaste = Pause/weiter
  else if(e.key==='e'&&tr){e.preventDefault();setzen(tr.dataset.o,'p')}
- else if(e.key==='s'&&(akt||letztesWort)){e.preventDefault();satzSpielen(akt?akt.querySelector('.w')||akt:letztesWort)}});
+ else if(e.key==='n'){e.preventDefault();naechsterSatz()}   // 4.1 (N): nächster Satz
+ else if(e.key==='s'&&(akt||letztesWort)){e.preventDefault();satzSpielen(letztesWort||akt.querySelector('.w')||akt)}});   // 4.1: s = der zuletzt gespielte Satz
 let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
 function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')].filter(m=>!erledigt(zeileVon(m)));   // 4.1 (W)
  if(!ms.length){const m=document.getElementById('meldung');
