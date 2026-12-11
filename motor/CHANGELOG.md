@@ -3,6 +3,15 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.0 (Dezember 2026) – Hörprüfung: das Popup als kleine Arbeitsstation
+- Popup verschiebbar: am Kopf ziehen, die Stelle bleibt für die nächsten Wörter (Doppelklick auf den Kopf = wieder beim Wort). ✕ oder Esc schliesst.
+- Knöpfe nach Zweck in Zeilen: ⏯ + Player · ✓ passt · → weiter · de fr es-MX en it · ✎ IPA (– Entscheid zurücknehmen rechts).
+- Der Player (Zeit, Regler, Ton) ist im Popup, solange es offen ist; die Knöpfe rechts (▶ ✓ →) verschwinden so lange.
+- ✓ passt, → weiter, ↵ und → im offenen Popup: das Popup wandert mit zur nächsten Stelle.
+- «de» = Standardsprache: das Wort sieht im Text wieder normal aus (nicht mehr durchgestrichen), solange ungespeichert nur der orange Rahmen.
+  Die Standardsprache steht als STANDARD = "de" oben in audio/fremd.py (Vorbereitung für Bücher in anderen Sprachen).
+- Klarere Hinweise auf den Knöpfen de und –. Cockpit/Mac: erster Buchstabe in der Eingabezeile mit ⌫ löschbar (pureWORLD).
+
 ## 3.9.37 (Dezember 2026) – Hörprüfung: wo bin ich? · «8ung» als ein Wort
 - Oben läuft beim Scrollen eine graue Zeile mit: Kapitel (K12), Titel, «Kapitel 12 / 40» und Balken; vor jedem Kapiteltitel ein kleines K-Schild.
 - Ziffern direkt vor Buchstaben gehören zum Wort («8ung», «4000er»): anklickbar als Ganzes, Aussprache-Regel z. B. «8ung = Achtung».

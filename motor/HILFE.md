@@ -1442,7 +1442,7 @@ englisches aber schon, und öffnet eine Prüfseite im Browser. Benachbarte Fremd
    (ohne: Scan nur nach Akzenten wie é, ñ).
 2. `hb` → `hu`. Oben die **Kandidaten**, darunter das ganze Buch, Fremdwörter farbig. Jedes Wort ist anklickbar,
    mehrere Wörter: mit der Maus markieren.
-3. Pro Wort: `de` (deutsch lassen, nie mehr vorschlagen) · `fr` · `es-MX` · `en` · `it` (in dieser Sprache sprechen) ·
+3. Pro Wort: `de` (Standard: deutsch lassen, nie mehr vorschlagen – im Text unmarkiert, 4.0) · `fr` · `es-MX` · `en` · `it` (in dieser Sprache sprechen) ·
    ✎ (eigene Aussprache) · `IPA` (Lautschrift, 3.9.37) · ▶ (Korrektur anhören) · – (Entscheid weg). Nach ✎ OK oder einer Sprache **spielt die Korrektur
    von selbst** (3.9.15) – klingt es noch nicht, einfach nochmals ✎. Im Popup steht der Entscheid («→ …»).
 4. **💾 speichern**: Solange etwas offen ist, steht unten rot «● 1 noch nicht gespeichert» und der Knopf ist gold;

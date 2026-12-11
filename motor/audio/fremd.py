@@ -30,6 +30,7 @@ SPRACHEN = {"fr": (("fr_CH", "fr_FR", "fr"), "französisch", "#2f6fb5"),
             "en": (("en_GB", "en_GB-ise", "en_GB-ize", "en_US", "en"), "englisch", "#2e8b57"),
             "es": (("es_ES", "es"), "spanisch", "#c0392b"),
             "it": (("it_IT", "it_CH", "it"), "italienisch", "#8e44ad")}
+STANDARD = "de"                                                 # 4.0 (S): Standardsprache des Buchs – bleibt im Text unmarkiert
 DEUTSCH = ("de_CH", "de_CH_frami", "de_DE", "de_DE_frami", "de_AT", "de")
 ORTE = ("/usr/share/hunspell", "/opt/local/share/hunspell", "/usr/share/myspell", "/usr/share/myspell/dicts", "/Library/Spelling",
         os.path.expanduser("~/Library/Spelling"))
@@ -365,7 +366,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server):
     return SEITE.replace("{{FARBEN}}", farben).replace("{{LEGENDE}}", legende).replace("{{HINWEIS}}", html.escape(hinweis)) \
         .replace("{{ZEILEN}}", zeilen or '<tr><td colspan="4">Keine neuen Kandidaten – im Text unten jedes Wort anklickbar.</td></tr>') \
         .replace("{{BUCH}}", buch).replace("{{BESTEHEND}}", bestehend).replace("{{DATEI}}", html.escape(os.path.basename(aussprache_datei()))) \
-        .replace("{{SERVER}}", "true" if server else "false").replace("{{ANZAHL}}", str(len(kand))) \
+        .replace("{{SERVER}}", "true" if server else "false").replace("{{STANDARD}}", STANDARD).replace("{{ANZAHL}}", str(len(kand))) \
         .replace("{{REGELN}}", regeln_js).replace("{{VORSCHLAG}}", vorschlag_js).replace("{{AB_ANZAHL}}", str(len(ab) + len(fremd_l))) \
         .replace("{{AB_ZEILEN}}", ab_zeilen or '<tr><td>Noch nichts abgehört oder alles passt – Menü hb → hk (abhören).</td></tr>')
 
@@ -617,7 +618,7 @@ table{border-collapse:collapse;width:100%} td{padding:3px 6px;border-bottom:1px 
 button{font:inherit;font-size:13px;padding:3px 8px;margin:1px;border:1px solid var(--line);border-radius:6px;background:var(--box);color:var(--fg);cursor:pointer}
 button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 .w{cursor:pointer;border-radius:3px} .w:hover{outline:1px dashed var(--gold)}
-.r{border-bottom:2px dotted #888} .d{opacity:.55;text-decoration:line-through dotted}
+.r{border-bottom:2px dotted #888}   /* 4.0 (D2): «deutsch lassen» = normal, ohne Markierung */
 .entschieden{outline:2px solid var(--gold);outline-offset:1px}
 {{FARBEN}}
 #pp{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:9;text-align:center;width:110px}
@@ -628,6 +629,13 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #pop button[data-a="okt"]{font-weight:bold} #pop .pop-pp{font-size:15px;min-width:38px} #pop b.wort{cursor:pointer} #pop b.wort:hover{color:var(--gold)}
 #pop{position:absolute;display:none;z-index:9;background:var(--box);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;padding:8px;max-width:360px}
 #pop b{display:block;margin-bottom:4px}
+#pop{width:380px;max-width:calc(100vw - 24px);box-sizing:border-box}   /* 4.0 (R P V X): Popup = kleine Arbeitsstation */
+#pop .pop-kopf{display:flex;align-items:center;gap:6px;cursor:move;margin:-8px -8px 6px;padding:6px 8px;border-bottom:1px solid var(--line);border-radius:8px 8px 0 0;background:#9991;user-select:none}
+#pop .pop-kopf b{margin:0;flex:1} #pop .pop-zu{border:none;background:none;font-size:15px;opacity:.6} #pop .pop-zu:hover{opacity:1}
+#pop .pop-z{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:6px} #pop .pop-z .rechts{margin-left:auto}
+#pop .pop-gross button{font-size:14px;padding:5px 12px;font-weight:bold}
+#pop #mit{flex:1;display:flex;align-items:center;gap:6px;min-width:0} #pop #mit audio{width:100%;height:30px;min-width:0}
+#pop #hoert{font-size:12px;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #leiste{position:fixed;left:0;right:0;bottom:0;background:var(--box);border-top:3px solid var(--gold);padding:8px 16px;box-shadow:0 -4px 12px #0003}
 #leiste pre{margin:4px 0;max-height:70px;overflow:auto;font-size:12px}
 tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{color:#b0302a;font-size:12px;font-weight:normal}
@@ -641,7 +649,7 @@ mark.ab.ziel{outline:3px solid var(--ab);outline-offset:2px} #pop .stelle{displa
 #sp.offen{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold} #zahl.offen{color:#b0302a;font-weight:bold} #zahl.gut{color:#2e7d32;font-weight:bold}
 #hoert.alt{color:#b0302a;font-weight:bold} #hoert.neu{color:#2e7d32;font-weight:bold}
 #leiste audio{height:30px;vertical-align:middle;width:min(420px,60vw)} #hoert{font-size:13px;opacity:.8}
-.w[data-e="p"],.w[data-e="i"]{background:#b98b2e44;border-bottom:3px solid var(--gold)} .w[data-e="d"]{text-decoration:line-through;opacity:.6}
+.w[data-e="p"],.w[data-e="i"]{background:#b98b2e44;border-bottom:3px solid var(--gold)}
 .w[data-e="l"]{text-decoration:line-through #c0392b 2px} .w[data-e="es-MX"]{background:#c0392b55;border-bottom:3px solid #c0392b} .b-de{border-color:#777;color:#555}
 .w.gespeichert{outline:2px solid #2e7d32;outline-offset:1px;border-radius:3px}   /* 3.9.33 (G2): gespeichert, wartet auf Ton */
 .w.entschieden{outline:2px solid #e67e22;outline-offset:1px;border-radius:3px}  /* 3.9.33 (O): noch nicht gespeichert */
@@ -669,7 +677,7 @@ button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 <small title="Tastatur">Klick auf ein Wort = ab hier bis Satzende · ␣ Pause/weiter · s Satz nochmals · → weiter · ↵ passt · e ✎</small></div>
 <h1>Hörprüfung</h1>
 <small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → hw</b>, die guten nach «KLINGEN GUT» schieben.
-Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="w d">deutsch lassen</span></small>
+Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <div class="hinweis">{{HINWEIS}}</div>
 <h2>Liste ({{AB_ANZAHL}})</h2>
 <small><span class="ab-art ab-anders">anders</span> · <span class="ab-art ab-fehlt">fehlt</span> · <span class="ab-art ab-unsicher">unsicher</span> · <span class="ab-art ab-pause">Pause?</span> · <span class="ab-art ab-fremd">fremd</span> (Fremdwort-Scan) · <span class="lg-o">orange</span> = noch speichern · <span class="lg-g">grün</span> = gespeichert, kommt beim Schlusslauf (hb → 4) in den Ton – im Text gleich gefärbt · ▶ springt hin · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md</small>
@@ -687,13 +695,14 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span> · <span class="
 <span id="meldung"></span><pre id="zeilen"></pre>
 <div id="mit" style="display:none"><audio id="spieler" controls preload="none"></audio> <span id="hoert"></span></div></div>
 <script>
-const SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={};
+const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={};
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:a==='i'?o+' = {ipa: '+p+'|'+o+'}':o+' = {'+a+': '+o+'}'}   // 3.9.37 (L): i = Lautschrift
-function knoepfe(o,regel){const k='<button class="b-de" data-a="d" title="deutsch lassen (nie mehr vorschlagen)">de</button>'   // 3.9.37: de fr es-MX en it
- +[['fr','fr'],['es-MX','es'],['en','en'],['it','it']].map(([l,c])=>`<button class="b-${c}" data-a="${l}" title="${l==='es-MX'?'spanisch (Lateinamerika)':l}">${l}</button>`).join('')
- +'<button data-a="p" title="eigene Aussprache">✎</button><button data-a="i" title="Lautschrift (IPA): Laut für Laut, z. B. la ˈbambɛlɛ">IPA</button>'
- +(regel?'<button data-a="l" title="Regel aus der Aussprache-Liste löschen">🗑</button>':'')+'<button data-a="x" title="Entscheid entfernen">–</button>';
- return k}
+function sprachKn(){return `<button class="b-de" data-a="d" title="Standard (${STD}) – so lassen, nicht mehr vorschlagen">${STD}</button>`   // 4.0 (S T)
+ +[['fr','fr'],['es-MX','es'],['en','en'],['it','it']].filter(([l])=>l!==STD).map(([l,c])=>`<button class="b-${c}" data-a="${l}" title="${l==='es-MX'?'spanisch (Lateinamerika)':l}">${l}</button>`).join('')}
+function selberKn(regel){return '<button data-a="p" title="eigene Aussprache">✎</button><button data-a="i" title="Lautschrift (IPA): Laut für Laut, z. B. la ˈbambɛlɛ">IPA</button>'
+ +(regel?'<button data-a="l" title="Regel aus der Aussprache-Liste löschen">🗑</button>':'')}
+const zurueckKn='<button data-a="x" title="Entscheid zurücknehmen – das Wort kann wieder vorgeschlagen werden">–</button>';
+function knoepfe(o,regel){return sprachKn()+selberKn(regel)+zurueckKn}
 document.querySelectorAll('#kand tr[data-o], #ab tr[data-o], li[data-regel]').forEach(tr=>{const k_=tr.querySelector('.knoepfe');if(k_)k_.innerHTML=knoepfe(tr.dataset.o,!!tr.dataset.regel)});
 function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');
  const p=prompt('Aussprache für «'+o+'» (z. B. Scha-le · Pause: Wort. [pause] Wort):',ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);if(!p)return;ent[o]={a,p}}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
@@ -719,18 +728,34 @@ async function hoeren(o){const e=ent[o],m=document.getElementById('meldung');m.t
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const o=b.closest('[data-o]').dataset.o;
  if(b.dataset.a==='ok'){passt(b.closest('tr'));return}
  if(b.dataset.a==='satz'){satzHoeren(letztesWort);return}
- if(b.dataset.a==='okt'){pop.style.display='none';const tr=document.querySelector('#ab tr[data-nr="'+b.dataset.nr+'"]');if(tr)passt(tr,true);return}
+ if(b.dataset.a==='okt'){const tr=document.querySelector('#ab tr[data-nr="'+b.dataset.nr+'"]');if(tr)passt(tr,true);return}
  if(b.dataset.a==='h')hoeren(o);else{setzen(o,b.dataset.a);if(b.closest('#pop')&&popArgs)oeffnen(...popArgs)}});   // 3.9.35: Popup bleibt offen
 const pop=document.getElementById('pop');
-pop.addEventListener('click',e=>{if(e.target.closest('b.wort'))hoeren(pop.dataset.o)});   // 3.9.29 (K1): Wort oben = nur das Wort
+pop.addEventListener('click',e=>{if(e.target.closest('b.wort')&&Date.now()-popGezogen>300)hoeren(pop.dataset.o)});   // 3.9.29 (K1): Wort oben = nur das Wort
 let popArgs=null;
 let buchText=null;function stellen(o){   // 3.9.37 (N): wie viele Stellen eine Regel trifft
  buchText=buchText||document.querySelector('.buch').textContent;
  const n=(buchText.match(new RegExp('(^|[^\\p{L}\\p{N}])'+o.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','giu'))||[]).length;
  return n>1?'gilt für alle '+n+' Stellen im Buch':n===1?'gilt für 1 Stelle im Buch':'kommt im Buch nicht vor'}
-function oeffnen(o,x,y,nr){popArgs=[o,x,y,nr];pop.dataset.o=o;const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
- pop.innerHTML=(SERVER?'<b class="wort" title="nur das Wort hören (mit Korrektur)">▶ ':'<b>')+o.replace(/</g,'&lt;')+'</b>'+(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small><br>':'')+knoepfe(o,!!REGELN[o])+' <button class="pop-pp" onclick="toggle()" title="Pause / weiter (Leertaste)">⏯</button>'+(tr&&SERVER?' <button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle">✓ passt</button>':'')
- +(SERVER&&Object.keys(ent).length?'<br><button class="pop-sp" onclick="speichern()" title="alle Änderungen in die Wortliste – in den Ton kommen sie beim Schlusslauf (hb → 4)">💾 '+Object.keys(ent).length+(Object.keys(ent).length===1?' Änderung':' Änderungen')+' speichern</button>':'');/* 3.9.35 */pop.style.left=Math.min(x,innerWidth-370)+'px';pop.style.top=(y+14)+'px';pop.style.display='block'}
+const mit=document.getElementById('mit'),leiste=document.getElementById('leiste'),ppBox=document.getElementById('pp');   // 4.0 (P H V)
+let popPos=null,popGezogen=0;try{popPos=JSON.parse(localStorage.getItem('hp-pop'))}catch(e){}
+function zu(){pop.style.display='none';leiste.appendChild(mit);ppBox.style.display=''}   // Player zurück in die Leiste, Knöpfe rechts wieder da
+function platz(x,y){pop.style.position='fixed';pop.style.left=Math.max(0,Math.min(x,innerWidth-pop.offsetWidth-8))+'px';pop.style.top=Math.max(0,Math.min(y,innerHeight-80))+'px'}
+function oeffnen(o,x,y,nr,fest){popArgs=[o,x,y,nr,fest];pop.dataset.o=o;const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');leiste.appendChild(mit);const n=Object.keys(ent).length;
+ pop.innerHTML='<div class="pop-kopf" title="ziehen = verschieben · Doppelklick = wieder beim Wort">'+(SERVER?'<b class="wort" title="nur das Wort hören (mit Korrektur)">▶ ':'<b>')+o.replace(/</g,'&lt;')+'</b><button class="pop-zu" onclick="zu()" title="schliessen (Esc)">✕</button></div>'
+ +(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<small style="color:var(--gold)"> → '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+'</small><br>':'')+(REGELN[o]?'<small>'+REGELN[o].replace(/</g,'&lt;')+'</small><br>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small><br>':'')
+ +'<div class="pop-z"><button class="pop-pp" onclick="toggle()" title="Pause / weiter (Leertaste)">⏯</button><span id="pop-mit"></span></div>'
+ +'<div class="pop-z pop-gross">'+(tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="passt – nicht mehr zeigen, weiter zur nächsten Stelle (↵)">✓ passt</button>':'')+'<button onclick="naechste()" title="nächste Stelle (→)">→ weiter</button></div>'
+ +'<div class="pop-z">'+sprachKn()+'</div><div class="pop-z">'+selberKn(!!REGELN[o])+'<span class="rechts">'+zurueckKn+'</span></div>'
+ +(SERVER&&n?'<div class="pop-z"><button class="pop-sp" onclick="speichern()" title="alle Änderungen in die Wortliste – in den Ton kommen sie beim Schlusslauf (hb → 4)">💾 '+n+(n===1?' Änderung':' Änderungen')+' speichern</button></div>':'');
+ document.getElementById('pop-mit').replaceWith(mit);ppBox.style.display='none';pop.style.display='block';
+ if(popPos)platz(popPos.x,popPos.y);else if(fest)platz(fest.x,fest.y);else{pop.style.position='absolute';pop.style.left=Math.min(x,innerWidth-390)+'px';pop.style.top=(y+14)+'px'}}
+pop.addEventListener('mousedown',e=>{if(!e.target.closest('.pop-kopf')||e.target.closest('button'))return;e.preventDefault();   // 4.0 (V): am Kopf ziehen
+ const r=pop.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,x0=e.clientX,y0=e.clientY;let zieh=false;
+ const mv=ev=>{if(!zieh&&Math.abs(ev.clientX-x0)+Math.abs(ev.clientY-y0)<4)return;zieh=true;popPos={x:ev.clientX-dx,y:ev.clientY-dy};platz(popPos.x,popPos.y)};
+ const up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up);if(zieh){popGezogen=Date.now();try{localStorage.setItem('hp-pop',JSON.stringify(popPos))}catch(x){}}};
+ addEventListener('mousemove',mv);addEventListener('mouseup',up)});
+pop.addEventListener('dblclick',e=>{if(!e.target.closest('.pop-kopf')||e.target.closest('button,b.wort'))return;popPos=null;try{localStorage.removeItem('hp-pop')}catch(x){}if(popArgs)oeffnen(...popArgs)});
 document.querySelector('.buch').addEventListener('mouseup',e=>{if(e.detail>1)return;const s=getSelection().toString().trim().replace(/\s+/g,' ');
  if(s&&s.includes(' ')){oeffnen(s,e.pageX,e.pageY);return}const w=e.target.closest('.w'),mk=e.target.closest('mark.ab:not(.weg)');letztesWort=w;
  if(w){oeffnen(w.dataset.regel||w.textContent,e.pageX,e.pageY,mk&&mk.dataset.nr);if(mk)akt=mk;satzSpielen(w)}});   // 3.9.29 (K1): Klick = Satz + Popup
@@ -856,26 +881,27 @@ document.querySelectorAll('#oben button.s').forEach(b=>b.onclick=()=>{spr=spr===
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
  const tr=akt&&document.querySelector('#ab tr[data-nr="'+akt.dataset.nr+'"]');
  if(e.key==='ArrowRight'||(e.key==='Enter'&&!tr)){e.preventDefault();naechste()}
- else if(e.key==='Enter'&&tr){e.preventDefault();pop.style.display='none';passt(tr,true)}
+ else if(e.key==='Enter'&&tr){e.preventDefault();passt(tr,true)}
  else if(e.key===' '){e.preventDefault();toggle()}   // 3.9.29 (A7): Leertaste = Pause/weiter
  else if(e.key==='e'&&tr){e.preventDefault();setzen(tr.dataset.o,'p')}
  else if(e.key==='s'&&(akt||letztesWort)){e.preventDefault();satzSpielen(akt?akt.querySelector('.w')||akt:letztesWort)}});
 function ppPasst(){const tr=akt&&document.querySelector('#ab tr[data-nr="'+akt.dataset.nr+'"]');   // 3.9.37 (P): Knopf rechts = ↵
- if(tr){pop.style.display='none';passt(tr,true)}else naechste()}
+ if(tr){zu();passt(tr,true)}else naechste()}
 let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
 function naechste(){const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')];
  if(!ms.length){document.getElementById('offen').textContent='✓ keine Stelle mehr im Filter';return}
  const key=x=>x.dataset.nr+'|'+(x.dataset.j||''),m=(akt&&ms.find(x=>key(x)!==key(akt)&&(akt.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)))||ms[0];
  document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));akt=m;
  m.classList.add('ziel');m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;   // 3.9.21: ~15 s ruhig
+ if(pop.style.display==='block'){const w=m.querySelector('.w')||m,rc=m.getBoundingClientRect();letztesWort=w;oeffnen(w.dataset.regel||w.textContent,0,0,m.dataset.nr,{x:rc.left,y:innerHeight/2+24})}   // 4.0 (W): Popup wandert mit
  if(m.dataset.art==='fremd'){abWort(m.querySelector('.w')||m);return}
  const b=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"] button.ab-play');if(!b)return;
  const k=document.querySelector('button.play[data-kap="'+CSS.escape(b.dataset.kap)+'"]'),t=+b.dataset.t;   // 3.9.25: läuft der Ton schon
  if(k&&!sp.paused&&!istNeu&&sp.dataset.k===k.dataset.src&&t>sp.currentTime-1&&t<sp.currentTime+25)return;      // und die Stelle kommt gleich: weiterlaufen
  b.click()}
 filtern();
-document.addEventListener('mousedown',e=>{if(!e.target.closest('#pop')&&!e.target.closest('.buch'))pop.style.display='none'});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.style.display='none'});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#pop')&&!e.target.closest('.buch')&&pop.style.display==='block')zu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')zu()});
 function kopieren(){const t=document.getElementById('zeilen').textContent;if(!t)return;const ok=()=>document.getElementById('meldung').textContent=' ✓ kopiert – in die Aussprache-Liste unter «KLINGEN FALSCH» einfügen (gleiche Wörter dort vorher löschen)';
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok);else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}}
 async function speichern(){const eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));
