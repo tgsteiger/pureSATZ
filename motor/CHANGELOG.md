@@ -16,6 +16,7 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - Aufgeräumt: sprachen() / [pause] / Trennpause nur noch in textvor.py (Kapitel und Proben gleich) · fremd.py: ein Azure-Helfer
   für Wort/Satz, ein Starter fürs Vertonen im Hintergrund · CSS der Station in einer Regel · Mac: Proben zeigen afplay statt mpv.
 - Läuft schon eine Hörprüfung (Port 8766 belegt): Frage «Alte beenden und neu starten? [J/n]» statt Fehler · Kopfzeile «hb Hörprüfung» statt «hb fremd server».
+- ✎/IPA ausprobieren: ↵ = übernehmen + Satz hören, ⇧↵ = nur das Wort, das Feld bleibt offen zum Weiterändern, Esc = fertig.
 - → weiter: zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
 - Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
 

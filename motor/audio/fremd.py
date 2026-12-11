@@ -759,23 +759,25 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={};
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:a==='i'?o+' = {ipa: '+p+'|'+o+'}':o+' = {'+a+': '+o+'}'}   // 3.9.37 (L): i = Lautschrift
 function sprachKn(){return `<button class="b-de" data-a="d" title="Standard (${STD}) – so lassen, nicht mehr vorschlagen">${STD}</button>`   // 4.0 (S T)
- +[['fr','fr'],['es-MX','es'],['en','en'],['it','it']].filter(([l])=>l!==STD).map(([l,c])=>`<button class="b-${c}" data-a="${l}" title="${l==='es-MX'?'spanisch (Lateinamerika)':l}">${l}</button>`).join('')}
+ +[['fr','fr'],['en','en'],['es-MX','es'],['it','it']].filter(([l])=>l!==STD).map(([l,c])=>`<button class="b-${c}" data-a="${l}" title="${l==='es-MX'?'spanisch (Lateinamerika)':l}">${l}</button>`).join('')}
 function selberKn(regel){return '<button data-a="p" title="eigene Aussprache">✎</button><button data-a="i" title="Lautschrift (IPA): Laut für Laut, z. B. la ˈbambɛlɛ">IPA</button>'
  +(regel?'<button data-a="l" title="Regel aus der Aussprache-Liste löschen">🗑</button>':'')}
 const zurueckKn='<button data-a="x" title="Entscheid zurücknehmen – das Wort kann wieder vorgeschlagen werden">–</button>';
 async function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');   // 4.0 (F): Textfeld im Popup statt prompt()
- const p=await feld(o,a,ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);if(!p)return;ent[o]={a,p}}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
- const p=await feld(o,a,ent[o]&&ent[o].a==='i'?ent[o].p:m?m[1].trim():o.toLowerCase());if(!p)return;ent[o]={a,p}}else ent[o]={a};zeigen();
+ feld(o,a,ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);return}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
+ feld(o,a,ent[o]&&ent[o].a==='i'?ent[o].p:m?m[1].trim():o.toLowerCase());return}else ent[o]={a};zeigen();
  if(pop.dataset.o===o&&popArgs)oeffnen(...popArgs);if(SERVER&&'p i fr en es es-MX it'.split(' ').includes(a)){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}}   // 3.9.29 (V2)
-function feld(o,a,wert){return new Promise(fertig=>{   // 4.0 (F): Eingabe im Popup – ↵ OK · Esc zurück
+function feld(o,a,wert){   // 4.0 (F) · 4.1 (F W): Eingabe in der Station – ↵ = übernehmen + Satz hören, ⇧↵ = nur das Wort, Feld bleibt offen · Esc = fertig
  if(pop.dataset.o!==o)oeffnen(o);pop.classList.remove('zu');
  const alt=pop.querySelector('.pop-feld');if(alt)alt.remove();const d=document.createElement('div');d.className='pop-z pop-feld';
  d.innerHTML='<b>'+(a==='i'?'Lautschrift (IPA)':'✎ Aussprache')+'</b><input autocomplete="off" spellcheck="false"><button class="ok">OK</button><small>'
-  +(a==='i'?'ˈ Betonung davor · ə dumpfes e · ɛ offenes e · æ ä · ʃ sch · ç ich · x ach · ː lang – z. B. la ˈbambɛlɛ':'z. B. Scha-le · Pause: Wort. [pause] Wort')+' · ↵ OK · Esc zurück</small>';
+  +(a==='i'?'ˈ Betonung davor · ə dumpfes e · ɛ offenes e · æ ä · ʃ sch · ç ich · x ach · ː lang – z. B. la ˈbambɛlɛ':'z. B. Scha-le · Pause: Wort. [pause] Wort')
+  +' · ↵ Satz hören · ⇧↵ nur Wort · weiter ändern · Esc fertig</small>';
  document.getElementById('pop-wort').after(d);const i=d.querySelector('input');i.value=wert;i.focus();i.select();
- const ende=v=>{d.remove();fertig(v)};
- i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();ende(i.value.trim())}else if(e.key==='Escape'){e.preventDefault();ende(null)}});
- d.querySelector('.ok').onclick=()=>ende(i.value.trim())})}
+ const nimm=nurWort=>{const p=i.value.trim();if(!p)return;ent[o]={a,p};zeigen();if(popArgs&&pop.dataset.o===o)oeffnen(...popArgs);   // Feld bleibt (liegt neben pop-wort)
+  if(SERVER){const w=!nurWort&&wortFuer(o);w?satzHoeren(w):hoeren(o)}i.focus()};
+ i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();nimm(e.shiftKey)}else if(e.key==='Escape'){e.preventDefault();d.remove()}});
+ d.querySelector('.ok').onclick=()=>nimm(false)}
 function wortFuer(o){const passt=x=>x&&o.toLowerCase().includes(x.textContent.toLowerCase());if(passt(letztesWort))return letztesWort;
  const a=akt&&(akt.querySelector('.w')||akt);if(passt(a))return a;const f=o.split(/\s+/)[0].toLowerCase();
  return [...document.querySelectorAll('.buch .w')].find(x=>x.textContent.toLowerCase()===f)||null}

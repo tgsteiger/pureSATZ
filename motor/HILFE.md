@@ -1411,7 +1411,7 @@ Regeln:
   (`L eins. {ipa: …}`, Leerzeile dazwischen). In der Hörprüfung ganz unten unter **Proben**: ▶ = anhören wie im Kapitel,
   **✓ nehmen** = Variante als Regel übernehmen, dann 💾 speichern (ab 4.1). Ohne Browser: `sh hb.sh probe probe-namen.txt`.
 - **Die Station (ab 4.1):** In der Hörprüfung steht oben rechts ein kleines Fenster mit allem: Player, ✓ passt, → weiter,
-  Sprachen, ✎/IPA und 💾. Die Liste oben ist die Übersicht: Klick auf eine Zeile = hin + Station. Am Kopf ziehen = verschieben (der Platz bleibt), ▁ / Esc / q = einklappen, Klick auf den Kopf = auf.
+  Sprachen, ✎/IPA und 💾. ✎/IPA: tippen, ↵ = Satz hören, ⇧↵ = nur das Wort, weiter ändern, Esc = fertig, dann 💾. Die Liste oben ist die Übersicht: Klick auf eine Zeile = hin + Station. Am Kopf ziehen = verschieben (der Platz bleibt), ▁ / Esc / q = einklappen, Klick auf den Kopf = auf.
 - **Ein Kapitel gleich neu hören (ab 4.1):** in der Hörprüfung beim Kapitel **🔊 neu sprechen** – speichert zuerst
   Ungespeichertes, spricht das Kapitel neu (nur F0, gratis) und spielt es danach ab.
 - **Ganze Zeile als Regel** (z. B. Liedtitel): die Zeile wie im Buch links, rechts so, wie sie klingen soll:
