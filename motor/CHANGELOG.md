@@ -32,6 +32,8 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - Station: «↶ zurück» steht beim Entscheid (statt «–» unten), «🗑 Regel löschen» bei der gespeicherten Regel; Sprachen + IPA in einer Reihe.
 - ✎/IPA-Feld: OK gold «↵ OK» = Neues zum Übernehmen, grau «✓» = schon übernommen · gleich wie die gespeicherte Regel = kein neuer Entscheid, nur hören
   · Sprache/↶/🗑 schliessen ein offenes Feld · Entscheid zeigt «(ersetzt die Regel unten)».
+- Eigener Text + Sprache: ✎ offen, dann en/fr/… klicken → «{en: Pure Race}» (de = wieder ohne); nach Sprache beginnt ✎ mit «{en: Wort}».
+  Fix: nach ↵ im Feld zeigte die Station den neuen Entscheid nicht (Code durch Kommentar verschluckt).
 - → weiter: zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
 - Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
 

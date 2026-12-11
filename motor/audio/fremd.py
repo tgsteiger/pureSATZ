@@ -785,9 +785,13 @@ function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a=
 function sprachKn(){return `<button class="b-de" data-a="d" title="Standard (${STD}) – so lassen, nicht mehr vorschlagen">${STD}</button>`   // 4.0 (S T)
  +[['fr','fr'],['en','en'],['es-MX','es'],['it','it']].filter(([l])=>l!==STD).map(([l,c])=>`<button class="b-${c}" data-a="${l}" title="${l==='es-MX'?'spanisch (Lateinamerika)':l}">${l}</button>`).join('')}
 function selberKn(){return '<button data-a="i" title="Lautschrift (IPA): Laut für Laut, z. B. la ˈbambɛlɛ">IPA</button>'}   // 4.1 (Z): 🗑 und ↶ stehen jetzt bei Regel bzw. Entscheid
-async function setzen(o,a){if(a!=='p'&&a!=='i'){const f=pop.querySelector('.pop-feld');if(f&&f.dataset.o===o)f.remove()}   // 4.1: anderer Entscheid (Sprache, ↶, 🗑) schliesst das Feld – kein veralteter Text
+async function setzen(o,a){const f=pop.querySelector('.pop-feld');
+ if(f&&f.dataset.o===o&&f.dataset.a==='p'&&'d fr en es-MX it'.split(' ').includes(a)){const i=f.querySelector('input');   // 4.1: ✎ offen + Sprache = eigener Text IN dieser Sprache
+  const innen=i.value.trim().replace(/^\{[a-z]{2}(?:-[A-Z]{2})?:\s*(.*?)\s*\}$/,'$1')||o;i.value=a==='d'?innen:'{'+a+': '+innen+'}';f.querySelector('.ok').click();return}   // de = Sprache wieder weg
+ if(a!=='p'&&a!=='i'&&f&&f.dataset.o===o)f.remove();   // 4.1: anderer Entscheid (↶, 🗑, Sprache ohne Feld) schliesst das Feld   // 4.1: anderer Entscheid (Sprache, ↶, 🗑) schliesst das Feld – kein veralteter Text
  if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');   // 4.0 (F): Textfeld im Popup statt prompt()
- feld(o,a,ent[o]&&ent[o].a==='p'?ent[o].p:alt||VORSCHLAG[o]||o);return}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
+ const spr_=ent[o]&&'fr en es-MX it'.split(' ').includes(ent[o].a);   // 4.1: Sprache gewählt → ✎ beginnt mit {en: Wort}
+ feld(o,a,ent[o]&&ent[o].a==='p'?ent[o].p:spr_?'{'+ent[o].a+': '+o+'}':alt||VORSCHLAG[o]||o);return}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
  feld(o,a,ent[o]&&ent[o].a==='i'?ent[o].p:m?m[1].trim():o.toLowerCase());return}else ent[o]={a};zeigen();
  if(pop.dataset.o===o&&popArgs)oeffnen(...popArgs);if(SERVER&&'p i fr en es es-MX it'.split(' ').includes(a)){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}}   // 3.9.29 (V2)
 function naechsterSatz(){let w=letztesWort||(akt&&(akt.querySelector('.w')||akt));const alle=[...document.querySelectorAll('.buch .w')];   // 4.1 (S)
@@ -800,14 +804,14 @@ function feld(o,a,wert){   // 4.0 (F) · 4.1 (F W): Eingabe in der Station – �
  const alt=pop.querySelector('.pop-feld');if(alt)alt.remove();const d=document.createElement('div');d.className='pop-z pop-feld';
  d.dataset.o=o;d.dataset.a=a;d.dataset.start=wert;   // 4.1 (B)
  d.innerHTML='<b>'+(a==='i'?'IPA ':'✎ ')+esc(o)+':</b><input autocomplete="off" spellcheck="false"><button class="ok">OK</button><small>'
-  +(a==='i'?'ˈ Betonung davor · ə dumpfes e · ɛ offenes e · æ ä · ʃ sch · ç ich · x ach · ː lang – z. B. la ˈbambɛlɛ':'z. B. Scha-le · Pause: Wort. [pause] Wort')
+  +(a==='i'?'ˈ Betonung davor · ə dumpfes e · ɛ offenes e · æ ä · ʃ sch · ç ich · x ach · ː lang – z. B. la ˈbambɛlɛ':'z. B. Scha-le · Pause: Wort. [pause] Wort · Sprache dazu: en/fr … klicken')
   +' · ↵ Satz hören · ⇧↵ nur Wort · weiter ändern · Esc fertig</small>';
  document.getElementById('pop-wort').after(d);const i=d.querySelector('input');i.value=wert;i.focus();i.select();
  const gespeichert=a==='p'?(REGELN[o]||'').split(' = ').slice(1).join(' = '):(((REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/)||[])[1]||'').trim();   // 4.1: Text der gespeicherten Regel
  const ok=d.querySelector('.ok'),stand=()=>{const neu=i.value.trim()!==(ent[o]&&ent[o].a===a?ent[o].p:ent[o]?'\u0000':gespeichert||'\u0000');   // 4.1 (K): OK gold = Neues zum Übernehmen · grau ✓ = schon übernommen
   ok.classList.toggle('offen',neu);ok.textContent=neu?'↵ OK':'✓';ok.title=neu?'übernehmen und Satz hören (↵)':'schon übernommen – nochmals hören (↵)';i.classList.toggle('offen',neu)};
  i.addEventListener('input',stand);stand();
- const nimm=nurWort=>{const p=i.value.trim();if(!p)return;if(p===gespeichert)delete ent[o];else ent[o]={a,p};zeigen();   // 4.1: gleich wie gespeichert = kein neuer Entscheid, nur hörenif(popArgs&&pop.dataset.o===o)oeffnen(...popArgs);   // Feld bleibt (liegt neben pop-wort)
+ const nimm=nurWort=>{const p=i.value.trim();if(!p)return;if(p===gespeichert)delete ent[o];else ent[o]={a,p};zeigen();if(popArgs&&pop.dataset.o===o)oeffnen(...popArgs);   // gleich wie gespeichert = kein neuer Entscheid, nur hören · Feld bleibt (liegt neben pop-wort)
   stand();if(SERVER){const w=!nurWort&&wortFuer(o);w?satzHoeren(w):hoeren(o)}i.focus()};
  i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();nimm(e.shiftKey)}else if(e.key==='Escape'){e.preventDefault();d.remove()}});
  ok.onclick=()=>nimm(false)}
@@ -862,7 +866,7 @@ function oeffnen(o,nr){const f0=pop.querySelector('.pop-feld');if(f0&&f0.dataset
   +'<button data-a="p" title="eigene Aussprache schreiben (Taste e)">✎</button>'   // 4.1 (O): ✎ oben zwischen neu und passt
   +(tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="der neue Ton passt – Stelle erledigt, weiter zur nächsten (↵)">✓ passt</button>':'');
  document.getElementById('pop-kn').innerHTML='<div class="pop-z">'+sprachKn()+selberKn()+'</div>';   // 4.1 (Z): Sprachen + IPA in einer Reihe
- pop.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('an',!!ent[o]&&ent[o].a===b.dataset.a));   // gewählter Entscheid leuchtet
+ pop.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('an',!!ent[o]&&(ent[o].a===b.dataset.a||(ent[o].a==='p'&&ent[o].p.startsWith('{'+b.dataset.a+':')))));   // {en: eigener Text} → en leuchtet   // gewählter Entscheid leuchtet
  document.querySelectorAll('#ab tr.aktiv').forEach(x=>x.classList.remove('aktiv'));const tz=tr&&((gruppe[tr.dataset.g]||[tr])[0]);if(tz)tz.classList.add('aktiv');   // 4.1 (H): Zeile der Stelle
  document.getElementById('pop-wort').innerHTML=(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<div class="pop-zeile"><small style="color:var(--gold)">→ '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+(REGELN[o]&&ent[o].a!=='l'?' (ersetzt die Regel unten)':'')+'</small><button class="klein" data-a="x" title="diesen Entscheid zurücknehmen (noch nicht gespeichert)">↶ zurück</button></div>':'')   // 4.1 (Z)
   +(REGELN[o]?'<div class="pop-zeile"><small>'+REGELN[o].replace(/</g,'&lt;')+'</small>'+(ent[o]&&ent[o].a==='l'?'':'<button class="klein" data-a="l" title="diese gespeicherte Regel aus der Wortliste löschen (wirkt nach 💾, mit ↶ zurücknehmbar)">🗑 Regel löschen</button>')+'</div>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small>':'')}
