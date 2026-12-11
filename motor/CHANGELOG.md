@@ -27,6 +27,7 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - Fix: zwei Tabs der Hörprüfung offen, einen geschlossen → Server ging aus («Failed to fetch»). Jetzt Puls alle 3 s; Meldung sagt klar «Server aus – Menü 3».
 - «⏭ Satz» / Taste n = nächsten Satz abspielen · ✎-Feld zeigt das Wort («✎ Dancefloor:») und wandert nicht mit – beim Wortwechsel wird Getipptes
   automatisch als Entscheid übernommen (orange, mit – zurücknehmbar).
+- Station: obere Reihe ▶ neu · ✎ · ✓ passt · → weiter · ⏭ Satz (✎ und Taste e für jedes gewählte Wort), Einklapp-Dreieck grösser.
 - → weiter: zeigt das Wort der Stelle, nicht das erste Wort der Markierung («viele» statt «ass»).
 - Leben123: audio/probe-berner.txt (Bärner, Bärndütsch, Muri-Gümligen, Gsteiger, Schweibenalp, Aare, Burgdorf).
 

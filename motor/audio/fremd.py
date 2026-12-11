@@ -707,7 +707,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
  background:var(--box);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;padding:8px}   /* 4.1 (S): Station, immer offen */
 #pop b{display:block;margin-bottom:4px}
 #pop .pop-kopf{display:flex;align-items:center;gap:6px;cursor:move;margin:-8px -8px 6px;padding:6px 8px;border-bottom:1px solid var(--line);border-radius:8px 8px 0 0;background:#9991;user-select:none}
-#pop .pop-kopf b{margin:0;flex:1} #pop .pop-zu{border:none;background:none;font-size:15px;opacity:.6} #pop .pop-zu:hover{opacity:1}
+#pop .pop-kopf b{margin:0;flex:1} #pop .pop-zu{border:none;background:none;font-size:26px;line-height:1;padding:0 6px;opacity:.7} #pop .pop-zu:hover{opacity:1}
 #pop .pop-z{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:6px} #pop .pop-z .rechts{margin-left:auto}
 #pop .pop-gross button{font-size:14px;padding:5px 12px;font-weight:bold}
 #pop #mit{flex:1;display:flex;align-items:center;gap:6px;min-width:0} #pop #mit audio{width:100%;height:30px;min-width:0}
@@ -781,7 +781,7 @@ const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHL
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:a==='i'?o+' = {ipa: '+p+'|'+o+'}':o+' = {'+a+': '+o+'}'}   // 3.9.37 (L): i = Lautschrift
 function sprachKn(){return `<button class="b-de" data-a="d" title="Standard (${STD}) – so lassen, nicht mehr vorschlagen">${STD}</button>`   // 4.0 (S T)
  +[['fr','fr'],['en','en'],['es-MX','es'],['it','it']].filter(([l])=>l!==STD).map(([l,c])=>`<button class="b-${c}" data-a="${l}" title="${l==='es-MX'?'spanisch (Lateinamerika)':l}">${l}</button>`).join('')}
-function selberKn(regel){return '<button data-a="p" title="eigene Aussprache">✎</button><button data-a="i" title="Lautschrift (IPA): Laut für Laut, z. B. la ˈbambɛlɛ">IPA</button>'
+function selberKn(regel){return '<button data-a="i" title="Lautschrift (IPA): Laut für Laut, z. B. la ˈbambɛlɛ">IPA</button>'
  +(regel?'<button data-a="l" title="Regel aus der Aussprache-Liste löschen">🗑</button>':'')}
 const zurueckKn='<button data-a="x" title="Entscheid zurücknehmen – das Wort kann wieder vorgeschlagen werden">–</button>';
 async function setzen(o,a){if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');   // 4.0 (F): Textfeld im Popup statt prompt()
@@ -853,6 +853,7 @@ function oeffnen(o,nr){const f0=pop.querySelector('.pop-feld');if(f0&&f0.dataset
  pop.dataset.o=o;pop.classList.remove('leer','zu');const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
  document.getElementById('pop-titel').innerHTML=SERVER?'<span class="wort" title="nur das Wort hören (mit Korrektur)">▶ '+esc(o)+'</span>':esc(o);
  document.getElementById('pop-ok').innerHTML=(SERVER?'<button class="neu-hoeren" onclick="neuHoeren()" title="so klingt es nach dem Schlusslauf: Satz frisch gesprochen mit allen Korrekturen (Taste s)">▶ neu</button>':'')   // 4.1 (G)
+  +'<button data-a="p" title="eigene Aussprache schreiben (Taste e)">✎</button>'   // 4.1 (O): ✎ oben zwischen neu und passt
   +(tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="der neue Ton passt – Stelle erledigt, weiter zur nächsten (↵)">✓ passt</button>':'');
  document.getElementById('pop-kn').innerHTML='<div class="pop-z">'+sprachKn()+'</div><div class="pop-z">'+selberKn(!!REGELN[o])+'<span class="rechts">'+zurueckKn+'</span></div>';
  pop.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('an',!!ent[o]&&ent[o].a===b.dataset.a));   // gewählter Entscheid leuchtet
@@ -1003,7 +1004,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e
  if(e.key==='ArrowRight'||(e.key==='Enter'&&!tr)){e.preventDefault();naechste()}
  else if(e.key==='Enter'&&tr){e.preventDefault();passt(tr,true)}
  else if(e.key===' '){e.preventDefault();toggle()}   // 3.9.29 (A7): Leertaste = Pause/weiter
- else if(e.key==='e'&&tr){e.preventDefault();setzen(tr.dataset.o,'p')}
+ else if(e.key==='e'&&(pop.dataset.o||tr)){e.preventDefault();setzen(pop.dataset.o||tr.dataset.o,'p')}
  else if(e.key==='n'){e.preventDefault();naechsterSatz()}   // 4.1 (N): nächster Satz
  else if(e.key==='s'&&(akt||letztesWort)){e.preventDefault();satzSpielen(letztesWort||akt.querySelector('.w')||akt)}});   // 4.1: s = der zuletzt gespielte Satz
 let akt=null;                                    // zuletzt angesprungene Markierung (bleibt auch nach ✓ passt im Text)
