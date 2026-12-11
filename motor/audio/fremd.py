@@ -660,7 +660,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #pop.zu .pop-inhalt{display:none} #pop.zu .pop-kopf{margin-bottom:-8px;border-bottom:none} #pop.leer #pop-kn{display:none}
 #pop #zahl{font-size:13px;margin-right:6px} #pop #sp{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold}
 #pop #meldung{display:block;font-size:12px;margin-top:4px;opacity:.85} #pop .wort{cursor:pointer} #pop .wort:hover{color:var(--gold)}
-#pop button[data-a="okt"]{font-weight:bold} #pop .pop-pp{font-size:15px;min-width:38px}
+#pop button[data-a="okt"]{font-weight:bold}
 #pop{position:fixed;top:90px;right:20px;z-index:9;width:380px;max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);overflow:auto;box-sizing:border-box;
  background:var(--box);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;padding:8px}   /* 4.1 (S): Station, immer offen */
 #pop b{display:block;margin-bottom:4px}
@@ -669,7 +669,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #pop .pop-z{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:6px} #pop .pop-z .rechts{margin-left:auto}
 #pop .pop-gross button{font-size:14px;padding:5px 12px;font-weight:bold}
 #pop #mit{flex:1;display:flex;align-items:center;gap:6px;min-width:0} #pop #mit audio{width:100%;height:30px;min-width:0}
-#pop #hoert{font-size:12px;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pop #hoert{font-size:12px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #leiste{position:fixed;left:0;right:0;bottom:0;background:var(--box);border-top:3px solid var(--gold);padding:8px 16px;box-shadow:0 -4px 12px #0003}
 #leiste pre{margin:4px 0;max-height:70px;overflow:auto;font-size:12px}
 tr.korr{background:#2e7d3212} .ab-korr{color:#2e7d32;font-weight:bold} .alt-ton{color:#b0302a;font-size:12px;font-weight:normal}
@@ -725,7 +725,7 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 {{PROBEN}}
 <div id="pop" class="leer"><div class="pop-kopf" title="ziehen = verschieben · Klick = auf/zu · Doppelklick = zurück an den Standardplatz"><b id="pop-titel">Wort anklicken</b><button class="pop-zu" title="einklappen / aufklappen (Esc / q)">▁</button></div>
 <div class="pop-inhalt"><div id="pop-wort"><small>Wort im Text anklicken – oder → weiter</small></div>
-<div class="pop-z" id="pop-spieler"><button id="pp-k" class="pop-pp" onclick="toggle()" title="Pause / weiter (Leertaste)">▶</button><span id="st-mit"></span></div>
+<div class="pop-z" id="pop-spieler"><span id="st-mit"></span></div>
 <div class="pop-z pop-gross"><span id="pop-ok"></span><button onclick="naechste()" title="nächste Stelle (→)">→ weiter</button></div>
 <div id="pop-kn"></div><div class="pop-z" id="st-zahl"></div><span id="st-meldung"></span></div></div>
 <div id="leiste"><span id="zahl">Noch nichts entschieden.</span>
@@ -828,11 +828,11 @@ function leuchten(){requestAnimationFrame(leuchten);if(!zeiten.length)return;con
   if(r.top<110||r.bottom>innerHeight-180)w.scrollIntoView({block:'center',behavior:'smooth'})}}
 leuchten();
 // 3.9.29 (A1, A2): EIN Player für alles – alter Ton (Kapitel-MP3) und neu (frisch gesprochen); ⏯ rechts = Pause/weiter
-const hoert=document.getElementById('hoert'),ppk=document.getElementById('pp-k');
+const hoert=document.getElementById('hoert');
 let istNeu=false,neuText='',stopBei=null,altK=null,altW=null;
 const zeitVon=x=>x.dataset.t!==undefined?+x.dataset.t:+x.dataset.p*sp.duration;
 function anzeigen(){const t=istNeu?'▶ neu · '+neuText:'alter Ton · '+(hoert.dataset.k||'');hoert.className=istNeu?'neu':'alt';hoert.textContent=t}
-['play','pause','ended'].forEach(ev=>sp.addEventListener(ev,()=>{ppk.textContent=sp.paused?'▶':'⏸';if(ev==='play')anzeigen()}));
+sp.addEventListener('play',anzeigen);   // 4.1: ein Play-Knopf (der des Players) – Leertaste = Pause/weiter
 sp.addEventListener('timeupdate',()=>{if(!istNeu&&stopBei!==null&&sp.currentTime>=stopBei){stopBei=null;sp.pause()}});   // Satzende
 function hell(){an.forEach(k=>{if(woerter[k]){woerter[k].style.boxShadow='';woerter[k].classList.remove('jetzt')}});an=new Set()}
 function altSpielen(k,tf,ef){istNeu=false;altK=k;gescrollt=Date.now();document.getElementById('mit').style.display='';
