@@ -3,6 +3,25 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.3 (Dezember 2026) – Hörbuch: Vorhören als eigener Schritt, Hinweise per Klick, farbige Teile
+- Menü hb: der Weg hat 6 Schritte – 1 Texte · 2 vertonen · **3 Vorhören (neu)** · 4 Hörprüfung · 5 Schlusslauf · 6 Verkauf
+- Vorhören (hb → 3, `sh hb.sh fremd server vor`): Buch ruhig lesen, läuft über die Kapitel durch, Tempo 1× bis 2×.
+  Klick auf ein Wort (oder mehrere mit der Maus) = kleines Fenster beim Wort, der Ton läuft weiter: Aussprache · Betonung ·
+  Pause · Fremdsprache (Tasten a b p f), dann 1 schlecht / 2 sehr schlecht – nur sammeln, nichts ändern. Doppelklick = ab hier.
+  Ohne Fenster: 1 / 2 = ganzer Satz (kurz nach Satzende der Satz davor). ← / → Satz, ␣ Pause, k Kapitel (mit «✓ gehört»).
+  Gehörtes wird blass, der Schleier dauert 8 s. Gespeichert in audio/vorhoeren.json. Nichts drücken = gut.
+- Hörprüfung: Stellen in gut vorgehörten Sätzen fallen weg (passt), Fremdwörter dort werden nicht mehr gezeigt;
+  Hinweise ⚠ kommen mit → weiter zuerst dran, die Station zeigt «Vorhören: Betonung · sehr schlecht» und hebt das passende
+  Werkzeug hervor (IPA, Sprachen, ✎ mit Pausen-Vorschlag); «✓ Satz ok» (↵) nimmt den Hinweis weg.
+- Farbige Teile-Leiste oben (V · T1 … T6 · An · Üb …): rot = wenig, orange = halb, grün = fertig – im Vorhören gehört,
+  in der Hörprüfung erledigt; Klick = dorthin.
+- Hörprüfung und Vorhören: Text gestaltet wie im Buch – Titel gross, fett und kursiv aus audio/_buch-hoerbuch.md, Kapitel grösser.
+- Station: breiter und kompakter (passt ohne Scrollen, nie unter der Kopfzeile), «nur …» als Auswahl statt Knopfreihe,
+  ⏭ Satz neben dem Player, ▶ direkt beim ✎/IPA-Feld spielt genau das Getippte; Klick auf Betonung/Laut spielt gleich ab.
+- release.sh baut jetzt auch die Webseite (docs/, GitHub Pages) neu – dort stand noch 3.6.2.
+- README, Webseite und Hilfe neu geordnet nach Wichtigkeit: gedrucktes Buch · PDF · E-Book (EPUB 3 und EPUB 2) · Hörbuch · Rest;
+  README mit eigenem Abschnitt Hörbuch und E-Book.
+
 ## 4.1 (Dezember 2026) – Hörprüfung: neu sprechen, Proben im Browser
 - Hörprüfung: speichert automatisch 4 s nach dem letzten Entscheid (ohne Neuladen; 💾 bleibt); Tasten b = bis hier passt, K = Kapitel passt
 - Hörprüfung: IPA-Hilfe zum Wort (Betonung und Laute pro Vokal zum Anklicken, z. B. ˈdaneli · daˈneli · daˈnɛli); Station unten: «✓ bis hier passt (n)», «✓ Kxx passt», → weiter und ⏭ Satz (gold)

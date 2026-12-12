@@ -233,7 +233,7 @@ def lauf(cmd, ordner=BASE, env=None, titel=None):
     gelaufen, t = True, time.time()
     breit = min(RAND - 1, shutil.get_terminal_size((80, 24)).columns - 2)   # endet bei Spalte 71 wie Menü und Kopfzeile
     linie = lambda vorne, n: " " + GOLDFEIN("── ") + vorne + " " + GOLDFEIN("─" * max(3, breit - n))
-    name = "hb " + " ".join(cmd[2:]).replace("fremd server", "Hörprüfung") + hb_stimme(cmd[2:]) if cmd[1:2] and cmd[1].endswith("hoerbuch.py") else titel or zuletzt
+    name = "hb " + " ".join(cmd[2:]).replace("fremd server vor", "Vorhören").replace("fremd server", "Hörprüfung") + hb_stimme(cmd[2:]) if cmd[1:2] and cmd[1].endswith("hoerbuch.py") else titel or zuletzt
     print(linie(FETT(name), len(name) + 4))           # Startlinie: ── sy ─────
     try:
         r = subprocess.run(cmd, cwd=ordner, env=env).returncode
@@ -696,7 +696,7 @@ def hoerbuch_schritt(H, audio, hb):
     k_ = kopf("Hörbuch", f"{name} · {c.get('AZURE_RATE', '')} · {c.get('MP3_KBIT', '128')} kbit · {um.capitalize()} · {st}")
     i_ = k_.rfind(f" {st} ")                          # erst nach dem Ausrichten färben (Farbcodes haben keine Breite)
     print("\n" + (k_[:i_ + 1] + FETT(st) + k_[i_ + 1 + len(st):] if FARBIG and i_ > 0 else k_))
-    # 3.9.30 (M1–M4): Einrichtung nur solange nötig, dann der Weg 1–5 mit Empfehlung (↵), alles andere unter «m mehr»
+    # 3.9.30 (M1–M4): Einrichtung nur solange nötig, dann der Weg 1–6 mit Empfehlung (↵), alles andere unter «m mehr»
     e_ = einrichtung(H, audio, c)
     texte_ = bool(glob.glob(os.path.join(audio, "txt-md", "*.txt")))
     try:
@@ -708,13 +708,19 @@ def hoerbuch_schritt(H, audio, hb):
         mp3_ = bool(texte_ and fremd.mp3_ordner())
     except (Exception, SystemExit):
         mp3_ = False
+    try:                                              # 4.2 (V): Vorhören – gehörte Kapitel
+        v_kap, v_alle, v_schlecht = fremd.vor_stand() if mp3_ else (0, 0, 0)
+    except (Exception, SystemExit):
+        v_kap, v_alle, v_schlecht = 0, 0, 0
+    v_fertig = bool(v_alle) and v_kap >= v_alle
     if e_:
         print(" " + GRAU("── Einrichtung (einmal) ") + GRAU("─" * 38))
         for t_, ok_, txt_ in e_:
             print(f"  {(GRUEN('✓') if ok_ else ROT('○'))} {FETT(t_)}{' ' * (4 - len(t_))}{txt_}"
                   + (GRUEN("   ← empfohlen") if t_ == next((x for x, o, _ in e_ if not o), None) else ""))
     empf = next((t_ for t_, ok_, _ in e_ if not ok_), None) or \
-        ("1" if not texte_ else "2" if not mp3_ else "3" if offen else "4" if warten else "5")   # 3.9.37: Weg 1–5
+        ("1" if not texte_ else "2" if not mp3_ else "3" if not v_fertig and offen else "4" if offen or v_schlecht else
+         "5" if warten else "6")                      # 4.2: Weg 1–6 (3 = Vorhören)
     # 3.9.31: je Schritt Stand (✓ erledigt · ▶ hier weiter · ○ später) und grau, was passiert
     datum = lambda muster: (lambda l: time.strftime("%d.%m.", time.localtime(max(map(os.path.getmtime, l)))) if l else "")(
         glob.glob(os.path.join(audio, muster)))
@@ -724,11 +730,14 @@ def hoerbuch_schritt(H, audio, hb):
             texte_, "holt die Kapitel aus dem Buch – nur Geändertes; nach Buch-Änderungen wieder"),
            ("2", "vertonen + prüfen", "alles vertont" if mp3_ else "noch nicht",
             mp3_, f"erster Ton: spricht die Kapitel ({st} {'gratis' if st == 'F0' else 'bezahlt'}) und hört sie ab"),
-           ("3", "Hörprüfung", f"{offen} Stellen offen" if offen else ("keine offen" if mp3_ else "nach 2"),
-            mp3_ and not offen, "im Browser: anhören (s), falsche Wörter korrigieren, 💾 – so oft du willst"),
-           ("4", "Schlusslauf", ROT(f"{warten} Kapitel warten") if warten else ("nichts wartet" if mp3_ else "nach 3"),
-            mp3_ and not warten, "alle gespeicherten Korrekturen auf einmal neu vertonen + abhören – danach wieder 3"),
-           ("5", "Verkauf (S0, bezahlt)", f"zuletzt {zip_}" if zip_ else "noch nicht", False,
+           ("3", "Vorhören", f"{v_kap} / {v_alle} Kapitel gehört" + (f" · {v_schlecht} schlecht" if v_schlecht else "")
+            if mp3_ else "nach 2", v_fertig, "schnell durchhören, nur sagen: 1 schlecht · 2 sehr schlecht – der Rest gilt als gut"),
+           ("4", "Hörprüfung", f"{offen} Stellen offen" + (f" · {v_schlecht} schlecht" if v_schlecht else "") if offen or v_schlecht
+            else ("keine offen" if mp3_ else "nach 2"),
+            mp3_ and not offen and not v_schlecht, "im Browser: Schlechtes zuerst, falsche Wörter korrigieren – speichert selbst"),
+           ("5", "Schlusslauf", ROT(f"{warten} Kapitel warten") if warten else ("nichts wartet" if mp3_ else "nach 4"),
+            mp3_ and not warten, "alle gespeicherten Korrekturen auf einmal neu vertonen + abhören – danach wieder 4"),
+           ("6", "Verkauf (S0, bezahlt)", f"zuletzt {zip_}" if zip_ else "noch nicht", False,
             "Endfassung mit S0 · Pakete · Hörprobe · hochladen – fragt vorher, kostet")]
     print(" " + GRAU("── Hörbuch: der Weg ") + GRAU("─" * 41))
     for t_, titel, stand, fertig, was in weg:
@@ -741,7 +750,8 @@ def hoerbuch_schritt(H, audio, hb):
     k = frage(f" Wahl [↵ = {empf}]: ").lower().strip() or empf
     if k == "m":                                      # alle Einzelschritte wie bisher
         spalten_zeigen([("Hören", [("hp", "Probe hören · Stimme wählen"), ("hw", "Wörter hören (KLINGEN FALSCH)"),
-                                   ("hk", "abhören: Fehler im Ton finden"), ("hu", "Hörprüfung: hören + korrigieren")]),
+                                   ("hk", "abhören: Fehler im Ton finden"), ("hv", "Vorhören: schnell durchhören"),
+                                   ("hu", "Hörprüfung: hören + korrigieren")]),
                         ("Vertonen", [("vf", "vertonen: neu + geändert"), ("vp", "vertonen + prüfen"),
                                       ("vk", "vertonen: Kapitel wählen …"), ("vt", "Texte aus dem Buch"),
                                       ("va", "alles: Texte → … → Paket")]),
@@ -760,7 +770,7 @@ def hoerbuch_schritt(H, audio, hb):
         k = frage(" Wahl: ").lower().strip()
         if not k:
             return True
-    k = {"1": "t", "2": "g", "3": "u", "4": "g", "5": "d",                                                    # 3.9.37: Weg 1–5
+    k = {"1": "t", "2": "g", "3": "hv", "4": "u", "5": "g", "6": "d",                                         # 4.2: Weg 1–6
          "hp": "p", "hw": "w", "hk": "b", "hu": "u", "vf": "v", "vp": "g", "vk": "k", "vt": "t", "va": "a",   # 3.9.22:
          "pa": "f", "pr": "r", "pl": "l", "pb": "n", "fs": "x", "sv": "d", "ei": "e", "az": "s"}.get(k, k)  # alte Tasten gehen weiter
     if k == "wl":
@@ -818,7 +828,7 @@ def hoerbuch_schritt(H, audio, hb):
         lauf(hb + ["fremd", "server"])
         if not any(os.path.getmtime(f) > seit for f in glob.glob(os.path.join(audio, "aussprache*.txt"))):
             return False
-        print(" ✓ Korrekturen gespeichert – in den Ton kommen sie im Schlusslauf (4), wenn du mit der Hörprüfung durch bist.")
+        print(" ✓ Korrekturen gespeichert – in den Ton kommen sie im Schlusslauf (5), wenn du mit der Hörprüfung durch bist.")
         return False                                  # 3.9.37 (S): kein Vertonen nach jeder Hörprüfung
     if k == "p":
         print(" Probe: liest audio/probe.txt vor und spielt sie ab (neue Datei probe-….mp3).")
@@ -907,9 +917,13 @@ def hoerbuch_schritt(H, audio, hb):
         print(" Hält bei Problemen an; nochmals d = macht dort weiter. Zeiten: audio/verkauf/monsterjob.log")
         if frage(" Kostet (S0) – wirklich starten? [j/N]: ").lower() in ("j", "ja", "y"):   # 3.9.31: nie mit zweimal ↵
             lauf(hb + ["verkauf"])
+    elif k == "hv":                                   # 4.2 (V): Vorhören
+        print(" Vorhören im Browser: Klick auf ein Wort = ab hier, läuft durch · 1 = Satz schlecht · 2 = sehr schlecht.")
+        print(" Nichts drücken = gut: deren Stellen fallen in der Hörprüfung (4) weg. Fertig: Tab schliessen.")
+        lauf(hb + ["fremd", "server", "vor"])
     elif k == "u":
         print(" Hörprüfung im Browser: Klick auf ein Wort = Satz hören + korrigieren · ⏯ / Leertaste = Pause.")
-        print(" 💾 speichert in die Wortliste (anhören mit s) · in den Ton: Schlusslauf 4. Fertig: Tab schliessen.")
+        print(" 💾 speichert in die Wortliste (anhören mit s) · in den Ton: Schlusslauf 5. Fertig: Tab schliessen.")
         if hoerpruefung():
             while g_lauf(""):
                 pass

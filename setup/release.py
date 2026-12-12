@@ -91,6 +91,7 @@ def main():
         return
 
     subprocess.run([sys.executable, os.path.join("motor", "hilfe.py")], cwd=HIER)   # hilfe.html + hilfe-ki.md neu
+    subprocess.run([sys.executable, os.path.join("docs", "landingpage.py"), "ohne-bilder"], cwd=HIER)   # 4.3 (G): Webseite (GitHub Pages) mit aktueller Version
     titel = next((z[2:].strip() for z in eintrag if z.startswith("- ")), "")
     ki, rest = os.path.join(HIER, "KI-COMMIT.txt"), []     # 11.12.2026: Titel = neueste Änderung aus KI-COMMIT.txt (letzte Zeile, letzter «·»-Teil)
     if os.path.exists(ki):

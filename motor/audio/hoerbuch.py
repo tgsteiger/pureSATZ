@@ -17,6 +17,7 @@ KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
     sh hb.sh woerter                  «## KLINGEN FALSCH» aus aussprache-<stimme>.txt anhören
     sh hb.sh fremd                    Fremdwörter suchen → Prüfseite fremdwoerter.html (Entscheide kopieren)
     sh hb.sh fremd server             dasselbe mit Speichern und ▶ hören (Menü hb → hu)
+    sh hb.sh fremd server vor         Vorhören: schnell durchhören, 1/2 = Satz schlecht (Menü hb → 3)
   Hörbuch
     sh hb.sh texte                    Texte aus der Buch-MD → txt-md/ (zeigt, welche sich geändert haben)
     sh hb.sh vertonen                 MP3 für alles, was fehlt oder geändert ist

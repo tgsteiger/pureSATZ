@@ -1,8 +1,22 @@
-# pureSATZ – Vorlage für neue Bücher
+# pureSATZ – vom Manuskript zum gedruckten Buch, E-Book und Hörbuch
 
-Ein Satzsystem für Bücher aus Markdown: **alles steht in drei MD-Dateien**, der Motor macht das
-Layout. Zwei Ausgaben (normal und z. B. Director's Cut / Unzensiert), daraus Lese-PDF,
-Druckdateien für epubli, BoD, tredition oder KDP (Hardcover/Softcover), E-Book und Booklets. Entstanden aus «Leben 1.0, 2.0, 3.0».
+Ein Satzsystem für Bücher aus Markdown: **alles steht in drei MD-Dateien**, der Motor macht das Layout –
+auf Linux, Mac und Windows, kostenlos für eigene Bücher. Entstanden aus «Leben 1.0, 2.0, 3.0».
+
+## Was pureSATZ kann – das Wichtigste zuerst
+
+1. **Gedrucktes Buch** – Buchblock und Umschlag druckfertig (CMYK, Rücken, Beschnitt, Strichcode) für **tredition,
+   epubli, BoD, KDP, Lulu** oder den Copyshop, Hardcover und Softcover, A5 · Taschenbuch · Sachbuch · A4 · Quadrat
+   oder eigenes Mass. Druckbericht mit Seitenbilanz und Coverrechner, Probedruck als Booklet.
+2. **PDF** – Lese-PDF für den Bildschirm, Leseprobe, Korrekturfassung mit Zeilennummern, Änderungs-PDF
+   («was ist neu seit Runde 3?»), pro Person ein PDF zum Gegenlesen.
+3. **E-Book** – **EPUB 3** mit Inhaltsverzeichnis, Bildbeschreibungen und Angaben zur Barrierefreiheit, auf Wunsch
+   zusätzlich **EPUB 2** (`ebook-epub2: ja`) für Shops, die nur EPUB 2 annehmen (z. B. epubli). Leseprobe als EPUB.
+4. **Hörbuch** – eine MP3 pro Kapitel, gelesen von einer KI-Stimme (Microsoft Azure), mit Aussprache-Liste,
+   Abhören per Whisper, Vorhören und Hörprüfung im Browser, Pakete (Standard + HiFi, M4B-Hörprobe) – siehe unten.
+5. **Alles andere** – zwei Ausgaben aus einem Text (z. B. «Unzensiert»), Menü mit einem Buchstaben pro Aufgabe,
+   Geschichten sammeln, Tabellen aus CSV, Fotos, Farbschemas, Stichwortverzeichnis, Shop-Texte und Werbebilder,
+   Hilfe mit Suche, Sicherung, Abgleich zwischen Computern, auf Wunsch GitHub.
 
 **Webseite:** [tgsteiger.github.io/pureSATZ](https://tgsteiger.github.io/pureSATZ/) – Download, fünf Schritte, Hilfe online.
 
@@ -113,6 +127,33 @@ neu, wieder öffnen mit `db`): Seitenbilanz, Umschlag, Coverrechner, ISBN, CMYK 
 ohne zu bauen, und sagt, welche Seitenzahl im Coverrechner der Druckerei einzugeben ist. Neu rechnen lassen: in der
 Druckdatei die Zahl bei `{berechnet-fuer-seiten}` löschen. `bp` öffnet eine unstimmige Druckdatei von selbst; **●** im
 Menü = neuer Coverrechner-Text liegt schon drin, `k` übernimmt ihn.
+
+## E-Book: EPUB 3 und EPUB 2
+
+`sh build.sh final` baut neben dem Druck das E-Book: `<datei>.epub` (EPUB 3 – tolino, KDP, Apple, BoD, XinXii),
+`<datei>_Cover-vorne.jpg` und eine Liste mit den Shop-Angaben. Verlangt ein Shop EPUB 2 (epubli: «EPUB-Version zu
+hoch»), in der Variablen-Datei `{ebook-epub2}: ja` – dann entsteht zusätzlich `<datei>_EPUB2.epub`. Jeder `git push`
+prüft das E-Book des Testbuchs mit EPUBCheck.
+
+## Hörbuch
+
+Aus demselben Buch eine MP3 pro Kapitel, gelesen von einer KI-Stimme von Microsoft Azure (gratis zum Testen mit F0,
+für den Verkauf S0). Im Menü `hb` – der Weg mit Empfehlung (↵ = nächster Schritt):
+
+| Schritt | Was passiert |
+|---|---|
+| 1 Texte aus dem Buch | holt die Kapitel als Hörtexte (nur Geändertes) |
+| 2 vertonen + prüfen | spricht die Kapitel und hört sie gleichzeitig mit Whisper ab (Liste der Verdachtsstellen) |
+| 3 Vorhören | im Browser schnell durchhören, Tempo bis 2×: Klick auf ein Wort = Hinweis (Aussprache · Betonung · Pause · Fremdsprache, schlecht / sehr schlecht) – nichts drücken = gut |
+| 4 Hörprüfung | Hinweise zuerst: anhören, Aussprache korrigieren (Sprache, ✎ oder IPA mit Hilfe), speichert selbst |
+| 5 Schlusslauf | alle Korrekturen auf einmal neu vertonen + abhören |
+| 6 Verkauf | Endfassung mit S0, Pakete (Standard + HiFi), Hörprobe als MP3 und M4B, Bilder, hochladen |
+
+Oben zeigt eine farbige Leiste die Teile des Buchs (V · T1 · T2 …): rot = wenig, orange = halb, grün = fertig –
+im Vorhören wie viel gehört ist, in der Hörprüfung wie viel erledigt ist. Die Aussprache-Liste
+`audio/aussprache-<stimme>.txt` lässt sich ins nächste Buch mitnehmen.
+Braucht: Azure-Schlüssel (`hb` → `az`), ffmpeg, für das Abhören faster-whisper, für den Fremdwort-Scan hunspell –
+`hb` → `c` prüft alles und sagt, was fehlt. Details: `hilfe.html`, Gruppe «Hörbuch».
 
 ## Weitere Aufrufe
 

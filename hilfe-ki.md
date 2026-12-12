@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.1.15
+# pureSATZ Hilfe · pureSATZ · Motor 4.3.0
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -185,6 +185,14 @@ Inhalt: Spickzettel, eigene Praxis-Notizen aus `meine-hilfe.md` (freiwillig, im 
 Der Knopf Start oben springt zur Checkliste für den Anfang (`START.md` im Ordner pureSATZ, mit Häkchen zum Anklicken).
 
 Ein Beispielbuch zum Ausprobieren: im Ordner pureSATZ `sh hallo.sh` (Windows: `hallo.bat`).
+
+## Was pureSATZ kann – das Wichtigste zuerst
+
+- Gedrucktes Buch – Buchblock und Umschlag druckfertig für tredition, epubli, BoD, KDP, Lulu oder den Copyshop (`f` Buchdruck im Menü). Siehe Bauen, Plattform-Dateien, Bei tredition.
+- PDF – Lese-PDF (`s`), Leseprobe (`lp`), Korrektur (`ko`), Änderungs-PDF, Personen gegenlesen.
+- E-Book – EPUB 3, auf Wunsch zusätzlich EPUB 2 (`ebook-epub2: ja`). Siehe E-Book: Ablauf.
+- Hörbuch – Menü `hb`, der Weg in 6 Schritten: Texte · vertonen · Vorhören · Hörprüfung · Schlusslauf · Verkauf. Siehe Hörbuch: Ablauf.
+- Alles andere – zwei Ausgaben, Geschichten, Tabellen, Farben, Sicherung, mehrere Computer, GitHub.
 
 ## Menü
 
@@ -1176,6 +1184,8 @@ Das E-Book ist für alle Shops dasselbe – nur der Druck ist plattformabhängig
 
 ## Hörbuch: Ablauf
 
+Der Weg im Menü `hb` (ab 4.3), ↵ nimmt jeweils den empfohlenen Schritt: 1 Texte aus dem Buch · 2 vertonen + prüfen · 3 Vorhören (schnell durchhören, Klick auf ein Wort = Hinweis: Aussprache · Betonung · Pause · Fremdsprache, dann 1 schlecht / 2 sehr schlecht; Doppelklick = ab hier; nichts = gut) · 4 Hörprüfung (Hinweise zuerst, die Station hebt das passende Werkzeug hervor) · 5 Schlusslauf · 6 Verkauf. Die farbige Leiste oben (V · T1 · T2 …) zeigt pro Teil: rot = wenig, orange = halb, grün = fertig – im Vorhören gehört, in der Hörprüfung erledigt. Klick = dorthin.
+
 0 · Einmalig – Azure-Schlüssel eingeben (`hb` → `az`) und prüfen (`hb` → `c`), siehe «Einrichten». Für den Verkauf das Hörbuch mit dem bezahlten Azure-Tarif erstellen: zweiter Schlüssel (`hb` → `az` → `2`), dann `hb` → `fs` auf S0 (siehe «Azure gratis oder bezahlt»).
 
 1 · Buch schreiben oder ändern – wie immer in der Buch-MD.
@@ -1202,7 +1212,7 @@ Nach einer Änderung im Buch einfach Schritt 2 wiederholen: Nur Geänderte werde
 Empfohlen ab 3.9.14 – von der Hörprobe bis zum Verkauf:
 
 - Probe (`hb` → `pb`, neue Bücher starten so): `hb` → `vp` vertont und hört nur die Kapitel der Leseprobe ab und spielt gleich die Hörprobe – in wenigen Minuten statt Stunden.
-- Korrigieren in der Hörprüfung (`hb` → `hu`): Wort anklicken → ✎ richtig hinschreiben → hören → 💾 speichern.
+- Vorhören (`hb` → `3`, ab 4.3): schnell durchhören, Klick auf ein falsches Wort = Hinweis (Aussprache · Betonung · Pause · Fremdsprache, 1 / 2) – der Rest gilt als gut. Korrigieren in der Hörprüfung (`hb` → `4`): schlechte Sätze zuerst, Wort anklicken → ✎ richtig hinschreiben → hören – speichert selbst.
 - Buch (`hb` → `pb`): `hb` → `vp` vertont den Rest (die Probe-Kapitel bleiben), dann 2. wiederholen, bis die Liste leer ist. Alles mit F0 – gratis.
 - Verkauf (`hb` → `sv`): S0, Pakete, Hörprobe, Shop-Bilder und Hochladen in einem Rutsch (siehe «Weitergeben»).
 
@@ -1253,6 +1263,7 @@ Kürzel | alt | Was passiert
 `hp` | `p` | `audio/probe.txt` vorlesen – fragt Stimme (Enter = eingestellt, `1`/`2` = Favorit, `l` = alle Stimmen von Azure mit ♀/♂, Nummer oder Name) und Tempo, spielt gleich ab. Danach: «als Standard-Stimme? [j/N]» (siehe «Andere Stimme»)
 `hw` | `w` | Wörter unter `## KLINGEN FALSCH` vorlesen: Original, kurze Pause, Aussprache – spielt gleich ab
 `hk` | `b` | abhören: Whisper schreibt die MP3 zurück in Text und vergleicht mit dem Buch → Liste `audio/hoerpruefung.md`, danach die Hörprüfung (siehe «Hörbuch: Abhören»)
+`hv` | `3` | Vorhören (ab 4.2, Seite im Browser): das Buch läuft durch (Doppelklick auf ein Wort = ab hier, Tempo bis 2×). Klick auf ein Wort = Fenster: Aussprache · Betonung · Pause · Fremdsprache, dann 1 schlecht / 2 sehr schlecht – der Ton läuft weiter. Ohne Fenster: 1 / 2 = ganzer Satz, ← / → Satz zurück / weiter. Nicht markierte, gehörte Sätze gelten als gut: ihre Stellen fallen in der Hörprüfung weg. Gespeichert in `audio/vorhoeren.json`
 `hu` | `u` | Hörprüfung (Seite im Browser): Fremdwörter und Abgehörtes ansehen, anhören, korrigieren (siehe «Hörbuch: Fremdwörter» und «Abhören»). Zurück ins Menü: Tab schliessen oder Ctrl+C
 `vf` | `v` | vertonen: MP3 für Kapitel ohne MP3 oder mit geändertem Text oder neuer Regel (Fingerabdruck in `texte.json`). Fertige bleiben. Fragt das Tempo. Abbruch = nochmals `vf`
 `vp` | `g` | vertonen + prüfen – der Normalfall beim Korrigieren: vertont wie `vf` und hört gleichzeitig ab, am Schluss die Hörprüfung. Rot «· 7 warten» = so viele Kapitel haben neue Regeln. Bei Version Probe vorher die Hörprobe

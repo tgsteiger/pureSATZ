@@ -117,26 +117,31 @@ SCHRITTE = {
 PYTHON = {"linux": "", "mac": "https://www.python.org/downloads/macos/",
           "win": "https://www.python.org/downloads/windows/"}
 
-KACHELN = [
+KACHELN = [      # 4.3: nach Wichtigkeit – Druck, PDF, E-Book, Hörbuch, dann der Rest
+    ("1 · Gedrucktes Buch", "Buchblock und Umschlag druckfertig in CMYK – mit Rücken, Beschnitt und Strichcode für tredition, "
+     "epubli, BoD, KDP, Lulu oder den Copyshop. Hardcover und Softcover, A5, Taschenbuch, Sachbuch, A4, Quadrat oder eigenes "
+     "Mass. Druckbericht mit Coverrechner, Probedruck als Booklet."),
+    ("2 · PDF", "Lese-PDF für den Bildschirm, Leseprobe, Korrekturfassung mit Zeilennummern, Änderungs-PDF «was ist neu seit "
+     "Runde 3» und pro Person ein PDF mit genau ihren Seiten zum Gegenlesen."),
+    ("3 · E-Book: EPUB 3 und EPUB 2", "EPUB 3 mit Inhaltsverzeichnis, Bildbeschreibungen und Angaben zur Barrierefreiheit – "
+     "auf Wunsch zusätzlich EPUB 2 für Shops wie epubli. Leseprobe als E-Book, Titelbild in allen Grössen."),
+    ("4 · Hörbuch", "Eine MP3 pro Kapitel, gelesen von einer KI-Stimme (Microsoft Azure). Whisper hört ab, du hörst im Browser "
+     "vor (bis 2×, Hinweise per Klick) und korrigierst die Aussprache – Sprache, eigene Schreibweise oder Lautschrift. "
+     "Farbige Teile zeigen, was fertig ist. Pakete Standard + HiFi, Hörprobe als MP3 und M4B."),
+    ("Zwei Ausgaben, eine Datei", "Öffentliche Fassung und z. B. «Unzensiert» oder «Director's Cut» aus demselben Text."),
     ("Ein Menü für alles", "Bauen, ansehen, Geschichten und Tabellen – ein Buchstabe genügt. Die Meldungen bleiben "
      "stehen, neue PDFs öffnen sich von selbst."),
-    ("Zwei Ausgaben, eine Datei", "Öffentliche Fassung und z. B. «Unzensiert» oder «Director's Cut» aus demselben Text."),
-    ("Jedes Format, druckfertig", "A5, Taschenbuch, Sachbuch, A4, Quadrat oder ein eigenes Mass. Buchblock und Umschlag "
-     "mit Rücken für epubli, BoD und andere Plattformen (Hardcover und Softcover), Probedruck als Booklet."),
-    ("E-Book", "EPUB mit Inhaltsverzeichnis, Bildbeschreibungen und Leseprobe – aus denselben Dateien."),
-    ("Geschichten sammeln", "Jede Geschichte eine Datei, mit Stand von der Idee bis fertig und einer Übersicht."),
-    ("Tabellen, Fotos, Farben", "Tabellen aus CSV, Fotos in einheitlicher Grösse, Aufzählungen, Zeitstrahl, Bilder- und "
-     "Tabellenverzeichnis, Strichcode mit Goldrahmen – und Farbschemas, die du mit einer Zahl umschaltest."),
     ("Was hat sich geändert?", "Jede Korrekturrunde mit einem Befehl festhalten – ein PDF zeigt Absatz für Absatz, "
      "was neu, umformuliert oder gestrichen ist: seit der letzten Runde, seit Stand 3 oder seit einem Datum."),
     ("Personen gegenlesen", "Wer im Buch vorkommt, mit Seite und Zeile – und pro Person ein PDF mit genau ihren "
      "Seiten zum Gegenlesen – mit Zeilennummern und Notizrand für die Rückmeldung, in Sekunden aus dem fertigen Buch."),
-    ("Hilfe und Sicherheit", "Hilfe mit Suche, Bausteinen zum Kopieren und «Ich will …», Verlauf jeder Fassung, "
-     "ZIP-Sicherung, auf Wunsch GitHub."),
+    ("Geschichten sammeln", "Jede Geschichte eine Datei, mit Stand von der Idee bis fertig und einer Übersicht."),
+    ("Tabellen, Fotos, Farben", "Tabellen aus CSV, Fotos in einheitlicher Grösse, Aufzählungen, Zeitstrahl, Bilder- und "
+     "Tabellenverzeichnis, Strichcode mit Goldrahmen – und Farbschemas, die du mit einer Zahl umschaltest."),
     ("Fahrplan bis zum Buch", "Vom Manuskript über Lektorat und zwei Probedrucke bis zur Freigabe: Schritte zum Abhaken, "
      "mit Daten passend zu deinem Wunschtermin."),
-    ("Hörbuch (Linux, Mac, Windows)", "Eine MP3 pro Kapitel, gelesen von einer KI-Stimme von Microsoft Azure – mit Cover, "
-     "Tracknummer und eigener Aussprache-Liste. Braucht ein kostenloses Azure-Konto."),
+    ("Hilfe und Sicherheit", "Hilfe mit Suche, Bausteinen zum Kopieren und «Ich will …», Verlauf jeder Fassung, "
+     "ZIP-Sicherung, auf Wunsch GitHub."),
 ]
 
 
@@ -159,7 +164,7 @@ def seite(version):
     return f"""<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pureSATZ – in fünf Minuten zu deinem ersten Buch</title>
-<meta name="description" content="pureSATZ macht aus Markdown ein druckfertiges Buch mit Umschlag und E-Book für epubli, tredition, BoD, KDP und andere – dazu Leseprobe, Korrektur-PDF, Probedruck-Booklet, Änderungs-PDF und Hörbuch. Linux, Mac und Windows, kostenlos für eigene Bücher.">
+<meta name="description" content="pureSATZ macht aus Markdown ein gedrucktes Buch (Buchblock und Umschlag für tredition, epubli, BoD, KDP), PDF, E-Book (EPUB 3 und EPUB 2) und Hörbuch. Linux, Mac und Windows, kostenlos für eigene Bücher.">
 <style>
 @font-face{{font-family:Poppins;src:url(fonts/Poppins-Regular.ttf)}}
 @font-face{{font-family:Poppins;font-weight:500;src:url(fonts/Poppins-Medium.ttf)}}
@@ -210,7 +215,7 @@ summary{{font:500 16px Poppins,system-ui,sans-serif;color:var(--haupt);cursor:po
 
 <div class="held"><div>
 <h1>In fünf Minuten zu deinem ersten Buch.</h1>
-<p class="unter"><b>Du schreibst in einfachen Textdateien (Markdown) – pureSATZ macht daraus ein druckfertiges Buch:</b> Buchblock und Umschlag für epubli, tredition, BoD, KDP oder zum Selberdrucken, dazu E-Book, Leseprobe, Korrekturfassung, Probedruck-Booklet, Änderungs-PDF und Werbebilder – auch ein Hörbuch. Alles aus denselben Dateien.</p>
+<p class="unter"><b>Du schreibst in einfachen Textdateien (Markdown) – pureSATZ macht daraus:</b> 1 · das <b>gedruckte Buch</b> (Buchblock und Umschlag für tredition, epubli, BoD, KDP oder den Copyshop) · 2 · <b>PDF</b> (Lese-PDF, Leseprobe, Korrektur) · 3 · das <b>E-Book</b> (EPUB 3 und EPUB 2) · 4 · das <b>Hörbuch</b>. Alles aus denselben Dateien.</p>
 <p class="unter"><b>Andere Programme setzen ein Buch. pureSATZ begleitet dich den ganzen Weg</b> – vom ersten Satz bis zum Hochladen bei der Druckerei. Auf Linux, Mac und Windows.</p>
 <a class="knopf voll" href="{ZIP}">⬇ pureSATZ herunterladen (ZIP)</a><a class="knopf rand" href="{REPO}">Auf GitHub ansehen</a>
 <p class="klein">Version {html.escape(version)} · kostenlos für eigene Bücher · ohne Konto, ohne Cloud</p>

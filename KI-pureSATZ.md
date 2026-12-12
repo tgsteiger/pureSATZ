@@ -1,6 +1,6 @@
 # KI-pureSATZ – Wiedereinstieg für Claude (ab pureSATZ 3.5)
 
-Stand: 11.12.2026 · Motor 4.1 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
+Stand: 12.12.2026 · Motor 4.3 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
 Regeln für die Zusammenarbeit (Sprache, «go», Befehle): `pureWORLD/CLAUDE-WIEDEREINSTIEGE.md` (privat).
 Buchinhalt: `buecher/<Buch>/KI-<Buch>.md` (z. B. KI-Leben123.md). Grosser Umbau: `claude-modernisierung-puresatz.md`.
 Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
@@ -129,6 +129,17 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   kapitelPasst(h,weiter): weiter=true → akt=h; naechste(). ipaHilfe(v): Betonung + Laute pro Vokal (IPA_G/IPA_T).
   Automatisch speichern: zeigen() → autoPlanen() 4 s → speichern(true) ohne Neuladen (REGELN, weg-Klassen nachführen; wartet, solange .pop-feld fokussiert).
   Test: Server mit Kopie von audio/ starten (AUDIO_DIR=… BROWSER=true python3 fremd.py server), Playwright mit persistentem Profil, mehrere Runden.
+- 4.2 Vorhören (Menü hb → 3 = k "hv", `fremd.py server vor`, URL `/?vor`, JS `VOR`): body.vor blendet alles ausser #oben/.buch aus, #vbar mit Player (#mit),
+  Tempo, 1/2 = vorMarke(st) (Satz via satzVonBis; <1.3 s nach Satzanfang = Satz davor). Wortnummern w._i wie abhoeren (Zahlen .w.z = x.5), p._n.
+  VD = audio/vorhoeren.json {gehoert:{kap:[[a,b]]}, schlecht:{kap:[[a,b,1|2]]}} (POST /vorhoeren, alle 4 s + Beacon), vorSpur() in leuchten() sammelt Gehörtes.
+  Schritt 4: seite() ruft vor_uebernehmen() (gehört + nicht schlecht → abhoeren.passt), JS blendet Fremdwörter dort aus; .w.vs-a = schlechte Sätze,
+  naechste() nimmt sie zuerst (vsGesehen), «✓ Satz ok» = vsOk(). formate(): t1/fb/fi aus audio/_buch-hoerbuch.md (Abschnitt mit gleichem Titel).
+  Station: «nur …» = select#weiter-wahl (change → new Function), ▶ .feld-sp = hoeren(o, zeile(o,a,Feld)), popHoehe() hält sie unter #oben. Menü: vor_stand().
+- 4.3 Vorhören-Hinweise: Klick = vpopAuf(w) (#vpop absolut beim Wort, Ton läuft), vBereich() = Wort oder Mausauswahl, Art a/b/p/f (VART) +
+  Stufe 1/2 → VD.schlecht [a,b,st,art] (Satz-Marken ohne Art), vpopSpeichern(); Doppelklick = vorAb. Schritt 4: vsInfo/vsText/vsHinweis/vsWerkzeug
+  (Station-Hinweis, .tipp auf IPA / Sprachen / ✎, Pause → VORSCHLAG). Teile-Leiste #teile: teileBauen() gruppiert nach Kapitel-Präfix (00 = V,
+  «Teil-N» = TN, sonst 2 Buchstaben), teilStand() = gehört (VOR) bzw. erledigt (ALLE_ST aus hoerpruefung.json), Farben ro/or/gr. SPUR = 8 s im VOR.
+  release.py ruft docs/landingpage.py ohne-bilder (Webseite stand auf 3.6.2).
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.
 
