@@ -122,6 +122,13 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   Station (#pop) = festes Gerüst (pop-titel, pop-wort, pop-spieler, pop-ok, pop-kn, st-zahl), oeffnen(o,nr) füllt nur die Teile;
   SERVER: #mit/#zahl/#sp/#meldung ziehen beim Laden in die Station, #leiste wird entfernt · zu() = Klasse «zu» (einklappen). proben_html(): audio/probe*.txt → /satz (▶), .pr-ok setzt ent {a:'i'}.
   probe-azure.py: TRENN/TRENNPAUSE wie txt2mp3-azure.py; _satz behält Zeilenenden (textvor macht daraus ein Komma).
+- 4.1.13–4.1.15 Hörprüfung «wird weniger»: erledigt(tr) = weg oder ent; speichern() meldet entschiedene Abhör-Stellen per /passt;
+  naechste(): nach Neustart ab hp-wo (akt), am Buchende zuerst Zeilen ohne Markierung (uebersprungen), dann «↻ Buchende».
+  Wortliste: audio/wortliste-gut.txt (/gut, data-gut, rgStand/rgGut) – Regel-Reihenfolge bleibt; geänderte Regel = wieder ungeprüft.
+  kapAkt + woKnopf() (oben «✓ Kxx passt»), Station unten stUnten(): bisHierPasst() (b), stKapPasst() (K), → weiter, ⏭ Satz (gold).
+  kapitelPasst(h,weiter): weiter=true → akt=h; naechste(). ipaHilfe(v): Betonung + Laute pro Vokal (IPA_G/IPA_T).
+  Automatisch speichern: zeigen() → autoPlanen() 4 s → speichern(true) ohne Neuladen (REGELN, weg-Klassen nachführen; wartet, solange .pop-feld fokussiert).
+  Test: Server mit Kopie von audio/ starten (AUDIO_DIR=… BROWSER=true python3 fremd.py server), Playwright mit persistentem Profil, mehrere Runden.
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.
 
