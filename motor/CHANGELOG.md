@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.20 (Dezember 2026) – Hörbuch: Version Buch als Standard, klare Zählung
+- Neue Bücher: Version **Buch** (alle Kapitel) als Standard statt Probe. Bestehende audio.conf bleibt.
+- Menü hb: bei 2 «alles vertont (Buch)» bzw. «alles vertont (Probe: 9 von 16 Kapiteln)», in der Version Buch «12 / 16 Kapitel vertont (Buch)», bis wirklich alles Ton hat;
+  unten beim Weg steht jetzt auch `pb Buch ↔ Probe`.
+- Vorhören zählt nur Kapitel mit Ton («gehört 9 / 9 … · 7 noch ohne Ton»), ein Teil ohne Ton ist grau gestrichelt statt orange,
+  am Schluss «✓ alle vertonten Kapitel gehört (Probe – ganzes Buch: hb → pb)».
+
 ## 4.5.19 (Dezember 2026) – Hilfe: Azure-Schlüssel holen
 - Hilfe «Hörbuch: Einrichten»: Azure-Schlüssel Schritt für Schritt (Speech-Dienst, F0, Region, Schlüssel 1);
   hb → az: nur einmal einfügen, Region wie im Portal, ✓/✗-Prüfung.

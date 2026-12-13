@@ -736,8 +736,11 @@ def hoerbuch_schritt(H, audio, hb):
         offen, ab_an = 0, False
     try:
         mp3_ = bool(texte_ and fremd.mp3_ordner())
+        o_ = fremd.mp3_ordner() if mp3_ else ""             # 4.5.20 (Q2): wie viele Kapitel haben Ton
+        n_mp3 = sum(os.path.exists(os.path.join(o_, os.path.splitext(os.path.basename(f))[0] + ".mp3"))
+                    for f in glob.glob(os.path.join(audio, "txt-md", "*.txt"))) if mp3_ else 0
     except (Exception, SystemExit):
-        mp3_ = False
+        mp3_, n_mp3 = False, 0
     try:                                              # 4.2 (V): Vorhören – gehörte Kapitel
         v_kap, v_alle, v_schlecht = fremd.vor_stand() if mp3_ else (0, 0, 0)
     except (Exception, SystemExit):
@@ -749,17 +752,19 @@ def hoerbuch_schritt(H, audio, hb):
             print(f"  {(GRUEN('✓') if ok_ else ROT('○'))} {FETT(t_)}{' ' * (4 - len(t_))}{txt_}"
                   + (GRUEN("   ← empfohlen") if t_ == next((x for x, o, _ in e_ if not o), None) else ""))
     empf = next((t_ for t_, ok_, _ in e_ if not ok_), None) or \
-        ("1" if not texte_ else "2" if not mp3_ else "3" if not v_fertig and (offen or not ab_an) else "4" if offen or v_schlecht else
+        ("1" if not texte_ else "2" if not voll_ else "3" if not v_fertig and (offen or not ab_an) else "4" if offen or v_schlecht else
          "5" if warten else "6")                      # 4.2: Weg 1–6 (3 = Vorhören)
     # 3.9.31: je Schritt Stand (✓ erledigt · ▶ hier weiter · ○ später) und grau, was passiert
     datum = lambda muster: (lambda l: time.strftime("%d.%m.", time.localtime(max(map(os.path.getmtime, l)))) if l else "")(
         glob.glob(os.path.join(audio, muster)))
     n_kap = len(glob.glob(os.path.join(audio, "txt-md", "*.txt")))
+    voll_ = mp3_ and (um == "probe" or n_mp3 >= n_kap)       # 4.5.20 (Q2): Buch = alle Kapitel vertont
     zip_ = datum(os.path.join("verkauf", "*Hoerbuch*.zip"))
     weg = [("1", "Texte aus dem Buch", f"{n_kap} Kapitel · {datum(os.path.join('txt-md', '*.txt'))}" if texte_ else "noch keine",
             texte_, "holt die Kapitel aus dem Buch – nur Geändertes; nach Buch-Änderungen wieder"),
-           ("2", "vertonen + prüfen", "alles vertont" if mp3_ else "noch nicht",
-            mp3_, f"erster Ton: spricht die Kapitel ({st} {'gratis' if st == 'F0' else 'bezahlt'})" + (" und hört sie ab" if ab_an else "")),
+           ("2", "vertonen + prüfen", ("noch nicht" if not mp3_ else f"alles vertont (Probe: {n_mp3} von {n_kap} Kapiteln)"
+                                        if um == "probe" else "alles vertont (Buch)" if voll_ else f"{n_mp3} / {n_kap} Kapitel vertont (Buch)"),
+            voll_, f"erster Ton: spricht die Kapitel ({st} {'gratis' if st == 'F0' else 'bezahlt'})" + (" und hört sie ab" if ab_an else "")),
            ("3", "Vorhören", f"{v_kap} / {v_alle} Kapitel gehört" + (f" · {v_schlecht} schlecht" if v_schlecht else "")
             if mp3_ else "nach 2", v_fertig, "schnell durchhören, nur sagen: 1 schlecht · 2 sehr schlecht – der Rest gilt als gut"),
            ("4", "Hörprüfung", (f"{offen} Stellen offen" + (f" · {v_schlecht} schlecht" if v_schlecht else "") if ab_an else
@@ -778,7 +783,8 @@ def hoerbuch_schritt(H, audio, hb):
         print("       " + GRAU(was))
     print("  " + GRAU("Ausprobieren ist sicher: jeder Schritt fragt zuerst, q = zurück."))
     print(" " + GRAU("─" * 61))
-    print(f"  {FETT('m')} mehr …   {FETT('fs')} {st} ↔ {'S0' if st == 'F0' else 'F0'}   {FETT('h')} hilfe   {FETT('q')} zurück")
+    print(f"  {FETT('m')} mehr …   {FETT('fs')} {st} ↔ {'S0' if st == 'F0' else 'F0'}   "       # 4.5.20 (Q4): Version sichtbar
+          f"{FETT('pb')} {um.capitalize()} ↔ {'Buch' if um == 'probe' else 'Probe'}   {FETT('h')} hilfe   {FETT('q')} zurück")
     k = frage(f" Wahl [↵ = {empf}]: ").lower().strip() or empf
     if k == "m":                                      # alle Einzelschritte wie bisher
         spalten_zeigen([("1 Texte", [("vt", "Texte aus dem Buch")]),                      # 4.5.7 (M1): nach dem Weg 1–6

@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.5.19
+# pureSATZ Hilfe · pureSATZ · Motor 4.5.20
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1303,7 +1303,7 @@ Kürzel | alt | Was passiert
 `pr` | `r` | Hörprobe → `audio/verkauf/hoerprobe.mp3`, spielt gleich ab. `v` = Vergleich: dieselbe Stelle als 96, 128 und 192 kbit
 `pl` | `l` | Hörprobe = genau die Leseprobe, aus den fertigen MP3 (MP3 + M4B)
 `fs` | `x` | Stufe F0 gratis ↔ S0 bezahlt. Was gilt, ist gold – oben in der Kopfzeile und in dieser Zeile
-`pb` | `n` | Version Probe ↔ Buch: Probe = vertonen nur die Kapitel der Leseprobe. Steht oben in der Kopfzeile
+`pb` | `n` | Version Buch ↔ Probe: Buch = alle Kapitel (Standard ab 4.5.20) · Probe = nur die Kapitel der Leseprobe (zum Testen mit wenig Zeichen). Steht oben in der Kopfzeile und unten beim Weg; bei 2 steht «alles vertont (Buch)» oder «alles vertont (Probe: 9 von 16 Kapiteln)», sonst «12 / 16 Kapitel vertont (Buch)»; Vorhören zählt nur Kapitel mit Ton
 `ab` |  | Abhören mit Whisper an ↔ aus (Standard aus – Ollie spricht gut, Whisper meldete fast nur Pseudofehler)
 `ei` · `az` · `wl` | `e` · `s` | Aussprache-Liste, `probe.txt` oder `audio.conf` im Editor · Azure-Schlüssel (`1` = F0, `2` = S0) · Wortliste von einem früheren Buch übernehmen
 `c` · `$` · `o` · `h` |  | Programme prüfen (Azure-Paket, Schlüssel, ffmpeg, espeak-ng) · Terminal in `audio/` · Ordner öffnen · diese Hilfe

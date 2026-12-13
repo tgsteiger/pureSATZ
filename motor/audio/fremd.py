@@ -412,7 +412,9 @@ def vor_uebernehmen(d=None):
 def vor_stand():
     """4.2 (V): (gehörte Kapitel, alle Kapitel, schlechte Sätze) fürs Menü – gehört = 90 % der Wörter."""
     d, n_ = vor_lesen(), 0
-    kap = glob.glob(os.path.join(DATEN, "txt-md", "*.txt"))
+    o = mp3_ordner()                                            # 4.5.20 (Q1): nur Kapitel mit Ton (Version Probe!)
+    kap = [f for f in glob.glob(os.path.join(DATEN, "txt-md", "*.txt"))
+           if o and os.path.exists(os.path.join(o, os.path.splitext(os.path.basename(f))[0] + ".mp3"))]
     for f in kap:
         n = os.path.splitext(os.path.basename(f))[0]
         w = len(WORT.findall(open(f, encoding="utf-8").read()))
@@ -1506,7 +1508,7 @@ let OFFEN=0;
 var TEILE=null;
 function teileBauen(){const g=[];document.querySelectorAll('.buch h3[data-kap]').forEach(h=>{const k=h.dataset.kap.slice(0,2);let t=g.find(x=>x.k===k);if(!t)g.push(t={k,hs:[]});t.hs.push(h)});
  g.forEach(t=>{const n=t.hs[0].dataset.kap,m=n.match(/Teil-(\d+)/i),nm=(n.split('_')[1]||n).replace(/-/g,' ');t.l=t.k==='00'?'V':m?'T'+m[1]:nm.slice(0,2);t.name=nm});return g}
-function teilStand(t){let a=0,b=0;t.hs.forEach(h=>{const p=h.nextElementSibling;if(!p)return;
+function teilStand(t){let a=0,b=0;t.hs.forEach(h=>{const p=h.nextElementSibling;if(!p||(VOR&&!h.querySelector('button.play')))return;   // 4.5.20 (Q1): ohne Ton zählt nicht
   if(VOR){const n=p._n||0,g=(VD.gehoert[h.dataset.kap]||[]).reduce((s,[x,y])=>s+y-x+1,0);a+=Math.min(g,n);b+=n;return}
   const vs=p.querySelectorAll('.w.vs-a').length,off=h.dataset.ok?0:new Set([...p.querySelectorAll('mark.ab:not(.weg)')].filter(m=>!erledigt(zeileVon(m))).map(m=>m.dataset.nr)).size+vs;
   const tot=Math.max((ALLE_ST[h.dataset.kap]||0)+p.querySelectorAll('mark.ab[data-art="fremd"]').length+vs,off);a+=tot-off;b+=tot});return b?a/b:1}
@@ -1516,8 +1518,8 @@ function teileZeigen(){const d=document.getElementById('teile');if(!d)return;TEI
  const w=(VOR&&woerter[jetztI])||letztesWort||(akt&&akt.closest&&akt),ak=w?TEILE.findIndex(t=>t.hs.some(h=>h===w||(h.nextElementSibling&&h.nextElementSibling.contains(w)))):-1;
  d.innerHTML=TEILE.map((t,i)=>{if(EINFACH){const k=teilK1(t);   // 4.4 (K1)
    return '<button class="tl '+k.c+(k.ug&&k.c!=='gy'?' ug':'')+(i===ak?' akt':'')+'" data-t="'+i+'" title="'+esc(t.name)+' · '+(k.n?k.n+(k.n===1?' Stelle':' Stellen')+' von dir offen':'nichts offen')+(k.ug?' · noch nicht ganz gehört':'')+'">'+t.l+(k.n?'·'+k.n:'')+'</button>'}
-  const q=teilStand(t),c=q>=(VOR?.9:.999)?'gr':q<.25?'ro':'or';
-  return '<button class="tl '+c+(i===ak?' akt':'')+'" data-t="'+i+'" title="'+esc(t.name)+' · '+Math.round(q*100)+(VOR?' % gehört':' % erledigt')+'">'+t.l+'</button>'}).join('')}
+  const q=teilStand(t),stumm=VOR&&!t.hs.some(h=>h.querySelector('button.play')),c=stumm?'gy':q>=(VOR?.9:.999)?'gr':q<.25?'ro':'or';   // 4.5.20 (Q1): Teil ohne Ton = grau gestrichelt
+  return '<button class="tl '+c+(i===ak?' akt':'')+'" data-t="'+i+'" title="'+esc(t.name)+' · '+(stumm?'noch nicht vertont (Version Probe – ganzes Buch: hb → pb)':Math.round(q*100)+(VOR?' % gehört':' % erledigt'))+'">'+t.l+'</button>'}).join('')}
 document.getElementById('teile').addEventListener('click',e=>{const b=e.target.closest('.tl');if(!b)return;const t=TEILE[+b.dataset.t];
  if(VOR){const h=t.hs.find(x=>!kapGehoert(x)&&x.querySelector('button.play'))||t.hs[0];oben(h);const w=h.nextElementSibling.querySelector('.w');if(w)vorAb(w);return}
  if(EINFACH){const v=t.hs.map(h=>h.nextElementSibling&&h.nextElementSibling.querySelector('.w.vs-a')).find(Boolean);if(v){vsGesehen.add(v);vsZeigen(v);return}}   // 4.4: Klick = erste offene Stelle
@@ -1680,9 +1682,9 @@ function vorSpur(i){const w=woerter[i];if(!w||w._i%1)return;const p=w.closest('p
   if(i%25===0){try{localStorage.setItem('hv-wo',kap+'|'+w._i)}catch(e){}vorStand()}}
  if(!vLetzt||vLetzt.w!==w)vLetzt={p,w,k:i}}
 function kapGehoert(h){const p=h.nextElementSibling;return p&&p._n&&(VD.gehoert[h.dataset.kap]||[]).reduce((s,[x,y])=>s+y-x+1,0)>=.9*p._n}
-function vorStand(){const e=document.getElementById('v-stand');if(!e)return;const hs=[...document.querySelectorAll('.buch h3[data-kap]')];
+function vorStand(){const e=document.getElementById('v-stand');if(!e)return;const alle=[...document.querySelectorAll('.buch h3[data-kap]')],hs=alle.filter(h=>h.querySelector('button.play'));   // 4.5.20 (Q1): nur Kapitel mit Ton
  const n1=Object.values(VD.schlecht).flat().filter(x=>x[2]===1).length,n2=Object.values(VD.schlecht).flat().filter(x=>x[2]===2).length;
- e.textContent='gehört '+hs.filter(kapGehoert).length+' / '+hs.length+' Kapitel · '+n1+' schlecht · '+n2+' sehr schlecht';teileZeigen()}
+ e.textContent='gehört '+hs.filter(kapGehoert).length+' / '+hs.length+' Kapitel · '+n1+' schlecht · '+n2+' sehr schlecht'+(alle.length>hs.length?' · '+(alle.length-hs.length)+' noch ohne Ton (Probe – ganzes Buch: hb → pb)':'');teileZeigen()}
 function vMeld(t){const e=document.getElementById('v-meld');if(e){e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.textContent='',4000)}}
 function vorMarke(st){const w=(!sp.paused&&woerter[jetztI])||letztesWort;if(!w||!w.closest('.buch p')){vMeld('zuerst ▶ abspielen');return}
  let b=satzVonBis(w);if(!b)return;
@@ -1723,7 +1725,7 @@ function vorLos(){let w=null;try{const [kap,i]=(localStorage.getItem('hv-wo')||'
  if(!w){const h=[...document.querySelectorAll('.buch h3[data-kap]')].find(x=>!kapGehoert(x)&&x.querySelector('button.play'));w=h&&h.nextElementSibling.querySelector('.w')}
  if(w){w.scrollIntoView({block:'center'});vorAb(w)}else vMeld('✓ alles vorgehört – Tab schliessen, im Menü 4 Hörprüfung')}
 function vorWeiterKapitel(){const hs=[...document.querySelectorAll('.buch h3[data-kap]')],i=hs.indexOf(altK.closest('h3'));
- const n=hs.slice(i+1).find(h=>h.querySelector('button.play'));if(!n){vMeld('✓ Buchende – Tab schliessen, im Menü 4 Hörprüfung');vdSenden();return}
+ const n=hs.slice(i+1).find(h=>h.querySelector('button.play'));if(!n){vMeld(hs.some(h=>!h.querySelector('button.play'))?'✓ alle vertonten Kapitel gehört (Probe – ganzes Buch: hb → pb) – Tab schliessen, im Menü 4':'✓ Buchende – Tab schliessen, im Menü 4 Hörprüfung');vdSenden();return}
  vLetzt=null;const w=n.nextElementSibling.querySelector('.w');if(w)vorAb(w)}
 function vorSatz(r){const w=(!sp.paused&&woerter[jetztI])||letztesWort;if(!w)return vorLos();const b=satzBereich(w);if(!b)return;
  const ws=[...w.closest('p').querySelectorAll('.w')];let z;
