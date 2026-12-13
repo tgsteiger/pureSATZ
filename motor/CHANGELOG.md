@@ -3,6 +3,11 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.5 (Dezember 2026) – Hörprüfung beenden
+- «⏹ beenden» unten in der Station: speichert, was offen ist, beendet die Hörprüfung, das Menü läuft weiter.
+- Alles erledigt: oben rechts «🎉 Juhui, geschafft – beenden» (weiter im Menü: 5 Schlusslauf); «alles geprüft» mit ⏹ beenden.
+- Nach dem Beenden: Seite «✓ Hörprüfung beendet» – Tab schliessen (der Browser lässt das nicht immer selbst zu).
+
 ## 4.5.4 (Dezember 2026) – Hörprüfung: Station einklappen, Pausen
 - ▼ klappt die Station bis aufs Wort zu (wirkte im einfachen Modus bisher nicht). Bleibt zu beim Weiterklicken
   im Text und nach dem Neuladen; Klick aufs Wort oben = wieder auf. Ton und Tasten gehen weiter.

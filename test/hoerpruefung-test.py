@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hörprüfung – Test ohne Azure und ohne Ton (pureSATZ 4.4.8 T · 4.4.9: ↶ vorher, gleichzeitig speichern, gelöschte Regel · 4.5: Fassungen ‹ › · 4.5.1: Station-Reihenfolge · 4.5.2: eine Knopfzeile, Feld darunter · 4.5.3: IPA zwei Wörter, Mitlaute, ⌨ · 4.5.4: Einklappen, Pausen).
+"""Hörprüfung – Test ohne Azure und ohne Ton (pureSATZ 4.4.8 T · 4.4.9: ↶ vorher, gleichzeitig speichern, gelöschte Regel · 4.5: Fassungen ‹ › · 4.5.1: Station-Reihenfolge · 4.5.2: eine Knopfzeile, Feld darunter · 4.5.3: IPA zwei Wörter, Mitlaute, ⌨ · 4.5.4: Einklappen, Pausen · 4.5.5: beenden).
 
 Prüft, ob die Seite nach einer Korrektur den NEUEN Satz verlangt (/satz) und nicht den alten Kapitel-Ton spielt –
 vor dem Speichern, nach dem automatischen Speichern, nach dem Neuladen, mit Klick, s und Doppelklick.
@@ -228,6 +228,17 @@ def main():
             laden()
             s.evaluate(f"setzen({o!r},'l')")
             s.wait_for_function("Object.keys(ent).length===0", timeout=15000)
+            print("13 beenden (4.5.5 E1–E4)")
+            ok(s.inner_text("#juhui") == "", "Juhui erst, wenn alles erledigt ist")
+            ok(s.is_visible("#pop .beenden") or s.evaluate("!!document.querySelector('#pop .beenden')"), "⏹ beenden unten da")
+            s.evaluate("""(()=>{for(const k in VD.schlecht)delete VD.schlecht[k];document.querySelectorAll('.buch h3[data-kap]').forEach(h=>h.dataset.ok='1');vsZeichnen();filtern()})()""")
+            ok("Juhui" in s.inner_text("#juhui"), "alles erledigt → 🎉 Juhui oben")
+            s.evaluate(f"ent[{o!r}]={{a:'p',p:'Pa-pier-korb'}};zeigen()")   # noch nicht gespeichert
+            s.click("#juhui .juhui"); s.wait_for_timeout(2500)
+            ok(s.evaluate("document.body.classList.contains('beendet')") and "beendet" in s.inner_text(".ende"), "Seite: Hörprüfung beendet")
+            zl = [z for z in open(liste(), encoding="utf-8") if z.lower().startswith(o.lower() + " =")]
+            ok(zl and "Pa-pier-korb" in zl[0], "beenden hat zuerst gespeichert")
+            ok(srv.poll() is not None or (srv.wait(timeout=5) is not None), "Server beendet")
             b.close()
         ok(open(liste() + ".bak", encoding="utf-8").read() == start_liste, ".bak = Stand vor der Hörprüfung (4.4.9 B)")
     finally:

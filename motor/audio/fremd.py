@@ -774,6 +774,11 @@ def server(vor=False):
             self.senden("nicht gefunden", "text/plain; charset=utf-8", 404)
 
         def do_POST(self):
+            if self.path == "/ende":                                   # 4.5.5 (E1): ⏹ beenden – Seite hat schon gespeichert
+                self.rfile.read(int(self.headers.get("Content-Length", 0)))
+                zustand["weg"] = True
+                threading.Thread(target=srv.shutdown, daemon=True).start()
+                return self.senden("ok", "text/plain")
             if self.path in ("/weg", "/da"):                           # 3.9.18 (B1): Seite geschlossen? · 3.9.21: «da» nach dem Laden
                 self.rfile.read(int(self.headers.get("Content-Length", 0)))
                 if self.path == "/da":
@@ -977,7 +982,9 @@ body.einfach #pop-ok .einst{display:flex;align-items:center;gap:6px;margin-top:6
 body.einfach #pop-ok .einst button,body.einfach #pop-ok .einst input{font-weight:normal}
 body.einfach #pop-ok:has(.pop-feld) .reihe button[data-a="p"]{background:var(--gold);color:#fff;border-color:var(--gold)} body.einfach #pop-wort .vs-hinweis{flex-basis:100%}
 body.einfach #pop .pop-inhalt>#pop-wort{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
-.feld-tipp{display:none} #pop .pause-auf{border:none;background:none;padding:0 2px;font-size:11px;color:var(--gold);cursor:pointer}   /* 4.5.4 */
+.feld-tipp{display:none} #juhui{position:absolute;right:16px;top:6px;text-align:right} #juhui small{display:block;font-size:11px;color:#888}   /* 4.5.5 */
+#juhui .juhui{background:#2e7d32;color:#fff;border-color:#2e7d32;font-weight:bold;font-size:14px;padding:4px 12px} .ende{max-width:560px;margin:15vh auto;text-align:center;font-size:16px} body.beendet>*:not(.ende){display:none!important}
+body.einfach #pop .beenden{margin-left:auto} body.einfach #pop .beenden~.zurueck{margin-left:4px} #pop .beenden{color:#888} #pop .pause-auf{border:none;background:none;padding:0 2px;font-size:11px;color:var(--gold);cursor:pointer}   /* 4.5.4 */
 .pausen{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:3px} .pausen>small{color:#888;margin-right:2px} .pausen button{font-size:13px;padding:1px 6px} .pausen button i{font-style:normal;font-size:10px;opacity:.65}
 body.einfach #pop.zu .pop-kopf b .wort{cursor:pointer} body.einfach #pop.zu .pop-inhalt{display:none} body.einfach #pop.zu{min-height:0;height:auto!important;resize:none;overflow:hidden} .pausen[hidden]{display:none}   /* 4.5.4: zu war im einfachen Modus wirkungslos */ .ipa-wort{border-top:1px dotted var(--line);margin-top:3px;padding-top:2px} .ipa-wort>small{font-weight:bold}   /* 4.5.3 */
 .tastatur{flex-basis:100%;border:1px solid var(--line);border-radius:6px;padding:4px 6px;margin-top:4px} .tastatur .tg{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:2px 0}
@@ -1006,7 +1013,7 @@ body.einfach #pop .pop-unten{flex-wrap:wrap;gap:4px 3px} body.einfach #st-fest{f
 .pop-feld input{font-size:14px;padding:3px 6px;min-width:150px} .pop-feld small{font-size:11px} #pop .pop-feld .feld-sp{font-size:14px;padding:2px 10px;background:#2e7d321f;border-color:#2e7d32;color:#2e7d32;font-weight:bold}
 #weiter-wahl{font:inherit;font-size:12px;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:var(--box);color:var(--fg);cursor:pointer}
 </style></head><body>
-<div id="oben"><b>Hörprüfung</b> <span id="offen"></span> <span class="filt">·
+<div id="oben"><span id="juhui"></span><b>Hörprüfung</b> <span id="offen"></span> <span class="filt">·
 <button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f ab-fremd" data-f="fremd">fremd <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
 · <button class="s b-fr" data-s="fr">fr <span class="z"></span></button><button class="s b-en" data-s="en">en <span class="z"></span></button><button class="s b-es" data-s="es">es <span class="z"></span></button><button class="s b-it" data-s="it">it <span class="z"></span></button>
 · <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button></span><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button><button onclick="kapSprung()" title="zu einem Kapitel springen (Taste k)">☰ Kapitel</button><button onclick="oben(document.getElementById('rg-such'))" title="zur Aussprache-Liste">☰ Wortliste</button>
@@ -1036,7 +1043,7 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <div class="pop-z" id="pop-weiter"></div>
 <div id="pop-kn"></div><div class="pop-z" id="st-zahl"></div><span id="st-meldung"></span>
 <div class="pop-z pop-unten"><button id="st-bis" onclick="bisHierPasst()" title="alle offenen Stellen dieses Kapitels bis zum gehörten Satz auf passt (Taste b)"></button><button id="st-kap" onclick="stKapPasst()" title="Taste K (gross)"></button><span id="st-fest"></span>
-<span class="rechts"></span><button class="zurueck" onclick="vsZurueck()" title="zurück zur letzten Stelle (←)">← zurück</button><button class="weiter" onclick="naechste()" title="nächste Stelle (→)">→ weiter</button><button class="satz" onclick="naechsterSatz()" title="nächsten Satz abspielen (Taste n)">⏭ Satz</button></div></div></div>
+<span class="rechts"></span><button class="beenden" onclick="beenden()" title="speichern und Hörprüfung beenden – weiter im Menü">⏹ beenden</button><button class="zurueck" onclick="vsZurueck()" title="zurück zur letzten Stelle (←)">← zurück</button><button class="weiter" onclick="naechste()" title="nächste Stelle (→)">→ weiter</button><button class="satz" onclick="naechsterSatz()" title="nächsten Satz abspielen (Taste n)">⏭ Satz</button></div></div></div>
 <div id="leiste"><span id="zahl">Noch nichts entschieden.</span>
 <button onclick="kopieren()">📋 kopieren</button><button id="sp" onclick="speichern()" style="display:none">💾 in Aussprache-Liste übernehmen</button>
 <span id="meldung"></span><pre id="zeilen"></pre>
@@ -1421,7 +1428,9 @@ function filtern(){const z={anders:0,fehlt:0,unsicher:0,pause:0,fremd:0,korr:0},
   +[['en','#2e8b57'],['fr','#2f6fb5'],['es','#c0392b'],['it','#8e44ad']].map(([l,c])=>nb(l,zs[l],c,"weiterNur(null,'"+l+"')")).join('')+'</select>':'';
  const nur=aus.size===ARTEN.length-1?ARTEN.find(a=>!aus.has(a)):null;   // 4.1 (B): eine Art gewählt → alle auf einmal abhaken
  if(nur&&!spr&&z[nur]&&['anders','fehlt','unsicher','pause'].includes(nur))document.getElementById('pop-weiter').insertAdjacentHTML('beforeend','<button class="alle-ok" onclick="allePasst(\''+nur+'\')" title="alle offenen Stellen dieser Art auf passt setzen">✓ alle '+z[nur]+' '+(nur==='pause'?'Pause':nur)+' passt</button>');
- OFFEN=EINFACH?vn:offen;fortschritt();kapListe();teileZeigen()}
+ OFFEN=EINFACH?vn:offen;fortschritt();kapListe();teileZeigen();   // 4.5.5 (E2): alles erledigt → Juhui oben
+ {const hs_=[...document.querySelectorAll('.buch h3[data-kap]')],fertig=EINFACH?!vn&&hs_.every(h=>h.dataset.ok||kapGehoert(h)):!offen&&!vn,j=document.getElementById('juhui');
+  if(j)j.innerHTML=fertig&&SERVER?'<button class="juhui" onclick="beenden()">🎉 Juhui, geschafft – beenden</button><small>weiter im Menü: 5 Schlusslauf</small>':''}}
 let OFFEN=0;
 // 4.3 (N): Teile-Leiste V · T1 … – Vorhören: wie viel gehört · Hörprüfung: wie viel erledigt (rot wenig · orange halb · grün fertig)
 var TEILE=null;
@@ -1557,7 +1566,7 @@ function naechste(){if(!VOR){if(EINFACH&&vsKorrigiert())document.getElementById(
   if(amEnde){uebersprungen.clear();akt=null;document.getElementById('meldung').textContent=' ↻ Buchende – wieder von vorn ('+OFFEN+' offen)'}}   // 4.1: Runde fertig, sichtbar
  if(!ms.length){const m=document.getElementById('meldung');
   if(!OFFEN){const alt=document.querySelectorAll('.alt-ton').length,n=Object.keys(ent).length;   // 4.1 (E): alles geprüft
-   m.innerHTML='<b style="color:#2e7d32">✓ alles geprüft</b>'+(n?' · zuerst 💾 speichern':'')+(alt?' · '+alt+' Kapitel warten auf neuen Ton':'')+' → Tab schliessen, im Menü 5 Schlusslauf'}
+   m.innerHTML='<b style="color:#2e7d32">✓ alles geprüft</b>'+(alt?' · '+alt+' Kapitel warten auf neuen Ton':'')+(SERVER?' <button onclick="beenden()">⏹ beenden</button> → im Menü 5 Schlusslauf':' → im Menü 5 Schlusslauf')}   // 4.5.5 (E4)
   else m.innerHTML='Keine Stelle im Filter'+(spr?' ('+spr+')':'')+' · <button onclick="weiterNur()">alle zeigen ('+OFFEN+')</button>';   // 4.1 (F)
   pop.classList.remove('zu');return}
  const key=x=>x.dataset.nr+'|'+(x.dataset.j||''),m=(akt&&ms.find(x=>key(x)!==key(akt)&&(akt.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)))||ms[0];
@@ -1769,6 +1778,13 @@ addEventListener('load',()=>{const sk=sessionStorage.getItem('spielen');if(!sk||
  const k=document.querySelector('button.play[data-kap="'+CSS.escape(sk)+'"]');if(!k)return;k.scrollIntoView({block:'center'});altSpielen(k,()=>0,null);
  setTimeout(()=>{if(sp.paused)document.getElementById('meldung').textContent=' ✓ neu gesprochen – ▶ mithören klicken'},1500)});
 addEventListener('pagehide',()=>{if(SERVER)navigator.sendBeacon('/weg')});
+async function beenden(){const m=document.getElementById('meldung');m.textContent=' ⏳ speichern und beenden …';   // 4.5.5 (E1–E3)
+ try{if(Object.keys(ent).length)await speichern(true)}catch(x){}
+ if(Object.keys(ent).length){m.textContent=' ✖ nicht gespeichert – nochmals ⏹ beenden';return}
+ try{if(vdNeu&&SERVER)await fetch('/vorhoeren',{method:'POST',body:JSON.stringify(VD)});vdNeu=false;if(SERVER)await fetch('/ende',{method:'POST',body:'{}'})}catch(x){}
+ const alt=document.querySelectorAll('.alt-ton').length;sp.pause();
+ document.body.classList.add('beendet');document.body.insertAdjacentHTML('beforeend','<div class="ende"><h2>✓ Hörprüfung beendet</h2><p>Alles gespeichert. Du kannst diesen Tab schliessen (⌘W bzw. Ctrl+W).</p><p>Weiter im Terminal: Hörbuch-Menü'+(alt?' → <b>5 Schlusslauf</b> ('+alt+' Kapitel warten auf neuen Ton)':'')+'.</p></div>');scrollTo(0,0);
+ document.title='Hörprüfung beendet';setTimeout(()=>{try{window.close()}catch(e){}},400)}
 function neuLaden(){try{sessionStorage.setItem('hp-pos',JSON.stringify({y:scrollY,o:pop.dataset.o||'',nr:(popArgs&&popArgs[1])||''}));history.scrollRestoration='manual'}catch(e){}location.reload()}   // 4.1: nach 💾 am gleichen Ort bleiben
 addEventListener('load',()=>{let p=null;try{p=JSON.parse(sessionStorage.getItem('hp-pos'));sessionStorage.removeItem('hp-pos')}catch(e){}if(!p)return;
  requestAnimationFrame(()=>{scrollTo(0,p.y);gescrollt=Date.now()+9000;try{history.scrollRestoration='auto'}catch(e){}});
