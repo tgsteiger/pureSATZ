@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.5.9
+# pureSATZ Hilfe · pureSATZ · Motor 4.5.10
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -2086,6 +2086,7 @@ Beginn | Mitte Oktober 2026 – erste Skripte für Druck-PDF, E-Book und Booklet
 Erste Version im Git | 21.10.2026 (2.16.0)
 Stand dieser Zeilen | 13.12.2026 (4.5.7) – rund 360 Versionen in 8 Wochen
 Aufwand (geschätzt) | 43 Tage mit Arbeit an pureSATZ und am Buch, rund 90 Sitzungen. Belegt durch die Zeitstempel: mindestens 180 Stunden; mit der Woche vor dem Git, Testen, Probedrucken, Vorhören und Hörprüfung realistisch 250–300 Stunden – etwa 6 bis 7 volle Arbeitswochen in zwei Monaten
+Wann | Vieles entstand in den Nachtstunden: fast die Hälfte der gespeicherten Versionen zwischen 20 Uhr und 6 Uhr, jede fünfte nach 23 Uhr – spät abends bis tief in die Nacht, manchmal bis in die frühen Morgenstunden (gegen 4 Uhr)
 Die grossen Schritte | Oktober: Druck, E-Book, Booklet, Probedrucke · November: Menü, Hilfe, mehrere Computer, pureSATZ 3.0 (einheitliche Befehle), Hörbuch mit Azure · Dezember: Vorhören, Hörprüfung im Browser, Verkauf
 
 Es geht weiter – aber der grosse Teil steht.

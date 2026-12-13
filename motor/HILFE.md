@@ -1986,6 +1986,7 @@ Gebaut mit KI-Unterstützung (Claude), Zeile für Zeile geprüft, getestet und a
 | Erste Version im Git | 21.10.2026 (2.16.0) |
 | Stand dieser Zeilen | 13.12.2026 (4.5.7) – rund 360 Versionen in 8 Wochen |
 | Aufwand (geschätzt) | 43 Tage mit Arbeit an pureSATZ und am Buch, rund 90 Sitzungen. Belegt durch die Zeitstempel: mindestens 180 Stunden; mit der Woche vor dem Git, Testen, Probedrucken, Vorhören und Hörprüfung realistisch **250–300 Stunden** – etwa 6 bis 7 volle Arbeitswochen in zwei Monaten |
+| Wann | Vieles entstand in den Nachtstunden: fast die Hälfte der gespeicherten Versionen zwischen 20 Uhr und 6 Uhr, jede fünfte nach 23 Uhr – spät abends bis tief in die Nacht, manchmal bis in die frühen Morgenstunden (gegen 4 Uhr) |
 | Die grossen Schritte | Oktober: Druck, E-Book, Booklet, Probedrucke · November: Menü, Hilfe, mehrere Computer, pureSATZ 3.0 (einheitliche Befehle), Hörbuch mit Azure · Dezember: Vorhören, Hörprüfung im Browser, Verkauf |
 
 Es geht weiter – aber der grosse Teil steht.

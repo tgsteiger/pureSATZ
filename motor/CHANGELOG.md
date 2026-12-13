@@ -3,6 +3,11 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.10 (Dezember 2026) – Hilfe immer aktuell
+- h im Menü (Hörbuch, Untermenüs): Ist die hilfe.html im Buch älter als der Motor (HILFE.md, VERSION, START.md),
+  wird sie zuerst neu gebaut – vorher öffnete sich eine alte Hilfe ohne die neuen Abschnitte.
+- Hilfe «Wie pureSATZ entstanden ist»: Zeile «Wann» – vieles entstand in den Nachtstunden.
+
 ## 4.5.7 (Dezember 2026) – Hörbuch-Menü «m» nach dem Weg 1–6
 - `hb` → `m`: Einzelschritte nach 1 Texte · 2 vertonen · 3 Vorhören · 4 Hörprüfung · 5 Schlusslauf · 6 Verkauf geordnet,
   Einstellungen kompakt darunter. Nicht mehr gezeigt (Tasten gehen weiter): hk abhören (Whisper), va alles in einem.

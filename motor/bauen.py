@@ -1128,7 +1128,7 @@ def main():
         roh = sys.argv[1:]
         wort = " ".join(roh[[x.lower() for x in roh].index("hilfe") + 1:]).strip()
         if not wort:
-            hilfe(oeffnen=True); return
+            hilfe(oeffnen=os.environ.get("HILFE_OEFFNEN", "1") == "1"); return   # 4.5.10: Menü öffnet selbst beim Abschnitt
         hilfe()                                       # sh build.sh hilfe isbn: Treffer zeigen, Hilfe gefiltert öffnen
         import hilfe as H
         for g, t, z, n in H.finden(BASE, wort) or []:

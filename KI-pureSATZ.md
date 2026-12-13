@@ -181,6 +181,7 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   4.5.7: menu «m» = spalten_zeigen mit Gruppen 1–6, Einstellungen im «Weiteres»-Text; hk/va nur noch als Tasten. HILFE.md: «Das Menü hb» neu + «Die Station». README, docs/landingpage.py (Kachel Hörbuch).
   4.5.7 (H1–H3): menu.hilfe_zeigen(anker) + HILFE_ANKER (untermenue: h, falls frei); fremd GET /hilfe.html + /fonts/*, #hilfe-link; hilfe.py: kein Abschnitt → Suchwort.
   START.md «4. Dein Hörbuch bauen». HILFE.md «Wie pureSATZ entstanden ist» (Aufwand aus git-Zeitstempeln pureSATZ+Leben123: 43 Tage, 88 Sitzungen, ≥180 h, real 250–300 h). Test Abschnitt 14.
+  4.5.10: hilfe_zeigen baut hilfe.html neu, wenn älter als motor/HILFE.md, VERSION, START.md (bauen.py hilfe mit HILFE_OEFFNEN=0).
   T (13.12.): «Teil 5» → Regel «Teil 5 = Fünfter Teil» (aussprache-ollie.txt) – Ton sagt «Fünfter Teil», Text zeigt «Teil 5».
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.

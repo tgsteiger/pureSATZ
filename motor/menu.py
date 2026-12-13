@@ -345,8 +345,11 @@ HILFE_ANKER = {"Druck …": "Plattform-Dateien", "Stichworte …": "Stichwortver
 def hilfe_zeigen(anker=""):
     """4.5.7 (H1): hilfe.html beim passenden Abschnitt öffnen (Anker oder Suchwort – findet die Seite nichts, sucht sie)."""
     hilfe = os.path.join(BASE, "hilfe.html")
-    if not os.path.exists(hilfe):
-        bauen("hilfe")
+    quellen = [p for p in (os.path.join(MOTOR, "HILFE.md"), os.path.join(MOTOR, "VERSION"), os.path.join(BASE, "START.md"),
+                           os.path.join(PURESATZ or "", "START.md"), os.path.join(BASE, "meine-hilfe.md")) if os.path.exists(p)]
+    if not os.path.exists(hilfe) or os.path.getmtime(hilfe) < max(map(os.path.getmtime, quellen), default=0):   # 4.5.10: alte Hilfe neu bauen
+        print(" Hilfe ist älter als der Motor – baue sie neu …")
+        subprocess.run([sys.executable, os.path.join(MOTOR, "bauen.py"), "hilfe"], cwd=BASE, env=dict(os.environ, HILFE_OEFFNEN="0"))
     import webbrowser
     webbrowser.open("file://" + hilfe + ("#" + anker if anker else ""))
 
