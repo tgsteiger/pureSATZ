@@ -3,6 +3,11 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.4.8 (Dezember 2026) – Korrektur gleich hörbar
+- Hörprüfung: Nach dem automatischen Speichern spielt ▶ Satz, Klick aufs Wort, s, → weiter und ← zurück die Korrektur
+  (neu gesprochen, Player grün) – nicht mehr den alten Kapitel-Ton. Gilt bis zum Neu-Vertonen.
+- Gespeicherte Wörter werden sofort grün markiert, ohne Neuladen.
+
 ## 4.4.7 (Dezember 2026) – «← zurück» zur letzten Stelle
 - Station: «← zurück» (Taste ←) neben «→ weiter» – springt zur zuletzt besuchten Stelle, mehrmals = weiter zurück.
 - Leiste in zwei Reihen: oben «↶ vorher · 🗑 normal · ✓ gut, fertig», darunter rechts «← zurück · → weiter».

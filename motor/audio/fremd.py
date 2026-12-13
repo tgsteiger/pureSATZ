@@ -1238,9 +1238,10 @@ function satzSpielen(w){if(!w)return;letztesWort=w;stUnten();const b=satzBereich
  if(korrigiert(w)){satzHoeren(w);return}
  if(b.k)altSpielen(b.k,()=>zeitVon(w)-.15,b.n?()=>zeitVon(b.n)-.05:null)}   // 3.9.34: ab dem angeklickten Wort
 // 3.9.33 (G2): grün = gespeichert, aber noch nicht im Ton (verschwindet nach dem Neu-Vertonen)
-document.querySelectorAll('.buch h3[data-neu]').forEach(h=>{let neu=[];try{neu=JSON.parse(h.dataset.neu)}catch(e){}if(!neu.length)return;
+function gruen(p,neu){   // 4.4.8 (F3): auch nach dem automatischen Speichern
  const w_=new Set(neu.flatMap(o=>o.toLowerCase().split(/[^\p{L}\p{N}'’-]+/u).filter(Boolean)));
- const p=h.nextElementSibling;if(p)p.querySelectorAll('.w').forEach(w=>{if(w_.has(w.textContent.toLowerCase()))w.classList.add('gespeichert')})});
+ if(p)p.querySelectorAll('.w').forEach(w=>{if(w_.has(w.textContent.toLowerCase()))w.classList.add('gespeichert')})}
+document.querySelectorAll('.buch h3[data-neu]').forEach(h=>{let neu=[];try{neu=JSON.parse(h.dataset.neu)}catch(e){}if(neu.length)gruen(h.nextElementSibling,neu)});
 // 3.9.36 (L1–L4): Aussprache-Liste – Klick = anhören + Popup, ×N = zur Stelle im Text, Suchfeld
 document.querySelectorAll('#rg li').forEach(li=>{const o=li.dataset.o,erst=o.toLowerCase().split(/\s+/)[0];
  const st=[...document.querySelectorAll('.buch .w')].filter(w=>(w.dataset.regel||'').toLowerCase()===o.toLowerCase()&&w.textContent.toLowerCase()===erst);
@@ -1274,7 +1275,7 @@ async function satzHoeren(w){if(!w||!SERVER)return;const m=document.getElementBy
   m.textContent=' ▶ Satz (neu): '+t.slice(0,60)+(t.length>60?' …':'')}catch(x){m.textContent=' ✖ '+fehlerText(x)}}
 function korrigiert(w){if(!SERVER||!w.closest('p'))return false;const h=w.closest('p').previousElementSibling,t=satzVon(w);   // 3.9.29 (V4)
  let neu=[];try{neu=JSON.parse(h&&h.dataset.neu||'[]')}catch(e){}
- return neu.concat(Object.keys(ent)).some(o=>new RegExp('(^|[^\\p{L}\\p{N}])'+o.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','iu').test(t))}
+ return neu.concat(Object.keys(ent),[...GEAENDERT]).some(o=>new RegExp('(^|[^\\p{L}\\p{N}])'+o.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','iu').test(t))}
 function hin(m){const tr=document.querySelector('#ab tr[data-nr="'+m.dataset.nr+'"]'),w=m.querySelector('.w')||m;   // 4.1 (Z): zur Stelle, Station, Satz
  document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));akt=m;m.classList.add('ziel');letztesWort=w;
  m.scrollIntoView({block:'center',behavior:'smooth'});gescrollt=Date.now()+9000;oeffnen((tr&&tr.dataset.o)||w.dataset.regel||w.textContent,m.dataset.nr);satzSpielen(w)}
@@ -1585,9 +1586,11 @@ async function speichern(still){const snap=JSON.stringify(ent),eintraege=Object.
  const r=await fetch('/speichern',{method:'POST',body:JSON.stringify({eintraege})}),j=await r.json();
  if(!j.ok){if(still)document.getElementById('meldung').textContent=' ✖ '+j.fehler;else alert('✖ '+j.fehler);return}
  if(!still){for(const k in ent)delete ent[k];sessionStorage.setItem('gespeichert',j.ok);neuLaden();return}
- const alt=JSON.parse(snap);for(const {o,zeile:z} of eintraege){if(z.startsWith('#'))delete REGELN[o];else REGELN[o]=z;   // still: Seite bleibt, Stellen gelten als erledigt
+ const alt=JSON.parse(snap);for(const {o,zeile:z} of eintraege){GEAENDERT.add(o);   // 4.4.8 (F1): gespeichert = bleibt korrigiert bis zum Neu-Vertonen
+ if(z.startsWith('#'))delete REGELN[o];else REGELN[o]=z;   // still: Seite bleibt, Stellen gelten als erledigt
   document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{if(tr.dataset.o===o){tr.classList.add('weg');document.querySelectorAll('mark.ab[data-nr="'+tr.dataset.nr+'"]').forEach(m=>m.classList.add('weg'))}});
   if(JSON.stringify(ent[o])===JSON.stringify(alt[o]))delete ent[o]}
+ const gs=eintraege.filter(e=>!e.zeile.startsWith('#')).map(e=>e.o);if(gs.length)document.querySelectorAll('.buch h3+p').forEach(p=>gruen(p,gs));
  zeigen();filtern();if(popArgs)oeffnen(...popArgs);const zl=document.getElementById('zahl');zl.textContent='✓ automatisch gespeichert ('+eintraege.length+')';zl.className='gut'}
 (()=>{const g=sessionStorage.getItem('gespeichert');if(g){sessionStorage.removeItem('gespeichert');const zl=document.getElementById('zahl');
  zl.textContent=g==="neu vertont"?"✓ neu vertont – die Korrekturen sind jetzt im Ton":"✓ gespeichert · s = anhören";zl.className='gut';zl.title=g}})();

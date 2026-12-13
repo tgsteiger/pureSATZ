@@ -160,6 +160,7 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   ipaLive: klein, ä→ɛ ö→ø ü→y (textvor.ipa_sauber gleich); .ipa-zurueck schliesst das Feld.
   4.4.6: body.einfach #pop: .pop-inhalt flex column mit order (wort 1, gross 2, feld 3, spieler 4, rest 8, unten 9), resize:both; ipaHilfe Laute in details.laute (localStorage hp-laute).
   4.4.7: VERLAUF (vsZeigen pusht) + vsZurueck() (Knopf .zurueck, Taste ← nur EINFACH); #st-fest eigene Reihe.
+  4.4.8: Bug alter Ton nach Autospeichern: speichern(still) trägt jedes o in GEAENDERT ein, korrigiert(w) prüft data-neu + ent + GEAENDERT; gruen(p,neu) markiert auch nach dem Speichern (h3+p).
   T (13.12.): «Teil 5» → Regel «Teil 5 = Fünfter Teil» (aussprache-ollie.txt) – Ton sagt «Fünfter Teil», Text zeigt «Teil 5».
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.
