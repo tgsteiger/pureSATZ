@@ -826,8 +826,11 @@ def server(vor=False):
                 return self.senden(json.dumps({"fehler": str(e)}), "application/json", 500)
             self.senden("nicht gefunden", "text/plain; charset=utf-8", 404)
 
+    class Srv(http.server.ThreadingHTTPServer):                  # 4.5.13: Windows erlaubt sonst einen zweiten Server auf
+        allow_reuse_address = os.name != "nt"                    # demselben Port (SO_REUSEADDR) – die alte bliebe unbemerkt
+
     try:
-        srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H)
+        srv = Srv(("127.0.0.1", PORT), H)
     except OSError:                                              # 4.1 (A): alte Hörprüfung läuft noch (Tab offen, anderes Fenster)
         try:
             ja = input("Es läuft schon eine Hörprüfung (alter Stand?). Alte beenden und neu starten? [J/n]: ").strip().lower() not in ("n", "nein", "q")
@@ -854,7 +857,7 @@ def server(vor=False):
         for _ in range(20):                                       # bis zu 4 s warten, bis der Port frei ist
             time.sleep(0.2)
             try:
-                srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H)
+                srv = Srv(("127.0.0.1", PORT), H)
                 break
             except OSError:
                 continue
