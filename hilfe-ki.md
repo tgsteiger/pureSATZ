@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.5.16
+# pureSATZ Hilfe · pureSATZ · Motor 4.5.17
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1579,6 +1579,8 @@ Meldung | Was tun
 «AZURE_SPEECH_KEY fehlt» | `hb` → `az` (Schlüssel eingeben). Danach gilt er sofort, auch in offenen Menüs und Terminals. Prüfen: `hb` → `c`
 Hörprobe spielt nicht ab | mpv fehlt – die MP3 im Ordner `audio/` doppelklicken, oder mpv installieren (siehe «Einrichten»)
 «Azure-Paket fehlt» | `hb` → `c` – installiert es in die `.venv` des Buchs
+«Authentication error (401)» | Schlüssel oder Region falsch. `hb` → `c` zeigt die Länge: 84 (ältere 32) Zeichen stimmt – mehr = mehrfach eingefügt. Neu: `hb` → `m` → `az`, einmal einfügen, Region wie im Azure-Portal
+«DNS resolution failed» / «Connection failed» | Keine Verbindung zu Azure – Internet prüfen. Oft kurz nach einem Neustart (auch in einer VM): kurz warten, nochmals. Windows hartnäckig: `ipconfig /flushdns` · `ipconfig /renew` · Test `nslookup switzerlandnorth.tts.speech.microsoft.com`
 «Fehler» bei einem Kapitel | nochmals `v` – fertige Kapitel werden übersprungen
 Kapitel klingt noch alt | zuerst `t` (Texte), dann `v`. Nur Aussprache geändert? Dann dieses Kapitel mit `k`
 «MP3 ohne Text» | Kapitel umbenannt oder entfernt – die genannte alte MP3 von Hand löschen

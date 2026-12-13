@@ -3,6 +3,9 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.17 (Dezember 2026) – Hilfe: Azure-Fehler
+- Hilfe «Hörbuch: Wenn etwas klemmt»: Azure 401 (Schlüssel, Länge) und keine Verbindung (DNS).
+
 ## 4.5.16 (Dezember 2026) – Azure-Schlüssel prüfen
 - hb → az prüft den Schlüssel gleich nach dem Eintragen bei Azure (vertont nichts, kostet keine Zeichen):
   «✓ Azure nimmt den Schlüssel an» oder «✗ Azure lehnt ab» mit Hinweis.
