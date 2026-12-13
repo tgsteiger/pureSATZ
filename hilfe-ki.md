@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.5.14
+# pureSATZ Hilfe · pureSATZ · Motor 4.5.15
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1243,7 +1243,7 @@ Empfohlen ab 3.9.14 – von der Hörprobe bis zum Verkauf:
 Aus dem Buch ein Hörbuch machen: eine MP3 pro Kapitel, vorgelesen von einer KI-Stimme von Microsoft Azure. Getestet mit «Leben 1.0, 2.0, 3.0» und der Stimme Ollie (spricht Deutsch sehr angenehm). Läuft auf Linux, Mac und Windows (ab 3.9).
 
 - Ein kostenloses Azure-Konto (Tarif F0: 0,5 Mio. Zeichen pro Monat gratis – ein Buch hat etwa 80'000; darüber blockiert Azure, es entstehen keine Kosten).
-- ffmpeg (Pflicht), das Azure-Paket für Python – `hb` → `c` prüft alles. mpv (zum Anhören) ist freiwillig – ohne mpv öffnet sich der Standard-Player.
+- ffmpeg (Pflicht), das Azure-Paket für Python – `hb` → `c` prüft alles. mpv (zum Anhören) ist freiwillig – ohne mpv öffnet sich der Standard-Player (Windows: Media Player, mpv wird dort nicht vorgeschlagen).
 - Für die Fremdwörter (`hb` → `hu`, freiwillig): hunspell mit Wörterbüchern – Linux `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES` (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows (ab 4.5.14): `hb` → `c` lädt die LibreOffice-Wörterbücher nach `%USERPROFILE%\.config\pureSATZ\hunspell` und installiert spylls (prüft statt hunspell); ein installiertes LibreOffice wird auch gefunden.
 - Für IPA-Vorschläge in der Hörprüfung (ab 4.4.4, freiwillig): espeak-ng – Linux `sudo apt install espeak-ng` · Mac `sudo port install espeak-ng` (MacPorts) oder `brew install espeak-ng` (Homebrew) · Windows `winget install eSpeak-NG.eSpeak-NG`. `hb` → `c` schlägt es vor und installiert es auf Wunsch.
 - Fürs Abhören (`hb` → `hk`, freiwillig, ab 4.4 zuerst einschalten mit `hb` → `m` → `ab`): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew). Auf dem Mac nimmt pureSATZ MacPorts, wenn installiert, sonst Homebrew – fest pro Computer: Zeile `MAC_PAKETE="port"` (oder `"brew"`) in `~/.config/pureSATZ/pureSATZ.conf`; `hb` → `c` zeigt, was gilt. Lädt beim ersten Mal ein Sprachmodell.

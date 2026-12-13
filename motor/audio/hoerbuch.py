@@ -270,7 +270,7 @@ def pruefen():
             antwort = "n"
         if antwort not in ("n", "nein"):
             ok = subprocess.run([sys.executable, "-m", "pip", "install", "azure-cognitiveservices-speech"]).returncode == 0
-    for prog in ("ffmpeg", "mpv"):
+    for prog in ("ffmpeg",) if os.name == "nt" else ("ffmpeg", "mpv"):   # 4.5.15: Windows spielt mit dem Standard-Player
         if shutil.which(prog):
             print(f"OK  {prog}")
         else:

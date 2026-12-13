@@ -1279,7 +1279,7 @@ Windows (ab 3.9).
 - Ein **kostenloses Azure-Konto** (Tarif F0: 0,5 Mio. Zeichen pro Monat gratis – ein Buch hat etwa 80'000;
   darüber blockiert Azure, es entstehen keine Kosten).
 - ffmpeg (Pflicht), das Azure-Paket für Python – `hb` → `c` prüft alles. mpv (zum Anhören) ist freiwillig –
-  ohne mpv öffnet sich der Standard-Player.
+  ohne mpv öffnet sich der Standard-Player (Windows: Media Player, mpv wird dort nicht vorgeschlagen).
 - Für die Fremdwörter (`hb` → `hu`, freiwillig): hunspell mit Wörterbüchern – Linux
   `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac
   `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES`

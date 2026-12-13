@@ -82,9 +82,11 @@ def main():
         sys.exit("git fehlt. Linux: sudo apt install git · Mac: sudo port install git (oder brew install git) · Windows: winget install Git.Git")
     if not os.path.isdir(os.path.join(BASE, ".git")):
         sys.exit(f"Dieses Buch ist noch nicht mit GitHub verbunden. Einmalig im Buchordner:\n"
-                 f"  git init -b main\n  gh repo create {name.lower()} --private --source . --push")
+                 f"  git init -b main\n  gh repo create {name.lower()} --private --source . --push\n"
+                 f"Nur den neuesten pureSATZ-Motor holen (ohne Anmeldung)?  Menü u  (sh update.sh)")   # 4.5.15 (S1)
     if not git("remote", pruefen=False).stdout.strip():
-        sys.exit(f"Kein GitHub-Ziel eingetragen. Einmalig:  gh repo create {name.lower()} --private --source . --push")
+        sys.exit(f"Kein GitHub-Ziel eingetragen. Einmalig:  gh repo create {name.lower()} --private --source . --push\n"
+                 f"Nur den neuesten pureSATZ-Motor holen (ohne Anmeldung)?  Menü u  (sh update.sh)")   # 4.5.15 (S1)
 
     ordner_pruefen()
 
