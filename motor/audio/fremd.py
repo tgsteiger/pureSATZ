@@ -954,7 +954,8 @@ body.einfach #pop #pop-weiter{order:5} body.einfach #pop #pop-kn{order:6} body.e
 body.einfach #pop #st-meldung{order:8;font-size:12px} body.einfach #pop .pop-unten{order:9}
 body.einfach .pop-feld>small,body.einfach .tipp-chrome{display:none!important} body.einfach #pop .pop-inhalt>*{order:8} body.einfach .pop-feld input{flex:1;min-width:120px}
 body.einfach .ipa-warn button,body.einfach .ipa-vorschlag button{font-size:12px;padding:1px 6px}
-body.einfach #pop .pop-unten{flex-wrap:nowrap;gap:3px} body.einfach #pop .pop-unten button{font-size:12px;padding:3px 7px;white-space:nowrap} body.einfach #pop .pop-unten .weiter{font-size:14px;padding:4px 10px}
+body.einfach #pop .pop-unten{flex-wrap:wrap;gap:4px 3px} body.einfach #st-fest{flex-basis:100%;flex-wrap:nowrap}
+#pop .zurueck{display:none} body.einfach #pop .zurueck{display:inline-block;margin-left:auto;font-size:14px;padding:4px 10px} body.einfach #pop .pop-unten button{font-size:12px;padding:3px 7px;white-space:nowrap} body.einfach #pop .pop-unten .weiter{font-size:14px;padding:4px 10px}
 .ipa-vorschlag{font-size:12px;flex-basis:100%} .ipa-vorschlag button{font-size:13px}
 .az-fehler{background:#c0392b1f;color:#c0392b;font-weight:bold;font-size:13px;padding:3px 6px;border-radius:4px;margin:2px 0} .vs-hinweis b{display:inline!important} .vs-hinweis.vs2{background:#c0392b26}
 #pop button.tipp{box-shadow:0 0 0 2px #e67e22;font-weight:bold}
@@ -1002,7 +1003,7 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <div class="pop-z" id="pop-weiter"></div>
 <div id="pop-kn"></div><div class="pop-z" id="st-zahl"></div><span id="st-meldung"></span>
 <div class="pop-z pop-unten"><button id="st-bis" onclick="bisHierPasst()" title="alle offenen Stellen dieses Kapitels bis zum gehörten Satz auf passt (Taste b)"></button><button id="st-kap" onclick="stKapPasst()" title="Taste K (gross)"></button><span id="st-fest"></span>
-<span class="rechts"></span><button class="weiter" onclick="naechste()" title="nächste Stelle (→)">→ weiter</button><button class="satz" onclick="naechsterSatz()" title="nächsten Satz abspielen (Taste n)">⏭ Satz</button></div></div></div>
+<span class="rechts"></span><button class="zurueck" onclick="vsZurueck()" title="zurück zur letzten Stelle (←)">← zurück</button><button class="weiter" onclick="naechste()" title="nächste Stelle (→)">→ weiter</button><button class="satz" onclick="naechsterSatz()" title="nächsten Satz abspielen (Taste n)">⏭ Satz</button></div></div></div>
 <div id="leiste"><span id="zahl">Noch nichts entschieden.</span>
 <button onclick="kopieren()">📋 kopieren</button><button id="sp" onclick="speichern()" style="display:none">💾 in Aussprache-Liste übernehmen</button>
 <span id="meldung"></span><pre id="zeilen"></pre>
@@ -1393,6 +1394,7 @@ document.querySelectorAll('#oben button.s').forEach(b=>b.onclick=()=>{spr=spr===
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
  const tr=akt&&document.querySelector('#ab tr[data-nr="'+akt.dataset.nr+'"]');
  if(e.key==='Enter'&&pop.querySelector('.vs-ok:not([disabled])')){e.preventDefault();vsGut();return}   // 4.2 (V)
+ if(EINFACH&&e.key==='ArrowLeft'){e.preventDefault();vsZurueck();return}   // 4.4.7
  if(e.key==='ArrowRight'||(e.key==='Enter'&&!tr)){e.preventDefault();naechste()}
  else if(e.key==='Enter'&&tr){e.preventDefault();passt(tr,true)}
  else if(e.key===' '){e.preventDefault();toggle()}   // 3.9.29 (A7): Leertaste = Pause/weiter
@@ -1415,7 +1417,10 @@ function vsWerkzeug(){pop.querySelectorAll('.tipp').forEach(x=>x.classList.remov
  if(sel)pop.querySelectorAll(sel).forEach(x=>x.classList.add('tipp'))}
 let vsGesehen=new Set();   // 4.2 (V): schlecht markierte Sätze kommen zuerst dran
 function weiterSchlecht(){vsGesehen=new Set();naechste()}
-function vsZeigen(v){AKT_VS=v;document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));letztesWort=v;v.scrollIntoView({block:'center',behavior:'smooth'});
+const VERLAUF=[];   // 4.4.7: besuchte Stellen – ← zurück
+function vsZurueck(){if(AKT_VS&&VERLAUF[VERLAUF.length-1]===AKT_VS)VERLAUF.pop();const v=VERLAUF.pop();
+ if(!v){document.getElementById('meldung').textContent=' ← keine frühere Stelle';return}vsZeigen(v)}
+function vsZeigen(v){AKT_VS=v;if(VERLAUF[VERLAUF.length-1]!==v)VERLAUF.push(v);if(VERLAUF.length>200)VERLAUF.shift();document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));letztesWort=v;v.scrollIntoView({block:'center',behavior:'smooth'});
  gescrollt=Date.now()+9000;const mk=v.closest('mark.ab:not(.weg)');oeffnen(vsText(v)||v.dataset.regel||v.textContent,mk&&mk.dataset.nr);satzSpielen(v)}
 const GEAENDERT=new Set();   // 4.4.1 (G2): in dieser Sitzung korrigierte Wörter – bleiben es auch nach dem automatischen Speichern
 const vsWs=(p,e)=>[...p.querySelectorAll('.w')].filter(x=>x._i>=e[0]&&x._i<e[1]).map(x=>x.textContent.toLowerCase());
@@ -1427,8 +1432,8 @@ function vsKorrigiert(){const w=letztesWort,i=w&&vsInfo(w);if(!i)return false;  
 let AKT_VS=null;   // 4.4.3 (U3): Stelle, an der ich gerade bin – gilt auch, wenn ein Wort daneben angeklickt ist
 const vsAkt=()=>(letztesWort&&vsInfo(letztesWort)&&letztesWort)||(AKT_VS&&vsInfo(AKT_VS)&&AKT_VS)||null;
 function festLeiste(){const f=document.getElementById('st-fest');if(!f||!EINFACH)return;const o=pop.dataset.o||'',v=vsAkt();   // 4.4.3 (U1): immer gleiche Knöpfe unten
- f.innerHTML='<button class="klein" data-a="x"'+(ent[o]?'':' disabled')+' title="eigene Änderung zurücknehmen – wie vorher">↶ wie vorher</button>'
-  +'<button class="klein" data-a="l"'+(REGELN[o]&&!(ent[o]&&ent[o].a==='l')?'':' disabled')+' title="Regel löschen – das Wort wird normal gesprochen">🗑 normales Wort</button>'
+ f.innerHTML='<button class="klein" data-a="x"'+(ent[o]?'':' disabled')+' title="eigene Änderung zurücknehmen – wie vorher">↶ vorher</button>'
+  +'<button class="klein" data-a="l"'+(REGELN[o]&&!(ent[o]&&ent[o].a==='l')?'':' disabled')+' title="Regel löschen – das Wort wird normal gesprochen">🗑 normal</button>'
   +'<button class="vs-ok"'+(v?'':' disabled')+' onclick="vsGut()" title="klingt gut – Stelle erledigt (alle Stellen dieses Wortes), Regel als gut abgehakt, weiter (↵)">✓ gut, fertig</button>'}
 async function vsGut(){const w=vsAkt(),i=w&&vsInfo(w);if(!i){naechste();return}if(w!==letztesWort){letztesWort=w}   // 4.4.1 (G1, G3): gut, fertig
  const o=pop.dataset.o,ws=vsWs(i.p,i.e),wort=!!o&&deckt(o,ws);
