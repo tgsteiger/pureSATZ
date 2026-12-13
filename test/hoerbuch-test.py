@@ -18,6 +18,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # Ordner pureSATZ
@@ -141,9 +142,14 @@ def main():
         html = html.decode("utf-8", "replace")
         ok(code == 200 and "Hörprüfung" in html, "Seite / geladen")
         ok(langes in html, f"Buchtext auf der Seite («{langes}»)")
-        m = re.search(r"/mp3-md-azure-test-t0-k128/[^\"'<>]+?\.mp3", html)
-        datei = m.group(0) if m else "/mp3-md-azure-test-t0-k128/" + os.path.basename(glob.glob(os.path.join(mp3, "*.mp3"))[0])
-        code, teil = holen(datei.replace(" ", "%20"), {"Range": "bytes=0-99"})
+        m = re.search(r'data-src="([^"]+)"', html)            # 4.5.18 (P2): Adresse genau so, wie die Seite sie dem Player gibt
+        ok(bool(m), "Seite hat ▶-Knöpfe mit MP3-Adresse")
+        datei = "/" + (m.group(1) if m else "")
+        ok("%5C" not in datei and "\\" not in datei, f"MP3-Adresse mit / (Windows: kein \\) – {datei[:60]}")
+        try:
+            code, teil = holen(datei, {"Range": "bytes=0-99"})
+        except urllib.error.HTTPError as e:
+            code, teil = e.code, b""
         ok(code == 206 and len(teil) == 100, f"MP3 mit Spulen (Range → {code}, {len(teil)} Byte)")
 
         print("\n4 zweite Hörprüfung beendet die alte (Port belegt)")

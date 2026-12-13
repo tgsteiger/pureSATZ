@@ -3,6 +3,10 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.18 (Dezember 2026) – Windows: Vorhören und Hörprüfung spielen
+- Windows: Vorhören, Hörprüfung und «▶ mithören» spielten nichts (0:00) – die MP3-Adresse hatte «\» statt «/». Linux und Mac unverändert.
+- Hörbuch-Test nimmt die MP3-Adresse jetzt aus der Seite selbst (so fällt so etwas in den Actions auf).
+
 ## 4.5.17 (Dezember 2026) – Hilfe: Azure-Fehler
 - Hilfe «Hörbuch: Wenn etwas klemmt»: Azure 401 (Schlüssel, Länge) und keine Verbindung (DNS).
 

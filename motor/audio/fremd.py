@@ -551,7 +551,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server, vor=False):
         ts = zeiten(n, t, ordner) if mp3 and os.path.exists(mp3) else None
         knopf = ""
         if mp3 and os.path.exists(mp3):
-            src = urllib.parse.quote(os.path.relpath(mp3, DATEN)) + f"?v={int(os.path.getmtime(mp3))}"   # 4.0 (K): neuer Ton = neue Adresse
+            src = urllib.parse.quote(os.path.relpath(mp3, DATEN).replace(os.sep, "/")) + f"?v={int(os.path.getmtime(mp3))}"   # 4.0 (K): neuer Ton = neue Adresse · 4.5.18: Windows \ → /
             knopf = (f' <button class="play" data-kap="{html.escape(n)}" data-src="{src}" title="{"wortgenau" if ts else "ungefähr – genau nach neuem Vertonen"}">'
                      f'▶ mithören{"" if ts else " ≈"}</button>')
             if server:                                      # 4.0 (K): Kapitel neu sprechen (F0) und gleich abspielen
