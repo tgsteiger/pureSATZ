@@ -3,6 +3,15 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.0 (Dezember 2026) – Hörprüfung: Station neu geordnet, Fassungen durchblättern
+- Station: «‹ 2/4 ›» neben ✎ (Tasten , und .) – zwischen den ausprobierten Fassungen eines Worts wechseln
+  (eigene, en, fr, IPA …), jedes Mal mit dem Satz. Erste Fassung = Stand beim Öffnen.
+- Gilt, solange das Wort in der Station ist; die gewählte Fassung wird wie immer automatisch gespeichert.
+- Ungültiges IPA kommt nicht in die Liste, höchstens 10 Fassungen. Schnell weiterklicken gibt keinen Fehler mehr.
+- Station von oben nach unten wie der Ablauf: Wort · hören (▶ Satz · ▶ Wort · ⏭ nächster, Player) · einstellen
+  (Vorhör-Hinweis, Auswahl, ✎, ‹ ›, Regel) · Stand · fertig/weiter. «▶ neu» weg – ▶ Satz = Taste s (mit Korrektur neu, sonst alter Ton).
+  Titel ohne ▶ (Klick spielt weiter das Wort). Nur im einfachen Modus, Whisper-Modus unverändert.
+
 ## 4.4.9 (Dezember 2026) – Hörprüfung: sicherer speichern
 - «↶ vorher» geht auch nach dem automatischen Speichern – zurück auf den Stand vor dieser Hörprüfung.
 - Sicherung der Aussprache-Liste (.bak) = Stand vor dieser Hörprüfung, nicht mehr bei jedem Speichern überschrieben.

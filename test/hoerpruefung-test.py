@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hörprüfung – Test ohne Azure und ohne Ton (pureSATZ 4.4.8 T · 4.4.9: ↶ vorher, gleichzeitig speichern, gelöschte Regel).
+"""Hörprüfung – Test ohne Azure und ohne Ton (pureSATZ 4.4.8 T · 4.4.9: ↶ vorher, gleichzeitig speichern, gelöschte Regel · 4.5: Fassungen ‹ › · 4.5.1: Station-Reihenfolge).
 
 Prüft, ob die Seite nach einer Korrektur den NEUEN Satz verlangt (/satz) und nicht den alten Kapitel-Ton spielt –
 vor dem Speichern, nach dem automatischen Speichern, nach dem Neuladen, mit Klick, s und Doppelklick.
@@ -62,7 +62,7 @@ def main():
             s.on("pageerror", lambda e: fehler.append("JS-Fehler: " + str(e)))
             ton = open(STILL, "rb").read()[:20000]
             for weg in ("/satz", "/hoeren"):          # Azure ersetzen: kurzer stiller Ton, Aufruf merken
-                s.route("**" + weg, lambda r, w=weg: (rufe.append(w), r.fulfill(status=200, body=ton, content_type="audio/mpeg")))
+                s.route("**" + weg, lambda r, *_, w=weg: (rufe.append(w), r.fulfill(status=200, body=ton, content_type="audio/mpeg")))
 
             def laden():
                 s.goto("http://localhost:8766/")
@@ -134,6 +134,47 @@ def main():
                 ok(f'"{k.lower()}"' in warten, "Menü: Kapitel wartet auf Schlusslauf")
                 s.evaluate(f"ent[{k!r}]={{a:'p',p:{vor!r}.split(' = ').slice(1).join(' = ')}};zeigen()")   # Regel zurück
                 s.wait_for_function("Object.keys(ent).length===0", timeout=15000)
+            print("8 Fassungen ‹ › (4.5 V1–V7)")
+            laden()
+            s.evaluate(f"(()=>{{for(const w of document.querySelectorAll('.buch .w'))if(w.textContent==={o!r}){{w.id='testwort';break}}}})()")
+            s.evaluate(f"letztesWort={W};oeffnen({o!r})")
+            start = s.evaluate(f"versJetzt({o!r})")
+            for js in (f"setzen({o!r},'en')", f"setzen({o!r},'fr')", f"ent[{o!r}]={{a:'p',p:'Pa-pier-korb'}};zeigen();oeffnen({o!r})",
+                       f"ent[{o!r}]={{a:'i',p:'xy!'}};zeigen();ent[{o!r}]={{a:'p',p:'Pa-pier-korb'}};zeigen();oeffnen({o!r})"):
+                s.evaluate(js)
+                s.wait_for_timeout(300)
+            ok(s.evaluate("VERS.l.length") == 4, f"4 Fassungen gemerkt, ungültiges IPA nicht ({s.evaluate('VERS.l.length')})")
+            ok(s.inner_text("#pop .vers-n") == "4/4", "Knöpfe ‹ 4/4 › da")
+            ok(neu_bei("versGehe(-1)") and "{fr:" in s.evaluate(f"versJetzt({o!r})"), "‹ → fr, Satz neu")
+            neu_bei(f"document.body.dispatchEvent(new KeyboardEvent('keydown',{{key:',',bubbles:true}}))")
+            ok("{en:" in s.evaluate(f"versJetzt({o!r})"), "Taste , → en")
+            neu_bei(f"document.body.dispatchEvent(new KeyboardEvent('keydown',{{key:'.',bubbles:true}}))")
+            ok("{fr:" in s.evaluate(f"versJetzt({o!r})"), "Taste . → fr")
+            s.evaluate("versGehe(-1);versGehe(-1)")
+            ok(s.evaluate(f"versJetzt({o!r})").lower() == start.lower(), "zurück zur 1. Fassung (Stand beim Öffnen)")
+            s.wait_for_function("Object.keys(ent).length===0", timeout=15000)
+            ok(s.evaluate(f"(REGELN[{o!r}]||'').toLowerCase()") == start.lower(), "gespeichert = gewählte Fassung")
+            s.evaluate("oeffnen([...document.querySelectorAll('.buch .w')].find(w=>w.textContent!==VERS.o).textContent)")
+            ok(s.evaluate("VERS.l.length") == 1 and not s.query_selector("#pop .vers"), "anderes Wort → Liste leer")
+            print("9 Station: Wort → hören → einstellen → fertig (4.5.1 P1–P6)")
+            laden()
+            s.evaluate(f"(()=>{{for(const w of document.querySelectorAll('.buch .w'))if(w.textContent==={o!r}){{w.id='testwort';break}}}})()")
+            s.evaluate(f"letztesWort={W};oeffnen({o!r})")
+            ok("▶" not in s.inner_text("#pop-titel"), "Titel ohne ▶")
+            y = s.evaluate("""['#pop-ok','#pop-spieler','#pop-wort .einst','#st-fest'].map(q=>{const e=document.querySelector(q);return e?e.getBoundingClientRect().top:-1})""")
+            ok(-1 not in y and y == sorted(y), f"Reihenfolge hören · Player · einstellen · fertig {[round(v) for v in y]}")
+            kn = s.evaluate("[...document.querySelectorAll('#pop-ok button')].map(b=>b.textContent)")
+            ok(kn == ["▶ Satz", "▶ Wort", "⏭ nächster"], f"Hören-Knöpfe {kn}")
+            ok(not s.is_visible("#pop-spieler .satz"), "⏭ Satz neben dem Player weg")
+            rufe.clear(); s.click("#pop-ok button:nth-child(1)"); s.wait_for_timeout(1200)
+            ok(rufe == ["/satz"], f"▶ Satz → Satz neu (korrigiert) {rufe}")
+            rufe.clear(); s.click("#pop-ok button:nth-child(2)"); s.wait_for_timeout(1200)
+            ok(rufe == ["/hoeren"], f"▶ Wort → nur das Wort {rufe}")
+            s.click("#pop-wort .einst button[data-a=p]"); s.wait_for_timeout(300)
+            ok(s.is_visible("#pop .pop-feld input"), "✎ öffnet das Feld")
+            yf = s.evaluate("[document.querySelector('#pop-wort').getBoundingClientRect().top,document.querySelector('#pop .pop-feld').getBoundingClientRect().top,document.querySelector('#st-fest').getBoundingClientRect().top]")
+            ok(yf == sorted(yf), "Feld zwischen einstellen und fertig")
+            s.keyboard.press("Escape")
             # aufräumen: Testregel wieder löschen (nur Kopie)
             laden()
             s.evaluate(f"setzen({o!r},'l')")

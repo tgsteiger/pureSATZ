@@ -165,6 +165,10 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   4.4.9: A VORHER{o:Regel vor Sitzung} + zurueckGeht(o); setzen(o,'x') ohne ent → ent = alte Regel (bzw. {a:'l'}). B fremd.BAK: .bak einmal pro Server-Sitzung.
   C kapitel_alter_ton: auch Regeln aus regeln.json, die nicht mehr in der Liste sind (wie txt2mp3 abdruck ^). E speichern() = Kette → speichernJetzt(); neu-sp nutzt speichern(true).
   Test 4.4.8 = 5 Fehler, 4.4.9 = alles gut. Offen aus Review 13.12.: D Vorhör-Markierungen bei Textänderung, F mp3_ordner wie txt2mp3, G Regex-Helfer, H Abhören-Prozess nur wenn an.
+  4.5.0: VERS{o,l:[Regelzeilen],i}; versJetzt(o) = ent-Zeile oder REGELN ('' = normal, '#…' = ''); versMerken() in zeigen() und versKn() (oeffnen);
+  versGehe(d): ent = {a:'p'} aus der Zeile, {a:'l'} für normal, gleich REGELN → ent weg. Tasten , . · sp.play().catch. Test Abschnitt 8.
+  4.5.0 (P1–P6): oeffnen() → station(o,nr) bei EINFACH&&SERVER (pop-ok = ▶ Satz satzKn() · ▶ Wort · ⏭ naechsterSatz; pop-wort = vsHinweis + .einst [ausWahl ✎ versKn] + Regel;
+  pop-kn nur bei Ausdrücken); CSS order: pop-gross 1 · spieler 2 · pop-wort 3 · feld 4 · pop-kn 5; #pop-spieler .satz versteckt. Test Abschnitt 9.
   T (13.12.): «Teil 5» → Regel «Teil 5 = Fünfter Teil» (aussprache-ollie.txt) – Ton sagt «Fünfter Teil», Text zeigt «Teil 5».
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.

@@ -883,6 +883,7 @@ button.an{background:var(--gold);color:#fff;border-color:var(--gold)}
 #pop.zu .pop-inhalt{display:none} #pop .pop-zu::after{content:'▾'} #pop.zu .pop-zu::after{content:'▸'}   /* 4.1: offen ▾ · zu ▸ */ #pop.zu .pop-kopf{margin-bottom:-8px;border-bottom:none} #pop.leer #pop-kn{display:none}
 #pop #zahl{font-size:13px;margin-right:6px} #pop #sp{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:bold}
 #pop #meldung{display:block;font-size:12px;margin-top:4px;opacity:.85} #pop .wort{cursor:pointer} #pop .wort:hover{color:var(--gold)}
+#pop .vers{padding:2px 7px}#pop .vers-n{color:#888;margin:0 2px}   /* 4.5 (V2): ‹ 2/4 › Fassungen */
 #pop button[data-a="okt"],#pop .neu-hoeren{font-weight:bold;background:#2e7d321f;border-color:#2e7d32;color:#2e7d32}   /* 4.1 (G): grün = neuer Ton */
 #pop{position:fixed;top:90px;right:20px;z-index:9;width:380px;max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);overflow:auto;box-sizing:border-box;
  background:var(--box);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;padding:8px}   /* 4.1 (S): Station, immer offen */
@@ -962,6 +963,10 @@ body.einfach #pop #pop-weiter{order:5} body.einfach #pop #pop-kn{order:6} body.e
 body.einfach #pop #st-meldung{order:8;font-size:12px} body.einfach #pop .pop-unten{order:9}
 body.einfach .pop-feld>small,body.einfach .tipp-chrome{display:none!important} body.einfach #pop .pop-inhalt>*{order:8} body.einfach .pop-feld input{flex:1;min-width:120px}
 body.einfach .ipa-warn button,body.einfach .ipa-vorschlag button{font-size:12px;padding:1px 6px}
+body.einfach #pop .pop-inhalt>.pop-gross{order:1!important} body.einfach #pop .pop-inhalt>#pop-spieler{order:2!important} body.einfach #pop .pop-inhalt>#pop-wort{order:3!important}   /* 4.5.1: hören → einstellen */
+body.einfach #pop .pop-inhalt>.pop-feld{order:4!important} body.einfach #pop .pop-inhalt>#pop-kn{order:5!important} body.einfach #pop #pop-spieler .satz{display:none}
+body.einfach #pop-wort .einst{flex-basis:100%;display:flex;align-items:center;gap:6px;margin-top:2px;font-size:14px} body.einfach #pop-wort .vs-hinweis{flex-basis:100%}
+body.einfach #pop .pop-inhalt>#pop-wort{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
 body.einfach #pop .pop-unten{flex-wrap:wrap;gap:4px 3px} body.einfach #st-fest{flex-basis:100%;flex-wrap:nowrap}
 #pop .zurueck{display:none} body.einfach #pop .zurueck{display:inline-block;margin-left:auto;font-size:14px;padding:4px 10px} body.einfach #pop .pop-unten button{font-size:12px;padding:3px 7px;white-space:nowrap} body.einfach #pop .pop-unten .weiter{font-size:14px;padding:4px 10px}
 .ipa-vorschlag{font-size:12px;flex-basis:100%} .ipa-vorschlag button{font-size:13px}
@@ -1017,7 +1022,7 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <span id="meldung"></span><pre id="zeilen"></pre>
 <div id="mit" style="display:none"><audio id="spieler" controls preload="none"></audio> <span id="hoert"></span></div></div>
 <script>
-const EINFACH={{EINFACH}}&&!{{VOR}};if(EINFACH){document.body.classList.add('einfach');document.getElementById('tasten').textContent='→ weiter · ↵ gut, fertig · ␣ Pause · s Satz nochmals · e ✎ · Klick auf ein Wort = ab hier'}   // 4.4 (A): nur eigene Stellen aus dem Vorhören
+const EINFACH={{EINFACH}}&&!{{VOR}};if(EINFACH){document.body.classList.add('einfach');document.getElementById('tasten').textContent='→ weiter · ↵ gut, fertig · ␣ Pause · s Satz nochmals · e ✎ · , . Fassungen · Klick auf ein Wort = ab hier'}   // 4.4 (A): nur eigene Stellen aus dem Vorhören
 const VOR={{VOR}},VD={{VD}},ALLE_ST={{ALLE_ST}},VART={a:'Aussprache',b:'Betonung',p:'Pause',f:'Fremdsprache'};   // 4.2 (V): Vorhören (Schritt 3) · Daten audio/vorhoeren.json
 const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={},MERK=new Set({{MERKEN}});
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:a==='i'?o+' = {ipa: '+p+'|'+o+'}':o+' = {'+a+': '+o+'}'}   // 3.9.37 (L): i = Lautschrift
@@ -1119,7 +1124,23 @@ function wortFuer(o){const passt=x=>x&&o.toLowerCase().includes(x.textContent.to
  if(passt(letztesWort))return anfang(letztesWort);
  const a=akt&&(akt.querySelector('.w')||akt);if(passt(a))return anfang(a);const f=o.split(/\s+/)[0].toLowerCase();
  return [...document.querySelectorAll('.buch .w')].find(x=>x.textContent.toLowerCase()===f)||null}
-function zeigen(){const z=Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p));document.getElementById('zeilen').textContent=z.join('\n');
+// 4.5 (V1–V7): ausprobierte Fassungen des Worts – ‹ › bzw. , . blättern, nur solange das Wort in der Station ist
+const VERS={o:null,l:[],i:0};
+const versJetzt=o=>{const e=ent[o],z=e?zeile(o,e.a,e.p):(REGELN[o]||'');return z.startsWith('#')?'':z};   // '' = normal (ohne Regel)
+function versMerken(){const o=pop.dataset.o;if(!o)return;
+ if(VERS.o!==o){VERS.o=o;VERS.l=[REGELN[o]||''];VERS.i=0}   // V4: anderes Wort = neue Liste, 1. Fassung = Stand beim Öffnen
+ const z=versJetzt(o),e=ent[o],gl=x=>x.toLowerCase()===z.toLowerCase();if(gl(VERS.l[VERS.i]))return;let k=VERS.l.findIndex(gl);
+ if(k<0){if(e&&(e.a==='i'||e.a==='p')&&ipaFalsch(e.p,e.a).length)return;   // V6: ungültiges IPA nicht merken
+  VERS.l.push(z);if(VERS.l.length>10)VERS.l.splice(1,1);k=VERS.l.length-1}VERS.i=k}   // V7: höchstens 10
+function versKn(){versMerken();const n=VERS.l.length;if(n<2)return '';const t=k=>esc(VERS.l[k]||VERS.o+' – normal (ohne Regel)').replace(/"/g,'&quot;');
+ return '<button class="vers" data-v="-1" title="vorherige Fassung (Taste ,): '+t((VERS.i+n-1)%n)+'">‹</button><small class="vers-n" title="'+t(VERS.i)+'">'+(VERS.i+1)+'/'+n+'</small>'
+  +'<button class="vers" data-v="1" title="nächste Fassung (Taste .): '+t((VERS.i+1)%n)+'">›</button>'}
+function versGehe(d){const o=VERS.o,n=VERS.l.length;if(!o||o!==pop.dataset.o||n<2)return;VERS.i=(VERS.i+d+n)%n;const z=VERS.l[VERS.i];   // V3
+ const f=pop.querySelector('.pop-feld');if(f)f.remove();
+ if(z.toLowerCase()===(REGELN[o]||'').toLowerCase())delete ent[o];else ent[o]=z?{a:'p',p:z.split(' = ').slice(1).join(' = ')}:{a:'l'};
+ zeigen();if(popArgs)oeffnen(...popArgs);if(SERVER){const w=wortFuer(o);w?satzHoeren(w):hoeren(o)}
+ document.getElementById('meldung').textContent=' Fassung '+(VERS.i+1)+'/'+n+': '+(z||'normal')}
+function zeigen(){versMerken();const z=Object.entries(ent).map(([o,e])=>zeile(o,e.a,e.p));document.getElementById('zeilen').textContent=z.join('\n');
  const zl=document.getElementById('zahl'),sp=document.getElementById('sp');   // 3.9.16: Ungespeichertes sichtbar
  zl.textContent=z.length?(SERVER?'● '+z.length+' noch nicht gespeichert':z.length+' entschieden'):'Noch nichts entschieden.';
  zl.className=z.length&&SERVER?'offen':'';sp.style.display=SERVER&&z.length?'':'none';autoPlanen();
@@ -1140,7 +1161,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  if(b.dataset.a==='okt'){const tr=document.querySelector('#ab tr[data-nr="'+b.dataset.nr+'"]');if(tr)passt(tr,true);return}
  if(b.dataset.a==='h')hoeren(o);else setzen(o,b.dataset.a)});   // Station zeigt den neuen Stand (setzen → oeffnen)
 const pop=document.getElementById('pop');
-pop.addEventListener('click',e=>{const tb=e.target.closest('button[data-teil]');if(tb){const k=+tb.dataset.teil;teil=teil===k?null:k;oeffnen(...popArgs);return}
+pop.addEventListener('click',e=>{const vb=e.target.closest('button.vers');if(vb){versGehe(+vb.dataset.v);return}const tb=e.target.closest('button[data-teil]');if(tb){const k=+tb.dataset.teil;teil=teil===k?null:k;oeffnen(...popArgs);return}
  if(Date.now()-popGezogen<300)return;if(e.target.closest('.pop-zu')){pop.classList.toggle('zu');return}   // 4.1 (E): ▁ = ein-/aufklappen
  if(e.target.closest('.wort')){hoeren(pop.dataset.o);return}   // 3.9.29 (K1): Wort oben = nur das Wort
  if(e.target.closest('.pop-kopf'))pop.classList.remove('zu')});
@@ -1167,9 +1188,10 @@ function oeffnen(o,nr){setTimeout(stUnten,0);setTimeout(()=>popPos?platz(popPos.
  if(pop.dataset.o!==o)teil=null;
  popArgs=[o,nr];if(nr){try{localStorage.setItem('hp-wo',nr)}catch(e){}}   // 4.1 (S)
  pop.dataset.o=o;pop.classList.remove('leer','zu');const tr=nr&&document.querySelector('#ab tr[data-nr="'+nr+'"]');
- document.getElementById('pop-titel').innerHTML=SERVER?'<span class="wort" title="nur das Wort hören (mit Korrektur)">▶ '+esc(o)+'</span>':esc(o);
+ document.getElementById('pop-titel').innerHTML=SERVER?'<span class="wort" title="nur das Wort hören (mit Korrektur)">'+(EINFACH?'':'▶ ')+esc(o)+'</span>':esc(o);   // 4.5.1 (P1)
+ if(EINFACH&&SERVER){station(o,nr);return}
  document.getElementById('pop-ok').innerHTML=(SERVER?'<button class="neu-hoeren" onclick="neuHoeren()" title="so klingt es nach dem Schlusslauf: Satz frisch gesprochen mit allen Korrekturen (Taste s)">▶ neu</button><button class="neu-hoeren" onclick="hoeren(pop.dataset.o)" title="nur das Wort bzw. den Ausdruck neu hören (⇧↵)">▶ Wort</button>':'')
-  +'<button data-a="p" title="eigene Aussprache schreiben (Taste e)">✎</button>'   // 4.1 (O): ✎ oben zwischen neu und passt
+  +'<button data-a="p" title="eigene Aussprache schreiben (Taste e)">✎</button>'+versKn()   // 4.1 (O): ✎ oben zwischen neu und passt
   +(SERVER?'<button class="merk-kn'+(letztesWort&&letztesWort.classList.contains('merk')?' an':'')+'" onclick="merken()" title="⚑ merken: muss ich noch machen · nochmals = erledigt">⚑</button>':'')
   +(tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="der neue Ton passt – Stelle erledigt, weiter zur nächsten (↵)">✓ passt</button>':'')
   +(SERVER&&!EINFACH&&letztesWort&&/\bvs[12]\b/.test(letztesWort.className)?'<button class="vs-ok" onclick="vsGut()" title="klingt jetzt gut – fertig: Markierung weg (alle Stellen dieses Wortes), Regel als gut abgehakt, weiter (↵)">✓ gut, fertig</button>':'');
@@ -1180,6 +1202,19 @@ function oeffnen(o,nr){setTimeout(stUnten,0);setTimeout(()=>popPos?platz(popPos.
  document.querySelectorAll('#ab tr.aktiv').forEach(x=>x.classList.remove('aktiv'));const tz=tr&&((gruppe[tr.dataset.g]||[tr])[0]);if(tz)tz.classList.add('aktiv');   // 4.1 (H): Zeile der Stelle
  document.getElementById('pop-wort').innerHTML=(EINFACH&&SERVER&&teile(o).length===1?ausWahl(o):'')+(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<div class="pop-zeile"><small style="color:var(--gold)">→ '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+(REGELN[o]&&ent[o].a!=='l'?' (ersetzt die Regel unten)':'')+'</small><button class="klein" data-a="x" title="diesen Entscheid zurücknehmen (noch nicht gespeichert)">↶ zurück</button></div>':'')   // 4.1 (Z)
   +(REGELN[o]?'<div class="pop-zeile"><small>'+REGELN[o].replace(/</g,'&lt;')+'</small>'+(ent[o]&&ent[o].a==='l'?'':'<button class="klein" data-a="l" title="diese gespeicherte Regel aus der Wortliste löschen (wirkt nach 💾, mit ↶ zurücknehmbar)">🗑 Regel löschen</button>')+'</div>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small>':'')+vsHinweis();vsWerkzeug();festLeiste()}
+// 4.5.1 (P2–P6): Station einfach – ① Wort ② hören ③ einstellen ④ Stand ⑤ fertig/weiter (Whisper-Modus unverändert)
+function satzKn(){const o=pop.dataset.o,w=(letztesWort&&o&&o.toLowerCase().includes(letztesWort.textContent.toLowerCase())&&letztesWort)||wortFuer(o);w?satzSpielen(w):hoeren(o)}   // wie Taste s
+function station(o,nr){const tl=teile(o).length>1?teilSprachen(o):null;
+ document.getElementById('pop-ok').innerHTML='<button class="neu-hoeren" onclick="satzKn()" title="Satz ab dem Wort hören – mit Korrektur neu (grün), sonst alter Ton (Taste s)">▶ Satz</button>'
+  +'<button class="neu-hoeren" onclick="hoeren(pop.dataset.o)" title="nur das Wort bzw. den Ausdruck hören (mit Korrektur)">▶ Wort</button>'
+  +'<button class="naechst" onclick="naechsterSatz()" title="nächsten Satz abspielen (Taste n)">⏭ nächster</button>';
+ document.getElementById('pop-kn').innerHTML=tl?'<div class="pop-z teile"><small>Teil:</small>'+tl.map(([l,x],k)=>'<button class="teil'+(teil===k?' gewaehlt':'')+'" data-teil="'+k+'" title="nur diesem Wort eine Sprache geben – nochmals klicken = wieder alle">'+esc(x)+(l?' <i>'+l+'</i>':'')+'</button>').join('')+'<small>'+(teil===null?'nichts gewählt = Sprache für alles':'Sprache gilt nur für dieses Wort')+'</small></div><div class="pop-z">'+sprachKn()+selberKn()+'</div>':'';
+ pop.querySelectorAll('#pop-kn button[data-a]').forEach(b=>b.classList.toggle('an',tl&&teil!==null?(tl[teil][0]||'d')===b.dataset.a:!!ent[o]&&(ent[o].a===b.dataset.a||(ent[o].a==='p'&&ent[o].p.startsWith('{'+b.dataset.a+':')))));
+ document.getElementById('pop-wort').innerHTML=vsHinweis()
+  +'<div class="einst">'+(tl?'':ausWahl(o))+'<button data-a="p" title="eigene Aussprache schreiben (Taste e)">✎</button>'+versKn()+'</div>'
+  +(ent[o]?'<div class="pop-zeile"><small style="color:var(--gold)">→ '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+(REGELN[o]&&ent[o].a!=='l'?' (ersetzt die Regel unten)':'')+'</small></div>':'')
+  +(REGELN[o]?'<div class="pop-zeile"><small>'+REGELN[o].replace(/</g,'&lt;')+'</small></div>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small>':'');
+ vsWerkzeug();festLeiste()}
 pop.addEventListener('mousedown',e=>{if(!e.target.closest('.pop-kopf')||e.target.closest('button'))return;e.preventDefault();   // 4.0 (V): am Kopf ziehen
  const r=pop.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,x0=e.clientX,y0=e.clientY;let zieh=false;
  const mv=ev=>{if(!zieh&&Math.abs(ev.clientX-x0)+Math.abs(ev.clientY-y0)<4)return;zieh=true;popPos={x:ev.clientX-dx,y:ev.clientY-dy};platz(popPos.x,popPos.y)};
@@ -1222,12 +1257,12 @@ sp.addEventListener('play',anzeigen);   // 4.1: ein Play-Knopf (der des Players)
 sp.addEventListener('timeupdate',()=>{if(!istNeu&&stopBei!==null&&sp.currentTime>=stopBei){stopBei=null;sp.pause()}});   // Satzende
 function hell(){an.forEach(k=>{if(woerter[k]){woerter[k].style.boxShadow='';woerter[k].classList.remove('jetzt')}});an=new Set()}
 function altSpielen(k,tf,ef){istNeu=false;altK=k;gescrollt=Date.now();document.getElementById('mit').style.display='';
- hoert.dataset.k=k.parentElement.firstChild.textContent;const go=()=>{stopBei=ef?ef():null;sp.currentTime=Math.max(0,tf());sp.play()};
+ hoert.dataset.k=k.parentElement.firstChild.textContent;const go=()=>{stopBei=ef?ef():null;sp.currentTime=Math.max(0,tf());sp.play().catch(()=>{})};
  if(sp.dataset.k===k.dataset.src&&sp.readyState>0){go();return}
  hell();woerter=[...k.parentElement.nextElementSibling.querySelectorAll('.w')];zeiten=[];sp.dataset.k=k.dataset.src;sp.preload='auto';sp.src=k.dataset.src;
  sp.addEventListener('loadedmetadata',()=>{zeiten=woerter.map(zeitVon);go()},{once:true});sp.load()}
 function neuSpielen(blob,t){istNeu=true;neuText=t;stopBei=null;hell();zeiten=[];sp.dataset.k='';sp.src=URL.createObjectURL(blob);
- document.getElementById('mit').style.display='';sp.play()}
+ document.getElementById('mit').style.display='';sp.play().catch(()=>{})}
 function toggle(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  if(VOR&&!sp.currentSrc){vorLos();return}
  if(!sp.currentSrc){satzSpielen(akt&&(akt.querySelector('.w')||akt)||letztesWort);return}
@@ -1405,6 +1440,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e
  const tr=akt&&document.querySelector('#ab tr[data-nr="'+akt.dataset.nr+'"]');
  if(e.key==='Enter'&&pop.querySelector('.vs-ok:not([disabled])')){e.preventDefault();vsGut();return}   // 4.2 (V)
  if(EINFACH&&e.key==='ArrowLeft'){e.preventDefault();vsZurueck();return}   // 4.4.7
+ if((e.key===','||e.key==='.')&&VERS.o&&VERS.o===pop.dataset.o&&VERS.l.length>1){e.preventDefault();versGehe(e.key==='.'?1:-1);return}   // 4.5 (V5)
  if(e.key==='ArrowRight'||(e.key==='Enter'&&!tr)){e.preventDefault();naechste()}
  else if(e.key==='Enter'&&tr){e.preventDefault();passt(tr,true)}
  else if(e.key===' '){e.preventDefault();toggle()}   // 3.9.29 (A7): Leertaste = Pause/weiter
