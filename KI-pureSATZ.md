@@ -146,6 +146,8 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   vsZeigen(v). Teile-Leiste teilK1(t): VD.schlecht je Teil → gr / hg·N / ro·N (Stufe 2) / gy bzw. .ug = nicht ganz gehört (kapGehoert).
   laenge_pruefen(): zeiten.json-Wörter < 85 % der Buchwörter (ab 30) oder > 10 s Stille am Schluss (ffprobe); menu g_lauf nach vertonen,
   `abhoeren.py laenge`. Leben123: Wortverhältnis sonst 0.98–1.05 (Teil-Titel bis 1.5 wegen Regeln).
+  4.4.1: vsGut() (↵, Knopf .vs-ok «✓ gut, fertig»): speichert offenes ent, löscht VD-Einträge mit Art, deren Wörter o decken (alle Kapitel),
+  /gut bzw. rgGut für die Regel. GEAENDERT = in der Sitzung korrigierte o (vsKorrigiert nach Autospeichern). VS_START = Basis für #wo-fort.
   T (13.12.): «Teil 5» → Regel «Teil 5 = Fünfter Teil» (aussprache-ollie.txt) – Ton sagt «Fünfter Teil», Text zeigt «Teil 5».
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.

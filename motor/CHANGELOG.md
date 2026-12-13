@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.4.1 (Dezember 2026) – Hörprüfung: «✓ gut, fertig»
+- Station: «✓ gut, fertig» (↵) statt «✓ Satz ok» – Markierung weg (auch alle anderen Stellen desselben Wortes im Buch),
+  Regel in der Wortliste als gut abgehakt, weiter zur nächsten Stelle.
+- Korrigiertes zählt auch nach dem automatischen Speichern als erledigt (vorher blieb die Stelle stehen).
+- Aufgeräumt (wenn Abhören aus): Vorhören-Hinweis auf einer Zeile, kurze Meldung «✓ gespeichert · s = anhören»,
+  ohne «Kxx passt», ⚑, «merken», «Kapitel passt», «alter Ton»; Tastenzeile kurz; Balken rechts = «N von M Stellen erledigt».
+
 ## 4.4 (Dezember 2026) – Hörprüfung einfach: nur deine Stellen, Whisper aus
 - Hörprüfung zeigt nur noch die Stellen, die du im Vorhören markiert hast. → weiter geht sie der Reihe nach durch
   (Wort, deine Angabe, Satz spielt); ist das Wort korrigiert (✎, Sprache, IPA), gilt die Stelle beim → weiter als

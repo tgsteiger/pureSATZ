@@ -911,8 +911,9 @@ body.vor .w.gh{opacity:.55} body.vor .buch p{font-size:18px}
 #teile .ro{background:#c0392b} #teile .or{background:#e67e22} #teile .gr{background:#2e7d32}
 /* 4.4 (K1): hellgrün = gehört, ·Zahl = deine offenen Stellen · grau gestrichelt = noch nicht ganz gehört */
 #teile .hg{background:#8bc34a} #teile .gy{background:none;color:var(--fg);border:2px dashed #999} #teile .tl.ug{border:2px dashed rgba(0,0,0,.5)}
+body.einfach #wo-ok,body.einfach #st-kap,body.einfach .merk-kn,body.einfach .buch h3 .kap-merk,body.einfach .buch h3 .kap-ok,body.einfach .buch h3 .alt-ton,
 body.einfach .filt,body.einfach #ab,body.einfach .l-kopf,body.einfach .hinweis,body.einfach #kap-liste,body.einfach #weiter-wahl,body.einfach #st-bis{display:none!important} #teile .tl.akt{box-shadow:0 0 0 2px var(--fg)}
-/* 4.3 (H): Hinweis in der Station */ .vs-hinweis{margin:2px 0 4px;padding:2px 6px;border-radius:4px;font-size:12px} .vs-hinweis.vs1{background:#e67e2226} .vs-hinweis.vs2{background:#c0392b26}
+/* 4.3 (H): Hinweis in der Station */ .vs-hinweis{margin:2px 0 4px;padding:2px 6px;border-radius:4px;font-size:12px} .vs-hinweis.vs1{background:#e67e2226} .vs-hinweis{display:block!important} .vs-hinweis b{display:inline!important} .vs-hinweis.vs2{background:#c0392b26}
 #pop button.tipp{box-shadow:0 0 0 2px #e67e22;font-weight:bold}
 /* 4.3 (W): Hinweis-Fenster im Vorhören */
 #vpop{display:none;position:absolute;z-index:12;background:var(--box);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0003;padding:6px 8px;font-size:13px;width:390px}
@@ -933,7 +934,7 @@ body.einfach .filt,body.einfach #ab,body.einfach .l-kopf,body.einfach .hinweis,b
 · <button class="s b-fr" data-s="fr">fr <span class="z"></span></button><button class="s b-en" data-s="en">en <span class="z"></span></button><button class="s b-es" data-s="es">es <span class="z"></span></button><button class="s b-it" data-s="it">it <span class="z"></span></button>
 · <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button></span><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button><button onclick="kapSprung()" title="zu einem Kapitel springen (Taste k)">☰ Kapitel</button><button onclick="oben(document.getElementById('rg-such'))" title="zur Aussprache-Liste">☰ Wortliste</button>
 <div id="teile" title="Teile des Buchs · Klick = hin"></div><div id="wo"></div><div id="kap-sprung" style="display:none"></div>
-<small title="Tastatur">Klick auf ein Wort = ab hier bis Satzende · ␣ Pause/weiter · s Satz nochmals · → weiter · ↵ passt · e ✎ · n Satz · b bis hier passt · K Kapitel passt</small></div>
+<small title="Tastatur" id="tasten">Klick auf ein Wort = ab hier bis Satzende · ␣ Pause/weiter · s Satz nochmals · → weiter · ↵ passt · e ✎ · n Satz · b bis hier passt · K Kapitel passt</small></div>
 <h1>Hörprüfung</h1>
 <small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → hw</b>, die guten nach «KLINGEN GUT» schieben.
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
@@ -964,7 +965,7 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <span id="meldung"></span><pre id="zeilen"></pre>
 <div id="mit" style="display:none"><audio id="spieler" controls preload="none"></audio> <span id="hoert"></span></div></div>
 <script>
-const EINFACH={{EINFACH}}&&!{{VOR}};if(EINFACH)document.body.classList.add('einfach');   // 4.4 (A): nur eigene Stellen aus dem Vorhören
+const EINFACH={{EINFACH}}&&!{{VOR}};if(EINFACH){document.body.classList.add('einfach');document.getElementById('tasten').textContent='→ weiter · ↵ gut, fertig · ␣ Pause · s Satz nochmals · e ✎ · Klick auf ein Wort = ab hier'}   // 4.4 (A): nur eigene Stellen aus dem Vorhören
 const VOR={{VOR}},VD={{VD}},ALLE_ST={{ALLE_ST}},VART={a:'Aussprache',b:'Betonung',p:'Pause',f:'Fremdsprache'};   // 4.2 (V): Vorhören (Schritt 3) · Daten audio/vorhoeren.json
 const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={},MERK=new Set({{MERKEN}});
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:a==='i'?o+' = {ipa: '+p+'|'+o+'}':o+' = {'+a+': '+o+'}'}   // 3.9.37 (L): i = Lautschrift
@@ -1089,7 +1090,7 @@ function oeffnen(o,nr){setTimeout(stUnten,0);setTimeout(()=>popPos?platz(popPos.
   +'<button data-a="p" title="eigene Aussprache schreiben (Taste e)">✎</button>'   // 4.1 (O): ✎ oben zwischen neu und passt
   +(SERVER?'<button class="merk-kn'+(letztesWort&&letztesWort.classList.contains('merk')?' an':'')+'" onclick="merken()" title="⚑ merken: muss ich noch machen · nochmals = erledigt">⚑</button>':'')
   +(tr&&SERVER?'<button data-a="okt" data-nr="'+nr+'" title="der neue Ton passt – Stelle erledigt, weiter zur nächsten (↵)">✓ passt</button>':'')
-  +(SERVER&&letztesWort&&/\bvs[12]\b/.test(letztesWort.className)?'<button class="vs-ok" onclick="vsOk()" title="im Vorhören als schlecht markiert – jetzt ok, Markierung weg, weiter (↵)">✓ Satz ok</button>':'');
+  +(SERVER&&letztesWort&&/\bvs[12]\b/.test(letztesWort.className)?'<button class="vs-ok" onclick="vsGut()" title="klingt jetzt gut – fertig: Markierung weg (alle Stellen dieses Wortes), Regel als gut abgehakt, weiter (↵)">✓ gut, fertig</button>':'');
  const tl=teile(o).length>1?teilSprachen(o):null;
  document.getElementById('pop-kn').innerHTML=(tl?'<div class="pop-z teile"><small>Teil:</small>'+tl.map(([l,x],k)=>'<button class="teil'+(teil===k?' gewaehlt':'')+'" data-teil="'+k+'" title="nur diesem Wort eine Sprache geben – nochmals klicken = wieder alle">'+esc(x)+(l?' <i>'+l+'</i>':'')+'</button>').join('')+'<small>'+(teil===null?'nichts gewählt = Sprache für alles':'Sprache gilt nur für dieses Wort')+'</small></div>':'')
   +'<div class="pop-z">'+sprachKn()+selberKn()+'</div>';
@@ -1278,7 +1279,10 @@ async function allePasst(art){const trs=[...document.querySelectorAll('#ab tr[da
  if(!trs.length||!confirm(trs.length+' Stellen «'+art+'» auf passt setzen? (vorher ein paar anhören – rückgängig nur über die Liste audio/hoerpruefung-ok.txt)'))return;
  const m=document.getElementById('meldung');let n=0;for(const tr of trs){await passt(tr,false);n++;if(n%10===0)m.textContent=' ⏳ '+n+'/'+trs.length}
  m.textContent=' ✓ '+n+' Stellen «'+art+'» passt';weiterNur()}
+var VS_START=0;
 function fortschritt(){const f=document.getElementById('wo-fort');if(!f)return;   // 4.1 (F): Fortschritt statt Scroll-Stelle
+ if(EINFACH){const off=Object.values(VD.schlecht).flat().length;VS_START=Math.max(VS_START,off);const p=Math.round((VS_START-off)*100/Math.max(1,VS_START));   // 4.4.1 (A5)
+  f.innerHTML='<span>'+(VS_START-off)+' von '+VS_START+' Stellen erledigt</span><span class="bal"><i style="width:'+p+'%;background:#2e7d32"></i></span><span>'+p+' %</span>';return}
  const hs=document.querySelectorAll('.buch h3[data-kap]'),g=EINFACH?[...hs].filter(h=>h.dataset.ok||kapGehoert(h)).length:document.querySelectorAll('.buch h3[data-ok]').length,p=Math.round(g*100/Math.max(1,hs.length));
  const mn=document.querySelectorAll('.buch .w.merk, .buch h3[data-merk]').length;
  f.innerHTML='<span>'+g+' / '+hs.length+(EINFACH?' Kapitel gehört · ':' Kapitel geprüft · ')+OFFEN+' offen'+(mn?' · ⚑ '+mn:'')+'</span><span class="bal"><i style="width:'+p+'%;background:#2e7d32"></i></span><span>'+p+' %</span>'}
@@ -1316,7 +1320,7 @@ document.querySelectorAll('#oben button.s').forEach(b=>b.onclick=()=>{spr=spr===
 // 3.9.24 (K3): Tastatur – ↵ passt + weiter · Leertaste nochmals · e korrigieren · → nächste
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
  const tr=akt&&document.querySelector('#ab tr[data-nr="'+akt.dataset.nr+'"]');
- if(e.key==='Enter'&&pop.querySelector('.vs-ok')){e.preventDefault();vsOk();return}   // 4.2 (V)
+ if(e.key==='Enter'&&pop.querySelector('.vs-ok')){e.preventDefault();vsGut();return}   // 4.2 (V)
  if(e.key==='ArrowRight'||(e.key==='Enter'&&!tr)){e.preventDefault();naechste()}
  else if(e.key==='Enter'&&tr){e.preventDefault();passt(tr,true)}
  else if(e.key===' '){e.preventDefault();toggle()}   // 3.9.29 (A7): Leertaste = Pause/weiter
@@ -1341,10 +1345,21 @@ let vsGesehen=new Set();   // 4.2 (V): schlecht markierte Sätze kommen zuerst d
 function weiterSchlecht(){vsGesehen=new Set();naechste()}
 function vsZeigen(v){document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));letztesWort=v;v.scrollIntoView({block:'center',behavior:'smooth'});
  gescrollt=Date.now()+9000;const mk=v.closest('mark.ab:not(.weg)');oeffnen(vsText(v)||v.dataset.regel||v.textContent,mk&&mk.dataset.nr);satzSpielen(v)}
+const GEAENDERT=new Set();   // 4.4.1 (G2): in dieser Sitzung korrigierte Wörter – bleiben es auch nach dem automatischen Speichern
+const vsWs=(p,e)=>[...p.querySelectorAll('.w')].filter(x=>x._i>=e[0]&&x._i<e[1]).map(x=>x.textContent.toLowerCase());
+const deckt=(o,ws)=>teile(o).every(t=>ws.includes(t.toLowerCase()));
 function vsKorrigiert(){const w=letztesWort,i=w&&vsInfo(w);if(!i)return false;   // 4.4 (A): Wort der Stelle korrigiert (✎, Sprache, IPA) = erledigt
- const ws=[...i.p.querySelectorAll('.w')].filter(x=>x._i>=i.e[0]&&x._i<i.e[1]).map(x=>x.textContent.toLowerCase());
- if(!Object.keys(ent).some(o=>teile(o).every(t=>ws.includes(t.toLowerCase()))))return false;const kap=kapVon(i.p);
+ Object.keys(ent).forEach(o=>GEAENDERT.add(o));const ws=vsWs(i.p,i.e);
+ if(![...GEAENDERT].some(o=>deckt(o,ws)))return false;const kap=kapVon(i.p);
  VD.schlecht[kap]=(VD.schlecht[kap]||[]).filter(x=>x!==i.e);vsZeichnen();vdSenden();filtern();return true}
+async function vsGut(){const w=letztesWort,i=w&&vsInfo(w);if(!i){vsOk();return}   // 4.4.1 (G1, G3): gut, fertig
+ const o=pop.dataset.o,ws=vsWs(i.p,i.e),wort=!!o&&deckt(o,ws);
+ if(Object.keys(ent).length){try{await speichern(true)}catch(x){}}
+ let n=0;document.querySelectorAll('.buch h3[data-kap]').forEach(h=>{const l=VD.schlecht[h.dataset.kap];if(!l||!l.length||!h.nextElementSibling)return;
+  VD.schlecht[h.dataset.kap]=l.filter(e=>{const weg=e===i.e||(wort&&e[3]&&deckt(o,vsWs(h.nextElementSibling,e)));if(weg)n++;return !weg})});
+ if(wort&&(REGELN[o]||GEAENDERT.has(o))){const li=document.querySelector('#rg li[data-o="'+CSS.escape(o)+'"]');
+  if(li)rgGut([li],true);else if(SERVER)try{await fetch('/gut',{method:'POST',body:JSON.stringify({o:[o],ok:true})})}catch(x){}}
+ vsZeichnen();vdSenden();filtern();document.getElementById('meldung').textContent=' ✓ '+(wort?o:'Satz')+' gut'+(n>1?' ('+n+' Stellen)':'');naechste()}
 function naechste(){if(!VOR){if(EINFACH&&vsKorrigiert())document.getElementById('meldung').textContent=' ✓ korrigiert – kommt beim Schlusslauf in den Ton';
   let v=[...document.querySelectorAll('.buch .w.vs-a')].find(w=>!vsGesehen.has(w));
   if(!v&&EINFACH&&document.querySelector('.buch .w.vs-a')){vsGesehen=new Set();v=document.querySelector('.buch .w.vs-a');   // 4.4: Runde fertig – wieder von vorn
@@ -1492,7 +1507,7 @@ async function speichern(still){const snap=JSON.stringify(ent),eintraege=Object.
   if(JSON.stringify(ent[o])===JSON.stringify(alt[o]))delete ent[o]}
  zeigen();filtern();if(popArgs)oeffnen(...popArgs);const zl=document.getElementById('zahl');zl.textContent='✓ automatisch gespeichert ('+eintraege.length+')';zl.className='gut'}
 (()=>{const g=sessionStorage.getItem('gespeichert');if(g){sessionStorage.removeItem('gespeichert');const zl=document.getElementById('zahl');
- zl.textContent=g==="neu vertont"?"✓ neu vertont – die Korrekturen sind jetzt im Ton":"✓ gespeichert – kommt beim Schlusslauf in den Ton (hb → 5) · jetzt anhören: s";zl.className='gut';zl.title=g}})();
+ zl.textContent=g==="neu vertont"?"✓ neu vertont – die Korrekturen sind jetzt im Ton":"✓ gespeichert · s = anhören";zl.className='gut';zl.title=g}})();
 async function stand(){if(!SERVER)return;try{const j=await (await fetch('/stand',{method:'POST',body:'{}'})).json(),m=document.getElementById('meldung');   // 3.9.29 (V5)
  if(j.laeuft){m.textContent=' ⏳ vertont neu (F0): '+j.zeile;setTimeout(stand,3000);return}
  if(j.info)m.textContent=' '+j.info;

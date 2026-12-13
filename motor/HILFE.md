@@ -1222,7 +1222,7 @@ Das E-Book ist für alle Shops dasselbe – nur der Druck ist plattformabhängig
 1 Texte aus dem Buch · 2 vertonen + prüfen · **3 Vorhören** (schnell durchhören, Klick auf ein Wort = Hinweis:
 Aussprache · Betonung · Pause · Fremdsprache, dann 1 schlecht / 2 sehr schlecht; Doppelklick = ab hier; nichts = gut) ·
 **4 Hörprüfung** (ab 4.4 nur deine Stellen aus dem Vorhören: → weiter geht sie der Reihe nach durch, korrigieren
-oder ✓ Satz ok) · 5 Schlusslauf (neu vertonen + Längenprüfung) · 6 Verkauf.
+oder ✓ gut, fertig (↵) – nimmt alle Stellen dieses Wortes weg und hakt die Regel als gut ab) · 5 Schlusslauf (neu vertonen + Längenprüfung) · 6 Verkauf.
 Die farbige Leiste oben (V · T1 · T2 …): im Vorhören rot = wenig, orange = halb, grün = gehört. In der Hörprüfung
 (ab 4.4): grün = fertig · hellgrün ·3 = gehört, noch 3 Stellen von dir offen · rot ·2 = «sehr schlecht» offen ·
 gestrichelt = noch nicht ganz gehört. Klick = zur ersten offenen Stelle.
