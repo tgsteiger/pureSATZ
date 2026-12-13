@@ -177,6 +177,7 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   4.5.4: oeffnen() lässt .zu im EINFACH; .wort-Klick bei .zu = auf; MutationObserver → localStorage hp-zu; CSS body.einfach #pop.zu (vorher wirkungslos).
   {{PAUSEN}} (AZURE_TRENNPAUSE/EXTRAPAUSE) → pausenKn(), .pause-auf/.pausen im ✎-Feld (hp-pause). Test Abschnitt 12.
   4.5.5: POST /ende → srv.shutdown; beenden(): speichern(true) + VD + /ende, body.beendet + .ende, window.close(); #juhui in filtern() (EINFACH: !vn && alle Kapitel ok/gehört). Test Abschnitt 13.
+  4.5.6: menu.g_lauf: noch = abhoeren.stellen() (nur ab_an) + vor_stand()[2]; 0 → Hinweis «6 Verkauf» statt Frage Hörprüfung; Weg-Text 5 «danach 6».
   T (13.12.): «Teil 5» → Regel «Teil 5 = Fünfter Teil» (aussprache-ollie.txt) – Ton sagt «Fünfter Teil», Text zeigt «Teil 5».
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.

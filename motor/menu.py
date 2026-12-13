@@ -739,7 +739,7 @@ def hoerbuch_schritt(H, audio, hb):
             mp3_ and not offen and not v_schlecht, "im Browser: deine Stellen aus dem Vorhören mit → weiter durchgehen und korrigieren"
             if not ab_an else "im Browser: Schlechtes zuerst, falsche Wörter korrigieren – speichert selbst"),
            ("5", "Schlusslauf", ROT(f"{warten} Kapitel warten") if warten else ("nichts wartet" if mp3_ else "nach 4"),
-            mp3_ and not warten, "alle gespeicherten Korrekturen auf einmal neu vertonen" + (" + abhören" if ab_an else " + Längenprüfung") + " – danach wieder 4"),
+            mp3_ and not warten, "alle gespeicherten Korrekturen auf einmal neu vertonen" + (" + abhören" if ab_an else " + Längenprüfung") + (" – danach wieder 4" if offen or v_schlecht else " – danach 6 Verkauf")),
            ("6", "Verkauf (S0, bezahlt)", f"zuletzt {zip_}" if zip_ else "noch nicht", False,
             "Endfassung mit S0 · Pakete · Hörprobe · hochladen – fragt vorher, kostet")]
     print(" " + GRAU("── Hörbuch: der Weg ") + GRAU("─" * 41))
@@ -838,8 +838,15 @@ def hoerbuch_schritt(H, audio, hb):
                 neu_ = sorted(glob.glob(os.path.join(audio, "verkauf", "*-Hoerprobe.mp3")), key=os.path.getmtime)
                 if neu_:
                     abspielen("verkauf/" + os.path.basename(neu_[-1]), seit)
+        try:                                          # 4.5.6: nichts mehr offen → nicht nochmals fragen, weiter mit 6
+            noch = (len(abhoeren.stellen()) if ab_an else 0) + fremd.vor_stand()[2]
+        except (Exception, SystemExit):
+            noch = 1
+        if not noch:
+            print(" " + GRUEN("✓ Hörprüfung abgeschlossen, Schlusslauf fertig") + " → nächster Schritt: " + FETT("6 Verkauf (S0, bezahlt)"))
+            return False
         if os.path.exists(os.path.join(audio, "hoerpruefung.json")) and \
-                frage(" Hörprüfung öffnen? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
+                frage(f" Hörprüfung öffnen ({noch} offen)? [J/n]: ").lower() not in ("n", "nein", "z", "q"):
             return hoerpruefung()
         return False
     def hoerpruefung():                               # 3.9.17 (K3): nach Korrekturen gleich neu vertonen?
