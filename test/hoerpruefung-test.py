@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hörprüfung – Test ohne Azure und ohne Ton (pureSATZ 4.4.8 T · 4.4.9: ↶ vorher, gleichzeitig speichern, gelöschte Regel · 4.5: Fassungen ‹ › · 4.5.1: Station-Reihenfolge).
+"""Hörprüfung – Test ohne Azure und ohne Ton (pureSATZ 4.4.8 T · 4.4.9: ↶ vorher, gleichzeitig speichern, gelöschte Regel · 4.5: Fassungen ‹ › · 4.5.1: Station-Reihenfolge · 4.5.2: Feld in der Zeile).
 
 Prüft, ob die Seite nach einer Korrektur den NEUEN Satz verlangt (/satz) und nicht den alten Kapitel-Ton spielt –
 vor dem Speichern, nach dem automatischen Speichern, nach dem Neuladen, mit Klick, s und Doppelklick.
@@ -175,6 +175,20 @@ def main():
             yf = s.evaluate("[document.querySelector('#pop-wort').getBoundingClientRect().top,document.querySelector('#pop .pop-feld').getBoundingClientRect().top,document.querySelector('#st-fest').getBoundingClientRect().top]")
             ok(yf == sorted(yf), "Feld zwischen einstellen und fertig")
             s.keyboard.press("Escape")
+            print("10 Feld in der Einstell-Zeile (4.5.2 F1–F6)")
+            s.evaluate(f"letztesWort={W};oeffnen({o!r})")
+            s.click("#pop-wort .einst button[data-a=p]"); s.wait_for_timeout(300)
+            ok(s.evaluate("!!document.querySelector('#pop-wort .einst .pop-feld')"), "Feld in der Zeile mit der Auswahl")
+            ok(not s.is_visible("#pop .pop-feld > b") and not s.is_visible("#pop .pop-feld .ok"), "keine Beschriftung, kein OK")
+            ok(not s.is_visible("#pop-wort .einst > button[data-a=p]"), "✎ weg, solange das Feld offen ist")
+            s.fill("#pop .pop-feld input", "Pa-pier-korb"); rufe.clear(); s.press("#pop .pop-feld input", "Enter"); s.wait_for_timeout(1200)
+            ok(s.evaluate(f"versJetzt({o!r})").endswith("Pa-pier-korb") and rufe == ["/satz"], "↵ übernimmt + Satz")
+            ok(s.evaluate("document.activeElement.closest('.pop-feld')!==null"), "Feld bleibt offen, Cursor im Feld")
+            s.fill("#pop .pop-feld input", "Papier-korb")
+            s.evaluate("(()=>{const v=document.querySelector('.buch .w.vs-a');letztesWort=v;AKT_VS=v})()")
+            s.evaluate(f"oeffnen({o!r})")   # gleiche Station, Feld offen
+            s.evaluate("vsGut()"); s.wait_for_timeout(1500)
+            ok(s.evaluate(f"versJetzt({o!r})").endswith("Papier-korb") or s.evaluate(f"(REGELN[{o!r}]||'')").endswith("Papier-korb"), "✓ gut, fertig übernimmt das Feld")
             # aufräumen: Testregel wieder löschen (nur Kopie)
             laden()
             s.evaluate(f"setzen({o!r},'l')")

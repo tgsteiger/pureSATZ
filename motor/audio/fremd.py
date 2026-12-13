@@ -967,6 +967,11 @@ body.einfach #pop .pop-inhalt>.pop-gross{order:1!important} body.einfach #pop .p
 body.einfach #pop .pop-inhalt>.pop-feld{order:4!important} body.einfach #pop .pop-inhalt>#pop-kn{order:5!important} body.einfach #pop #pop-spieler .satz{display:none}
 body.einfach #pop-wort .einst{flex-basis:100%;display:flex;align-items:center;gap:6px;margin-top:2px;font-size:14px} body.einfach #pop-wort .vs-hinweis{flex-basis:100%}
 body.einfach #pop .pop-inhalt>#pop-wort{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.feld-tipp{display:none}   /* 4.5.2 (F1–F6): Feld in der Zeile, ohne Beschriftung und OK */
+body.einfach #pop-wort .einst .pop-feld{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0;min-width:0}
+body.einfach #pop .einst .pop-feld>b,body.einfach #pop .einst .pop-feld .ok{display:none!important} body.einfach #pop .einst .pop-feld{order:0!important} body.einfach .einst:has(.pop-feld)>button[data-a="p"]{display:none}
+body.einfach .einst .pop-feld .feld-tipp{display:block;flex-basis:100%;font-size:11px;font-style:normal;color:#888}
+body.einfach .einst .pop-feld .ipa-hilfe,body.einfach .einst .pop-feld .ipa-warn,body.einfach .einst .pop-feld .ipa-vorschlag{flex-basis:100%} body.einfach #pop-wort .einst{flex-wrap:wrap;align-items:flex-start}
 body.einfach #pop .pop-unten{flex-wrap:wrap;gap:4px 3px} body.einfach #st-fest{flex-basis:100%;flex-wrap:nowrap}
 #pop .zurueck{display:none} body.einfach #pop .zurueck{display:inline-block;margin-left:auto;font-size:14px;padding:4px 10px} body.einfach #pop .pop-unten button{font-size:12px;padding:3px 7px;white-space:nowrap} body.einfach #pop .pop-unten .weiter{font-size:14px;padding:4px 10px}
 .ipa-vorschlag{font-size:12px;flex-basis:100%} .ipa-vorschlag button{font-size:13px}
@@ -1073,8 +1078,8 @@ function feld(o,a,wert){   // 4.0 (F) · 4.1 (F W): Eingabe in der Station – �
  d.innerHTML='<b>'+(a==='i'?'IPA ':'✎ ')+esc(o)+':</b><input autocomplete="off" spellcheck="false">'   // 4.2 (P): ▶ direkt beim Feld
   +(SERVER?'<button class="feld-sp" title="so anhören – genau, was im Feld steht (nur das Wort, ⇧↵)">▶</button>':'')+'<button class="ok">OK</button><small>'
   +(a==='i'?'ˈ Betonung · ə dumpf · ɛ offen · æ ä · ʃ sch · ç ich · x ach · ː lang':'z. B. Scha-le · Pause: Wort. [pause] Wort · Ausruf: {hoch: Huch!} · Sprache: en/fr … klicken')
-  +' · ▶ anhören · ↵ OK = übernehmen + Satz · Esc fertig</small>'+(a==='i'?'<div class="ipa-hilfe"></div>':'');
- document.getElementById('pop-wort').after(d);const i=d.querySelector('input');i.value=wert;i.focus();i.select();
+  +' · ▶ anhören · ↵ OK = übernehmen + Satz · Esc fertig</small><i class="feld-tipp">↵ = übernehmen + Satz hören · ▶ = nur so anhören · Esc = zu</i>'+(a==='i'?'<div class="ipa-hilfe"></div>':'');
+ document.getElementById('pop-wort').after(d);if(EINFACH&&SERVER)feldInZeile(d);const i=d.querySelector('input');i.value=wert;i.focus();i.select();
  if(a==='i'){const hd=d.querySelector('.ipa-hilfe'),neu=()=>{hd.innerHTML=ipaHilfe(ipaBereinigen(ipaLive(i.value,'i'),'i'))};neu();i.addEventListener('input',neu);   // 4.1 (I)
   hd.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;i.value=b.dataset.v;i.dispatchEvent(new Event('input'));i.focus();
    if(SERVER&&!ipaFalsch(i.value,a).length)hoeren(o,zeile(o,a,i.value.trim()))})}   // 4.2 (P): Klick = gleich so anhören
@@ -1204,7 +1209,9 @@ function oeffnen(o,nr){setTimeout(stUnten,0);setTimeout(()=>popPos?platz(popPos.
   +(REGELN[o]?'<div class="pop-zeile"><small>'+REGELN[o].replace(/</g,'&lt;')+'</small>'+(ent[o]&&ent[o].a==='l'?'':'<button class="klein" data-a="l" title="diese gespeicherte Regel aus der Wortliste löschen (wirkt nach 💾, mit ↶ zurücknehmbar)">🗑 Regel löschen</button>')+'</div>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small>':'')+vsHinweis();vsWerkzeug();festLeiste()}
 // 4.5.1 (P2–P6): Station einfach – ① Wort ② hören ③ einstellen ④ Stand ⑤ fertig/weiter (Whisper-Modus unverändert)
 function satzKn(){const o=pop.dataset.o,w=(letztesWort&&o&&o.toLowerCase().includes(letztesWort.textContent.toLowerCase())&&letztesWort)||wortFuer(o);w?satzSpielen(w):hoeren(o)}   // wie Taste s
-function station(o,nr){const tl=teile(o).length>1?teilSprachen(o):null;
+function feldInZeile(f){const r=f&&pop.querySelector('#pop-wort .einst');if(!r)return;const i=f.querySelector('input'),fo=document.activeElement===i,c=i.selectionStart;   // 4.5.2 (F1)
+ r.insertBefore(f,r.querySelector('.vers'));if(fo){i.focus();try{i.setSelectionRange(c,c)}catch(e){}}}
+function station(o,nr){const tl=teile(o).length>1?teilSprachen(o):null;const f0=pop.querySelector('.pop-feld');if(f0)f0.remove();
  document.getElementById('pop-ok').innerHTML='<button class="neu-hoeren" onclick="satzKn()" title="Satz ab dem Wort hören – mit Korrektur neu (grün), sonst alter Ton (Taste s)">▶ Satz</button>'
   +'<button class="neu-hoeren" onclick="hoeren(pop.dataset.o)" title="nur das Wort bzw. den Ausdruck hören (mit Korrektur)">▶ Wort</button>'
   +'<button class="naechst" onclick="naechsterSatz()" title="nächsten Satz abspielen (Taste n)">⏭ nächster</button>';
@@ -1214,7 +1221,7 @@ function station(o,nr){const tl=teile(o).length>1?teilSprachen(o):null;
   +'<div class="einst">'+(tl?'':ausWahl(o))+'<button data-a="p" title="eigene Aussprache schreiben (Taste e)">✎</button>'+versKn()+'</div>'
   +(ent[o]?'<div class="pop-zeile"><small style="color:var(--gold)">→ '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+(REGELN[o]&&ent[o].a!=='l'?' (ersetzt die Regel unten)':'')+'</small></div>':'')
   +(REGELN[o]?'<div class="pop-zeile"><small>'+REGELN[o].replace(/</g,'&lt;')+'</small></div>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small>':'');
- vsWerkzeug();festLeiste()}
+ if(f0&&f0.dataset.o===o)feldInZeile(f0);vsWerkzeug();festLeiste()}
 pop.addEventListener('mousedown',e=>{if(!e.target.closest('.pop-kopf')||e.target.closest('button'))return;e.preventDefault();   // 4.0 (V): am Kopf ziehen
  const r=pop.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,x0=e.clientX,y0=e.clientY;let zieh=false;
  const mv=ev=>{if(!zieh&&Math.abs(ev.clientX-x0)+Math.abs(ev.clientY-y0)<4)return;zieh=true;popPos={x:ev.clientX-dx,y:ev.clientY-dy};platz(popPos.x,popPos.y)};
@@ -1483,7 +1490,9 @@ function festLeiste(){const f=document.getElementById('st-fest');if(!f||!EINFACH
  f.innerHTML='<button class="klein" data-a="x"'+(zurueckGeht(o)?'':' disabled')+' title="eigene Änderung zurücknehmen – wie vorher">↶ vorher</button>'
   +'<button class="klein" data-a="l"'+(REGELN[o]&&!(ent[o]&&ent[o].a==='l')?'':' disabled')+' title="Regel löschen – das Wort wird normal gesprochen">🗑 normal</button>'
   +'<button class="vs-ok"'+(v?'':' disabled')+' onclick="vsGut()" title="klingt gut – Stelle erledigt (alle Stellen dieses Wortes), Regel als gut abgehakt, weiter (↵)">✓ gut, fertig</button>'}
-async function vsGut(){const w=vsAkt(),i=w&&vsInfo(w);if(!i){naechste();return}if(w!==letztesWort){letztesWort=w}   // 4.4.1 (G1, G3): gut, fertig
+async function vsGut(){const f=pop.querySelector('.pop-feld');if(f){const v=f.querySelector('input').value.trim();   // 4.5.2 (F4): Feld zuerst übernehmen
+  if(v&&v!==f.dataset.start&&!ipaFalsch(v,f.dataset.a).length){ent[f.dataset.o]={a:f.dataset.a,p:v};zeigen()}f.remove()}
+ const w=vsAkt(),i=w&&vsInfo(w);if(!i){naechste();return}if(w!==letztesWort){letztesWort=w}   // 4.4.1 (G1, G3): gut, fertig
  const o=pop.dataset.o,ws=vsWs(i.p,i.e),wort=!!o&&deckt(o,ws);
  if(Object.keys(ent).length){try{await speichern(true)}catch(x){}}
  let n=0;document.querySelectorAll('.buch h3[data-kap]').forEach(h=>{const l=VD.schlecht[h.dataset.kap];if(!l||!l.length||!h.nextElementSibling)return;

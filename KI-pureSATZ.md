@@ -169,6 +169,8 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   versGehe(d): ent = {a:'p'} aus der Zeile, {a:'l'} für normal, gleich REGELN → ent weg. Tasten , . · sp.play().catch. Test Abschnitt 8.
   4.5.0 (P1–P6): oeffnen() → station(o,nr) bei EINFACH&&SERVER (pop-ok = ▶ Satz satzKn() · ▶ Wort · ⏭ naechsterSatz; pop-wort = vsHinweis + .einst [ausWahl ✎ versKn] + Regel;
   pop-kn nur bei Ausdrücken); CSS order: pop-gross 1 · spieler 2 · pop-wort 3 · feld 4 · pop-kn 5; #pop-spieler .satz versteckt. Test Abschnitt 9.
+  4.5.1 (F1–F6): feldInZeile(f) verschiebt .pop-feld in #pop-wort .einst (vor .vers), station() hängt es vor dem Neuzeichnen ab und wieder an (Fokus/Cursor bleiben);
+  CSS: b und .ok versteckt, ✎ per :has weg, .feld-tipp; vsGut übernimmt Feldinhalt zuerst. Test Abschnitt 10.
   T (13.12.): «Teil 5» → Regel «Teil 5 = Fünfter Teil» (aussprache-ollie.txt) – Ton sagt «Fünfter Teil», Text zeigt «Teil 5».
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.
