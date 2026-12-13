@@ -3,6 +3,11 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.7 (Dezember 2026) – Hörbuch-Menü «m» nach dem Weg 1–6
+- `hb` → `m`: Einzelschritte nach 1 Texte · 2 vertonen · 3 Vorhören · 4 Hörprüfung · 5 Schlusslauf · 6 Verkauf geordnet,
+  Einstellungen kompakt darunter. Nicht mehr gezeigt (Tasten gehen weiter): hk abhören (Whisper), va alles in einem.
+- Hilfe: «Hörbuch: Das Menü hb» neu, neuer Abschnitt «Hörbuch: Die Station» (Hörprüfung). README und Webseite nachgeführt.
+
 ## 4.5.6 (Dezember 2026) – Nach dem Schlusslauf weiter zu 6
 - Schlusslauf (5): Ist in der Hörprüfung nichts mehr offen, kommt keine Frage «Hörprüfung öffnen?» mehr, sondern
   «✓ Hörprüfung abgeschlossen, Schlusslauf fertig → nächster Schritt: 6 Verkauf (S0)». Sonst mit Anzahl offener Stellen.

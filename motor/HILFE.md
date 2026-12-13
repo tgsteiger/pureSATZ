@@ -1222,7 +1222,8 @@ Das E-Book ist für alle Shops dasselbe – nur der Druck ist plattformabhängig
 1 Texte aus dem Buch · 2 vertonen + prüfen · **3 Vorhören** (schnell durchhören, Klick auf ein Wort = Hinweis:
 Aussprache · Betonung · Pause · Fremdsprache, dann 1 schlecht / 2 sehr schlecht; Doppelklick = ab hier; nichts = gut) ·
 **4 Hörprüfung** (ab 4.4 nur deine Stellen aus dem Vorhören: → weiter geht sie der Reihe nach durch, korrigieren
-oder ✓ gut, fertig (↵) – nimmt alle Stellen dieses Wortes weg und hakt die Regel als gut ab) · 5 Schlusslauf (neu vertonen + Längenprüfung) · 6 Verkauf.
+oder ✓ gut, fertig (↵) – nimmt alle Stellen dieses Wortes weg und hakt die Regel als gut ab; siehe «Hörbuch: Die Station») ·
+5 Schlusslauf (neu vertonen + Längenprüfung; ist nichts mehr offen, geht es direkt zu 6) · 6 Verkauf.
 Die farbige Leiste oben (V · T1 · T2 …): im Vorhören rot = wenig, orange = halb, grün = gehört. In der Hörprüfung
 (ab 4.4): grün = fertig · hellgrün ·3 = gehört, noch 3 Stellen von dir offen · rot ·2 = «sehr schlecht» offen ·
 gestrichelt = noch nicht ganz gehört. Klick = zur ersten offenen Stelle.
@@ -1310,56 +1311,92 @@ Danach zum Ausprobieren: `hb` → `hp` (Probe) und `hb` → `hw` (Wörter).
 
 ## Hörbuch: Das Menü hb
 
-Ab 3.9.22 haben alle Punkte Kürzel mit zwei Buchstaben, nach Gruppen: **h…** hören, **v…** vertonen,
-**p…** weitergeben. Die alten Einzelbuchstaben (`p`, `u`, `g` …) gehen weiter.
+Das Menü zeigt den **Weg 1–6** mit Stand (✓ erledigt · ▶ hier weiter · ○ später), ↵ nimmt den empfohlenen Schritt.
+`m` zeigt alle Einzelschritte, nach denselben Schritten geordnet (ab 4.5.7):
 
 ```
- Mein-Buch · pureSATZ 3.9.22 › Hörbuch  Ollie · -8% · 192 kbit · Buch · F0
- ── Hören ─────────────────────────   ── Vertonen ─────────────────────
-  hp Probe hören (probe.txt)          vf vertonen: neu + geändert
-  hw Wörter hören (KLINGEN FALSCH)    vp vertonen + prüfen · 7 warten
-  hk abhören: Fehler im Ton finden    vk vertonen: Kapitel wählen …
-  hu Hörprüfung: hören + korrigieren  vt Texte aus dem Buch
-                                      va alles: Texte → … → Paket
- ── Weitergeben ───────────────────   ── Fassung · Einstellungen ──────
-  pa Paket: Standard + HiFi           pb Version: Probe ↔ Buch
-  pr Hörprobe (verkauf/)              fs Stufe: F0 gratis ↔ S0 bezahlt
-  pl Hörprobe = Leseprobe (MP3 + M4B) sv S0-Verkauf: alles automatisch
-                                      ei Einstellungen · Wörter · Probe
-                                      az Azure-Schlüssel
-                                      $  Terminal in audio/
-                                      o  Ordner audio/ öffnen
- ── Weiteres:  h hilfe · c prüfen · ↵ zurück
+ Leben123 · pureSATZ 4.5.7 › Hörbuch  Ollie · -8% · 192 kbit · Buch · F0
+ ── 1 Texte ───────────────────────   ── 2 vertonen ───────────────────
+  vt Texte aus dem Buch               vf vertonen: neu + geändert
+                                      vk Kapitel wählen …
+                                      hp Probe hören · Stimme wählen
+ ── 3 Vorhören ────────────────────   ── 4 Hörprüfung ─────────────────
+  hv schnell durchhören               hu hören + korrigieren
+                                      hw Wörter hören (KLINGEN FALSCH)
+ ── 5 Schlusslauf ─────────────────   ── 6 Verkauf (S0) ───────────────
+  vp neu vertonen + prüfen            sv alles automatisch
+                                      pa Paket: Standard + HiFi
+                                      pr Hörprobe (verkauf/)
+                                      pl Hörprobe = Leseprobe
+ ── Weiteres ──────────────────────────────────────────────────────────
+  fs Stufe F0 ↔ S0 · pb Version Probe ↔ Buch · ab Whisper aus ↔ an
+  ei Einstellungen · az Azure-Schlüssel · wl Wortliste …
+  c Programme prüfen · $ Terminal in audio/ · o Ordner audio/ · h hilfe
 ```
 
 | Kürzel | alt | Was passiert |
 |---|---|---|
-| `hp` | `p` | `audio/probe.txt` vorlesen – fragt Stimme (Enter = eingestellt, `1`/`2` = Favorit, `l` = alle Stimmen von Azure mit ♀/♂, Nummer oder Name) und Tempo, spielt gleich ab. Danach: «als Standard-Stimme? [j/N]» (siehe «Andere Stimme») |
-| `hw` | `w` | Wörter unter `## KLINGEN FALSCH` vorlesen: Original, kurze Pause, Aussprache – spielt gleich ab |
-| `hk` | `b` | **abhören:** Whisper schreibt die MP3 zurück in Text und vergleicht mit dem Buch → Liste `audio/hoerpruefung.md`, danach die Hörprüfung (siehe «Hörbuch: Abhören») |
-| `hv` | `3` | **Vorhören** (ab 4.2, Seite im Browser): das Buch läuft durch (Doppelklick auf ein Wort = ab hier, Tempo bis 2×). Klick auf ein Wort = Fenster: Aussprache · Betonung · Pause · Fremdsprache, dann 1 schlecht / 2 sehr schlecht – der Ton läuft weiter. Ohne Fenster: 1 / 2 = ganzer Satz, ← / → Satz zurück / weiter. Nicht markierte, gehörte Sätze gelten als gut: ihre Stellen fallen in der Hörprüfung weg. Gespeichert in `audio/vorhoeren.json` |
-| `hu` | `u` | **Hörprüfung** (Seite im Browser): Fremdwörter und Abgehörtes ansehen, anhören, korrigieren (siehe «Hörbuch: Fremdwörter» und «Abhören»). Zurück ins Menü: Tab schliessen oder Ctrl+C |
-| `vf` | `v` | vertonen: MP3 für Kapitel ohne MP3 **oder** mit geändertem Text oder neuer Regel (Fingerabdruck in `texte.json`). Fertige bleiben. Fragt das Tempo. Abbruch = nochmals `vf` |
-| `vp` | `g` | **vertonen + prüfen** – der Normalfall beim Korrigieren: vertont wie `vf` und hört gleichzeitig ab, am Schluss die Hörprüfung. Rot «· 7 warten» = so viele Kapitel haben neue Regeln. Bei Version Probe vorher die Hörprobe |
+| `vt` | `t`, `1` | Texte aus der Buch-MD → `audio/txt-md/`. Nur geänderte werden ersetzt, die Liste steht danach da. Fragt dann «Jetzt vertonen?» (Enter = ja) |
+| `vf` | `v` | vertonen: MP3 für Kapitel ohne MP3 **oder** mit geändertem Text oder neuer Regel. Fertige bleiben. Fragt das Tempo. Abbruch = nochmals `vf` |
 | `vk` | `k` | Kapitel vertonen: zeigt die Kapitel mit Kürzel, dann z. B. `0603,0605` oder `06` (ganzer Teil 6) und das Tempo – **immer neu**, MP3 wird ersetzt |
-| `vt` | `t` | Texte aus der Buch-MD → `audio/txt-md/`. Nur geänderte werden ersetzt, die Liste steht danach da. Fragt dann «Jetzt vertonen?» (Enter = ja) |
-| `va` | `a` | **alles in einem:** Texte → vertonen → abhören → Paket → Hörprobe. Fragt das Tempo, hält beim ersten Fehler an |
+| `hp` | `p` | `audio/probe.txt` vorlesen – fragt Stimme (Enter = eingestellt, `1`/`2` = Favorit, `l` = alle Stimmen) und Tempo, spielt gleich ab (siehe «Andere Stimme») |
+| `hv` | `3` | **Vorhören** (Seite im Browser): das Buch läuft durch (Doppelklick auf ein Wort = ab hier, Tempo bis 2×). Klick auf ein Wort = Fenster: Aussprache · Betonung · Pause · Fremdsprache, dann 1 schlecht / 2 sehr schlecht – der Ton läuft weiter. Nicht markierte, gehörte Sätze gelten als gut. Gespeichert in `audio/vorhoeren.json` |
+| `hu` | `u`, `4` | **Hörprüfung** (Seite im Browser): deine Stellen aus dem Vorhören mit → weiter durchgehen und korrigieren – siehe «Hörbuch: Die Station» |
+| `hw` | `w` | Wörter unter `## KLINGEN FALSCH` vorlesen: Original, kurze Pause, Aussprache – spielt gleich ab |
+| `vp` | `g`, `2`, `5` | **Schlusslauf** – vertont alles Geänderte und prüft die Länge. Ist in der Hörprüfung nichts mehr offen, kommt gleich der Hinweis «→ 6 Verkauf» (ab 4.5.6), sonst «Hörprüfung öffnen (3 offen)?» |
+| `sv` | `d`, `6` | **S0-Verkauf, alles automatisch**: siehe «Hörbuch: Weitergeben» |
 | `pa` | `f` | Paket zum Weitergeben → `audio/verkauf/` (siehe «Hörbuch: Weitergeben») |
 | `pr` | `r` | Hörprobe → `audio/verkauf/hoerprobe.mp3`, spielt gleich ab. `v` = Vergleich: dieselbe Stelle als 96, 128 und 192 kbit |
 | `pl` | `l` | Hörprobe = genau die Leseprobe, aus den fertigen MP3 (MP3 + M4B) |
-| `pb` | `n` | **Version Probe ↔ Buch** (3.9.14): Probe = vertonen und abhören nur die Kapitel der Leseprobe (fehlt sie: «Leseprobe jetzt bauen? [J/n]»). Steht oben in der Kopfzeile |
 | `fs` | `x` | **Stufe** F0 gratis ↔ S0 bezahlt. Was gilt, ist gold – oben in der Kopfzeile und in dieser Zeile |
-| `sv` | `d` | **S0-Verkauf, alles automatisch** (3.9.14): siehe «Hörbuch: Weitergeben» |
-| `ei` | `e` | öffnet `aussprache-<stimme>.txt`, `probe.txt` oder `audio.conf` im Editor |
-| `az` | `s` | Azure-Schlüssel und Region eingeben (→ `~/.config/pureSATZ/azure.conf`, gilt sofort): `1` = F0 gratis, `2` = S0 bezahlt |
-| `$` · `o` · `h` · `c` | | Terminal in `audio/` · Ordner öffnen · diese Hilfe · Azure-Paket, Schlüssel, ffmpeg prüfen |
+| `pb` | `n` | **Version Probe ↔ Buch**: Probe = vertonen nur die Kapitel der Leseprobe. Steht oben in der Kopfzeile |
+| `ab` | | Abhören mit Whisper an ↔ aus (Standard aus – Ollie spricht gut, Whisper meldete fast nur Pseudofehler) |
+| `ei` · `az` · `wl` | `e` · `s` | Aussprache-Liste, `probe.txt` oder `audio.conf` im Editor · Azure-Schlüssel (`1` = F0, `2` = S0) · Wortliste von einem früheren Buch übernehmen |
+| `c` · `$` · `o` · `h` | | Programme prüfen (Azure-Paket, Schlüssel, ffmpeg, espeak-ng) · Terminal in `audio/` · Ordner öffnen · diese Hilfe |
+
+Nicht mehr im Menü gezeigt (ab 4.5.7), die Tasten gehen weiter: `hk` abhören mit Whisper (`b`) und `va` alles in einem
+(`a`: Texte → vertonen → abhören → Paket → Hörprobe) – der Weg 1–6 ersetzt beides.
 
 Oben steht, wo du bist (› Hörbuch) und was gerade gilt: Stimme, Tempo, Qualität (aus `audio.conf`).
 Das Menü bleibt offen, bis Enter (oder `q`) – nach einem Lauf bleiben die Meldungen stehen. Bei jeder Frage
-(Stimme, Tempo, Kürzel, Weiter?) heisst `q` zurück (`z` geht still weiter). Ganz beenden: im Hauptmenü `q` → beenden? [j/N].
+(Stimme, Tempo, Kürzel, Weiter?) heisst `q` zurück. Ganz beenden: im Hauptmenü `q` → beenden? [j/N].
 
 `vf` oder `vk`? **`vf`** schaut selbst, was fehlt oder sich geändert hat – der Normalfall. **`vk`** macht genau die Kapitel,
 die du nennst, auch wenn sie aktuell sind – zum Vergleichen (anderes Tempo) oder nach einer neuen Aussprache-Regel.
+
+## Hörbuch: Die Station
+
+Die Station ist das Fenster der Hörprüfung (4). Von oben nach unten wie der Ablauf: **Wort · hören · einstellen · fertig**.
+
+```
+ Superfoods                                        ▾
+ [✎] [▶ Wort] [eigene ▾] [▶ Satz] [⏭ nächster]
+ [Super-Fuuds_____________________] [▶]   ‹ 2/3 ›
+ ↵ übernehmen + Satz · ▶ nur so anhören · Esc zu · ▸ Pause
+ [ Player ........................... ] neu
+ Vorhören: Aussprache · schlecht
+ Superfoods = Super-Fuuds · gilt für 1 Stelle im Buch
+ ✓ automatisch gespeichert
+ [↶ vorher] [🗑 normal] [✓ gut, fertig]
+                   [⏹ beenden] [← zurück] [→ weiter]
+```
+
+- **▶ Wort** = nur das Wort · **▶ Satz** = Satz ab dem Wort (Taste s): mit Korrektur neu gesprochen (Player grün «neu»),
+  sonst der alte Ton (rot «alt») · **⏭ nächster** = nächster Satz (Taste n).
+- **Auswahl** de · fr · en · es-MX · it · IPA · ✎ eigene – zeigt, was gilt. **✎** (Taste e) öffnet das Feld:
+  ↵ = übernehmen und Satz hören, ▶ = nur so anhören, ohne zu übernehmen, Esc = zu. Gespeichert wird automatisch.
+- **‹ 2/3 ›** (Tasten , und .): zwischen den ausprobierten Fassungen eines Worts wechseln, jedes Mal mit dem Satz.
+  Erste Fassung = Stand beim Öffnen. Gilt, solange das Wort in der Station ist.
+- **▸ Pause** (nur ✎): `,` ≈ 0,2 s · `·` = `AZURE_TRENNPAUSE` · `.` ≈ 0,5 s · `[pause 1s]` · `[pause]` = `AZURE_EXTRAPAUSE` –
+  Klick setzt beim Cursor ein.
+- **IPA**: Betonung zum Anklicken und «Laute tauschen» (Selbst- und Mitlaute: ŋ ʃ ç x ʁ ts) – bei zwei Wörtern für jedes Wort.
+  Bindestrich = zwei Wörter (`ɪnfɔrˈmaːtɪk ˈaʊ̯sbɪldʊŋ`). **⌨ alle Laute** = alle Laute mit Beispielwort.
+  Tipp-Kürzel: N ŋ · S ʃ · C ç · X x · R ʁ · E ə · I ɪ · O ɔ · U ʊ · A ɐ. Vorschlag von espeak-ng (`hb` → `c` installiert es).
+- **↶ vorher** = zurück auf den Stand vor dieser Hörprüfung (auch nach dem Speichern) · **🗑 normal** = Regel löschen ·
+  **✓ gut, fertig** (↵) = Stelle erledigt, übernimmt vorher, was im Feld steht · **← zurück** / **→ weiter** = Stellen.
+- **▾** klappt die Station bis aufs Wort zu (bleibt zu beim Weiterklicken, Ton und Tasten gehen weiter); Klick aufs Wort = wieder auf.
+- **⏹ beenden** speichert und beendet die Hörprüfung – weiter im Menü. Ist alles erledigt, steht oben **🎉 Juhui, geschafft – beenden**.
+- Sicherung: `aussprache-<stimme>.txt.bak` = Stand vor dieser Hörprüfung.
 
 ## Hörbuch: So entsteht es
 

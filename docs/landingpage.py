@@ -125,8 +125,9 @@ KACHELN = [      # 4.3: nach Wichtigkeit – Druck, PDF, E-Book, Hörbuch, dann 
      "Runde 3» und pro Person ein PDF mit genau ihren Seiten zum Gegenlesen."),
     ("3 · E-Book: EPUB 3 und EPUB 2", "EPUB 3 mit Inhaltsverzeichnis, Bildbeschreibungen und Angaben zur Barrierefreiheit – "
      "auf Wunsch zusätzlich EPUB 2 für Shops wie epubli. Leseprobe als E-Book, Titelbild in allen Grössen."),
-    ("4 · Hörbuch", "Eine MP3 pro Kapitel, gelesen von einer KI-Stimme (Microsoft Azure). Whisper hört ab, du hörst im Browser "
-     "vor (bis 2×, Hinweise per Klick) und korrigierst die Aussprache – Sprache, eigene Schreibweise oder Lautschrift. "
+    ("4 · Hörbuch", "Eine MP3 pro Kapitel, gelesen von einer KI-Stimme (Microsoft Azure). Der Weg in 6 Schritten: du hörst im "
+     "Browser vor (bis 2×, Hinweise per Klick), dann gehst du in der Hörprüfung deine Stellen durch und korrigierst die Aussprache – "
+     "Sprache, eigene Schreibweise mit Pausen oder Lautschrift mit Laut-Hilfe, Fassungen zum Vergleichen. "
      "Farbige Teile zeigen, was fertig ist. Pakete Standard + HiFi, Hörprobe als MP3 und M4B."),
     ("Zwei Ausgaben, eine Datei", "Öffentliche Fassung und z. B. «Unzensiert» oder «Director's Cut» aus demselben Text."),
     ("Ein Menü für alles", "Bauen, ansehen, Geschichten und Tabellen – ein Buchstabe genügt. Die Meldungen bleiben "

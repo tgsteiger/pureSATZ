@@ -143,16 +143,17 @@ für den Verkauf S0). Im Menü `hb` – der Weg mit Empfehlung (↵ = nächster 
 | Schritt | Was passiert |
 |---|---|
 | 1 Texte aus dem Buch | holt die Kapitel als Hörtexte (nur Geändertes) |
-| 2 vertonen + prüfen | spricht die Kapitel und hört sie gleichzeitig mit Whisper ab (Liste der Verdachtsstellen) |
+| 2 vertonen + prüfen | spricht die Kapitel und prüft die Länge (findet abgeschnittene Kapitel) |
 | 3 Vorhören | im Browser schnell durchhören, Tempo bis 2×: Klick auf ein Wort = Hinweis (Aussprache · Betonung · Pause · Fremdsprache, schlecht / sehr schlecht) – nichts drücken = gut |
-| 4 Hörprüfung | Hinweise zuerst: anhören, Aussprache korrigieren (Sprache, ✎ oder IPA mit Hilfe), speichert selbst |
-| 5 Schlusslauf | alle Korrekturen auf einmal neu vertonen + abhören |
+| 4 Hörprüfung | im Browser deine Stellen mit → weiter durchgehen: Wort und Satz anhören, Aussprache korrigieren (Sprache, ✎ eigene Schreibweise mit Pausen, IPA mit Betonungs- und Laut-Hilfe), Fassungen mit ‹ › vergleichen – speichert selbst, ⏹ beenden |
+| 5 Schlusslauf | alle Korrekturen auf einmal neu vertonen + Längenprüfung – ist nichts mehr offen, weiter zu 6 |
 | 6 Verkauf | Endfassung mit S0, Pakete (Standard + HiFi), Hörprobe als MP3 und M4B, Bilder, hochladen |
 
 Oben zeigt eine farbige Leiste die Teile des Buchs (V · T1 · T2 …): rot = wenig, orange = halb, grün = fertig –
 im Vorhören wie viel gehört ist, in der Hörprüfung wie viel erledigt ist. Die Aussprache-Liste
 `audio/aussprache-<stimme>.txt` lässt sich ins nächste Buch mitnehmen.
-Braucht: Azure-Schlüssel (`hb` → `az`), ffmpeg, für das Abhören faster-whisper, für den Fremdwort-Scan hunspell –
+`m` zeigt alle Einzelschritte, nach denselben Schritten 1–6 geordnet.
+Braucht: Azure-Schlüssel (`hb` → `az`), ffmpeg, für IPA-Vorschläge espeak-ng; Abhören mit Whisper (faster-whisper) ist aus und nur noch auf Wunsch (`hb` → `m` → `ab`) –
 `hb` → `c` prüft alles und sagt, was fehlt. Details: `hilfe.html`, Gruppe «Hörbuch».
 
 ## Weitere Aufrufe

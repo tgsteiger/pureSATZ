@@ -752,26 +752,19 @@ def hoerbuch_schritt(H, audio, hb):
     print(f"  {FETT('m')} mehr …   {FETT('fs')} {st} ↔ {'S0' if st == 'F0' else 'F0'}   {FETT('h')} hilfe   {FETT('q')} zurück")
     k = frage(f" Wahl [↵ = {empf}]: ").lower().strip() or empf
     if k == "m":                                      # alle Einzelschritte wie bisher
-        spalten_zeigen([("Hören", [("hp", "Probe hören · Stimme wählen"), ("hw", "Wörter hören (KLINGEN FALSCH)"),
-                                   ("hk", "abhören: Fehler im Ton finden"), ("hv", "Vorhören: schnell durchhören"),
-                                   ("hu", "Hörprüfung: hören + korrigieren")]),
-                        ("Vertonen", [("vf", "vertonen: neu + geändert"), ("vp", "vertonen + prüfen"),
-                                      ("vk", "vertonen: Kapitel wählen …"), ("vt", "Texte aus dem Buch"),
-                                      ("va", "alles: Texte → … → Paket")]),
-                        ("Weitergeben", [("pa", "Paket: Standard + HiFi"), ("pr", "Hörprobe (verkauf/)"),
-                                         ("pl", "Hörprobe = Leseprobe (MP3 + M4B)")]),
-                        ("Fassung · Einstellungen", [("pb", "Version: " + " ↔ ".join(gold(t) if t.lower() == um else t
-                                                                                   for t in ("Probe", "Buch"))),
-                                                     ("fs", "Stufe: " + " ↔ ".join(gold(t) if t[:2] == st else t
-                                                                                 for t in ("F0 gratis", "S0 bezahlt"))),
-                                                     ("sv", "S0-Verkauf: alles automatisch"),
-                                                     ("ab", "Abhören (Whisper): " + " ↔ ".join(gold(t) if (t == "an") == ab_an else t
-                                                                                            for t in ("aus", "an"))),
-                                                     ("wl", "Wortliste von früherem Buch …"),
-                                                     ("ei", "Einstellungen · Wörter · Probe"), ("az", "Azure-Schlüssel"),
-                                                     ("c", "Programme prüfen"),
-                                                     ("$", "Terminal in audio/"), ("o", "Ordner audio/ öffnen")])],
-                       "h hilfe · ↵ zurück")
+        spalten_zeigen([("1 Texte", [("vt", "Texte aus dem Buch")]),                      # 4.5.7 (M1): nach dem Weg 1–6
+                        ("2 vertonen", [("vf", "vertonen: neu + geändert"), ("vk", "Kapitel wählen …"),
+                                        ("hp", "Probe hören · Stimme wählen")]),
+                        ("3 Vorhören", [("hv", "schnell durchhören")]),
+                        ("4 Hörprüfung", [("hu", "hören + korrigieren"), ("hw", "Wörter hören (KLINGEN FALSCH)")]),
+                        ("5 Schlusslauf", [("vp", "neu vertonen + prüfen")]),
+                        ("6 Verkauf (S0)", [("sv", "alles automatisch"), ("pa", "Paket: Standard + HiFi"),
+                                            ("pr", "Hörprobe (verkauf/)"), ("pl", "Hörprobe = Leseprobe")])],
+                       "fs Stufe " + " ↔ ".join(gold(t) if t == st else t for t in ("F0", "S0"))
+                       + " · pb Version " + " ↔ ".join(gold(t) if t.lower() == um else t for t in ("Probe", "Buch"))
+                       + " · ab Whisper " + " ↔ ".join(gold(t) if (t == "an") == ab_an else t for t in ("aus", "an"))
+                       + " · ei Einstellungen · az Azure-Schlüssel · wl Wortliste … · c Programme prüfen"
+                       + " · $ Terminal in audio/ · o Ordner audio/ · h hilfe · ↵ zurück")   # M2: hk und va nicht mehr gezeigt (Tasten gehen weiter)
         k = frage(" Wahl: ").lower().strip()
         if not k:
             return True
