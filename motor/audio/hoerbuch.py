@@ -533,6 +533,14 @@ def main():
     a = sys.argv[1:] or ["hilfe"]
     befehl, rest = a[0], a[1:]
     if befehl in ("hilfe", "-h", "--help"):
+        if os.name == "nt":                                 # 4.5.11 (W6): Windows – Anhören per Doppelklick, kein tail
+            print(KURZ.replace("(Mac: afplay · Linux: mpv · Windows: hb.bat statt sh hb.sh, Datei doppelklicken)",
+                               "(Datei doppelklicken oder mit start)")
+                  .replace("(Mac · Linux: mpv … · Name steht nach jedem Lauf da)", "(Name steht nach jedem Lauf da)")
+                  .replace("afplay mp3-md-azure-ollie-t-8-k128/02.01*     ein Kapitel",
+                           "explorer mp3-md-azure-ollie-t-8-k128          Kapitel im Explorer")
+                  .replace("tail -30 mp3-md-azure-ollie-t-8-k128/einstellungen.txt",
+                           "notepad mp3-md-azure-ollie-t-8-k128\\einstellungen.txt")); return 0
         print(KURZ); return 0
     if befehl == "schluessel":
         return 0 if schluessel() else 1

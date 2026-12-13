@@ -14,13 +14,14 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 from playwright.sync_api import sync_playwright
 
 AUDIO = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else sys.exit(__doc__)
 FREMD = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), "..", "motor", "audio", "fremd.py")
-STILL = "/tmp/hp-still.mp3"
+STILL = os.path.join(tempfile.gettempdir(), "hp-still.mp3")
 fehler = []
 
 

@@ -193,7 +193,7 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
     print(f"Fertig ({t0 / 60:.1f} Min.):  verkauf/{name}.mp3  ({os.path.getsize(mp3) / 1e6:.1f} MB)  ·  "
           f"verkauf/{name}.m4b (mit Kapiteln)")
-    print(f"  Anhören:  mpv verkauf/{name}.mp3")
+    print(f"  Anhören:  {'afplay' if sys.platform == 'darwin' else 'mpv'} verkauf/{name}.mp3")   # 4.5.11 (M1): Mac = afplay
     return 0
 
 

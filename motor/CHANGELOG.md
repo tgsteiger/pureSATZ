@@ -3,6 +3,11 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.12 (Dezember 2026) – Windows-Feinschliff
+- Hörbuch-Hilfe (hb ohne Befehl) unter Windows: Explorer/Notepad statt «02.01*» und «tail -30».
+- Mac: Leseprobe und Hörprobe zeigen «afplay» statt «mpv» zum Anhören.
+- release.py ruft in den Büchern unter Windows update.bat auf; Hörprüfung-Test nutzt den Temp-Ordner des Systems.
+
 ## 4.5.11 (Dezember 2026) – Windows nachgerüstet (Linux und Mac unverändert)
 - h-Hilfe springt auch unter Windows zum richtigen Abschnitt (kleine Sprung-Datei _hilfe-sprung.html).
 - Hörprüfung schon offen (Port 8766): Windows beendet die alte mit netstat/taskkill; Meldung ohne lsof-Hinweis.

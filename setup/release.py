@@ -117,7 +117,7 @@ def main():
     for b in buecher:
         if os.path.exists(os.path.join(b, "update.sh")):
             print(f"\n=== {os.path.basename(b)} ===", flush=True)
-            subprocess.run(["sh", "update.sh", "lokal", "ja"], cwd=b)
+            subprocess.run(["cmd", "/c", "update.bat", "lokal", "ja"] if os.name == "nt" else ["sh", "update.sh", "lokal", "ja"], cwd=b)
             subprocess.run([sys.executable, os.path.join("motor", "update.py"), "hilfsdateien"], cwd=b)   # mit neuem Motor
     print("\n✓ Fertig. Bauen im Menü des Buchs (s).")
 

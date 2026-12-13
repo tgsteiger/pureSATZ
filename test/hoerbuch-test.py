@@ -70,7 +70,7 @@ class Server:
             self.zeilen.append(z.rstrip())
             print("    | " + z.rstrip(), flush=True)
 
-    def warte_auf(self, text, sek=30):
+    def warte_auf(self, text, sek=30):          # Mac-Runner: Server startet teils erst nach >30 s
         ende = time.time() + sek
         while time.time() < ende:
             if any(text in z for z in self.zeilen):
@@ -92,6 +92,11 @@ class Server:
 
 
 def main():
+    for st in (sys.stdout, sys.stderr):                      # Windows-Konsole (cp1252): ✓ ✖ « » sonst Fehler
+        try:
+            st.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     tmp = tempfile.mkdtemp(prefix="pureSATZ-hb-")
     lb = os.path.join(tmp, "pureSATZ")
     shutil.copytree(HIER, lb, ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__", "_backup"))
@@ -131,7 +136,7 @@ def main():
         print("\n3 Hörprüfung-Server")
         a = Server(audio, fremd)
         server.append(a)
-        ok(a.warte_auf(f"localhost:{PORT}"), "Server A läuft")
+        ok(a.warte_auf(f"localhost:{PORT}", 120), "Server A läuft")
         code, html = holen("/")
         html = html.decode("utf-8", "replace")
         ok(code == 200 and "Hörprüfung" in html, "Seite / geladen")
@@ -144,9 +149,9 @@ def main():
         print("\n4 zweite Hörprüfung beendet die alte (Port belegt)")
         b = Server(audio, fremd, eingabe="j\n")
         server.append(b)
-        ok(b.warte_auf("alte Hörprüfung beendet", 30), "«✓ alte Hörprüfung beendet»")
+        ok(b.warte_auf("alte Hörprüfung beendet", 120), "«✓ alte Hörprüfung beendet»")
         ok(a.weg(15), "Server A ist weg")
-        ok(b.warte_auf(f"localhost:{PORT}"), "Server B läuft")
+        ok(b.warte_auf(f"localhost:{PORT}", 120), "Server B läuft")
         code, _ = holen("/")
         ok(code == 200, "Seite von Server B")
 
@@ -159,6 +164,8 @@ def main():
         aus = lauf([sys.executable, hb], buch, env=dict(ENV, PURESATZ_WINDOWS="1"))
         ok('start "" "probe-ollie-t-8.mp3"' in aus, 'afplay … → start "" "…"')
         ok(".\\hb.bat komplett" in aus, "sh hb.sh → .\\hb.bat")
+        if os.name == "nt":
+            ok("tail -30" not in aus and "02.01*" not in aus, "Windows-Hilfe ohne tail und * (W6)")
         if os.name != "nt":
             aus = lauf([sys.executable, hb], buch)
             ok("afplay probe-ollie-t-8.mp3" in aus and 'start ""' not in aus, "Linux/Mac: Meldungen unverändert")

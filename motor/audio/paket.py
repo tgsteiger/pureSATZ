@@ -201,7 +201,7 @@ def hoerprobe(rest):
                "-metadata", f"album={a['album']}", "-metadata", f"artist={a['artist']}",
                "-metadata", "comment=Gelesen von einer KI-Stimme", ziel)
         print(f"Fertig: verkauf/{name} – {'Ansage + ' if ansage else ''}{titel(kap[0])}, {dauer(ziel) / 60:.1f} Min., "
-              f"{os.path.getsize(ziel) / 1e6:.1f} MB   Anhören:  mpv verkauf/{name}")
+              f"{os.path.getsize(ziel) / 1e6:.1f} MB   Anhören:  {'afplay' if sys.platform == 'darwin' else 'mpv'} verkauf/{name}")   # 4.5.11 (M1)
     if vergleich:
         m = re.search(r"-k(\d+)$", src)
         if m and int(m.group(1)) < 192:
