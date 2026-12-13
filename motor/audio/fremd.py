@@ -288,6 +288,30 @@ def formate(kapitel):
     return out
 
 
+def espeak():
+    """4.4.4 (V1): Pfad zu espeak-ng (IPA-Vorschläge) – Windows auch im Programmordner – oder ""."""
+    for p in (shutil.which("espeak-ng"), shutil.which("espeak"),
+              os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "eSpeak NG", "espeak-ng.exe") if os.name == "nt" else None):
+        if p and os.path.exists(p):
+            return p
+    return ""
+
+
+def ipa_vorschlag(wort):
+    """4.4.4 (V1): Lautschrift für ein deutsches Wort von espeak-ng, aufgeräumt wie textvor (gültig für Azure) – sonst ""."""
+    prog = espeak()
+    if not prog or not wort.strip():
+        return ""
+    try:
+        r = subprocess.run([prog, "-v", "de", "-q", "--ipa"], input=wort.strip(), capture_output=True, text=True,
+                           encoding="utf-8", timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    import textvor
+    ph = textvor.ipa_sauber(" ".join(r.stdout.split()))
+    return ph if ph and textvor.IPA_OK.match(ph) else ""
+
+
 def vor_lesen():
     """4.2 (V): Vorhören – {"gehoert": {Kapitel: [[von, bis], …]}, "schlecht": {Kapitel: [[von, bis, 1|2], …]}} (Wortnummern wie abhoeren)."""
     try:
@@ -749,6 +773,8 @@ def server(vor=False):
                     return self.senden(json.dumps({"ok": ok}), "application/json")
                 if self.path == "/vorhoeren":                          # 4.2 (V)
                     return self.senden(json.dumps(vor_schreiben(daten)), "application/json")
+                if self.path == "/ipa":                                # 4.4.4 (V1): Vorschlag von espeak-ng
+                    return self.senden(json.dumps({"ipa": ipa_vorschlag(daten.get("o", ""))}, ensure_ascii=False), "application/json")
                 if self.path == "/gut":                                # 4.1 (L)
                     return self.senden(json.dumps(gut_setzen(daten.get("o", []), bool(daten.get("ok")))), "application/json")
                 if self.path == "/merken":                             # 4.1 (M)
@@ -915,6 +941,7 @@ body.einfach #wo-ok,body.einfach #st-kap,body.einfach .merk-kn,body.einfach .buc
 body.einfach .filt,body.einfach #ab,body.einfach .l-kopf,body.einfach .hinweis,body.einfach #kap-liste,body.einfach #weiter-wahl,body.einfach #st-bis{display:none!important} #teile .tl.akt{box-shadow:0 0 0 2px var(--fg)}
 /* 4.3 (H): Hinweis in der Station */ .vs-hinweis{margin:2px 0 4px;padding:2px 6px;border-radius:4px;font-size:12px} .vs-hinweis.vs1{background:#e67e2226} .vs-hinweis{display:block!important} .ipa-warn{font-size:12px;color:#c0392b;flex-basis:100%} .pop-feld input.falsch{border-color:#c0392b;background:#c0392b14}
 body.einfach #pop-wort .pop-zeile button.klein{display:none} #st-fest{display:inline-flex;gap:4px;flex-wrap:wrap} #st-fest button[disabled]{opacity:.35;cursor:default}
+.ipa-vorschlag{font-size:12px;flex-basis:100%} .ipa-vorschlag button{font-size:13px}
 .az-fehler{background:#c0392b1f;color:#c0392b;font-weight:bold;font-size:13px;padding:3px 6px;border-radius:4px;margin:2px 0} .vs-hinweis b{display:inline!important} .vs-hinweis.vs2{background:#c0392b26}
 #pop button.tipp{box-shadow:0 0 0 2px #e67e22;font-weight:bold}
 /* 4.3 (W): Hinweis-Fenster im Vorhören */
@@ -1009,7 +1036,7 @@ function feld(o,a,wert){   // 4.0 (F) · 4.1 (F W): Eingabe in der Station – �
  d.dataset.o=o;d.dataset.a=a;d.dataset.start=wert;   // 4.1 (B)
  d.innerHTML='<b>'+(a==='i'?'IPA ':'✎ ')+esc(o)+':</b><input autocomplete="off" spellcheck="false">'   // 4.2 (P): ▶ direkt beim Feld
   +(SERVER?'<button class="feld-sp" title="so anhören – genau, was im Feld steht (nur das Wort, ⇧↵)">▶</button>':'')+'<button class="ok">OK</button><small>'
-  +(a==='i'?'ˈ Betonung · ə dumpf · ɛ offen · æ ä · ʃ sch · ç ich · x ach · ː lang':'z. B. Scha-le · Pause: Wort. [pause] Wort · Sprache: en/fr … klicken')
+  +(a==='i'?'ˈ Betonung · ə dumpf · ɛ offen · æ ä · ʃ sch · ç ich · x ach · ː lang':'z. B. Scha-le · Pause: Wort. [pause] Wort · Ausruf: {hoch: Huch!} · Sprache: en/fr … klicken')
   +' · ▶ anhören · ↵ OK = übernehmen + Satz · Esc fertig</small>'+(a==='i'?'<div class="ipa-hilfe"></div>':'');
  document.getElementById('pop-wort').after(d);const i=d.querySelector('input');i.value=wert;i.focus();i.select();
  if(a==='i'){const hd=d.querySelector('.ipa-hilfe'),neu=()=>{hd.innerHTML=ipaHilfe(ipaBereinigen(ipaLive(i.value,'i'),'i'))};neu();i.addEventListener('input',neu);   // 4.1 (I)
@@ -1025,6 +1052,10 @@ function feld(o,a,wert){   // 4.0 (F) · 4.1 (F W): Eingabe in der Station – �
    +(a==='p'?' <button class="klein ipa-ohne">ohne IPA: '+esc(o)+'</button>':''):'';return !f.length};
  warn.addEventListener('click',e=>{if(e.target.closest('.ipa-weg'))i.value=ipaBereinigen(i.value,a);else if(e.target.closest('.ipa-ohne'))i.value=o;else return;pruefen();stand();i.focus()});
  i.addEventListener('input',()=>{pruefen();stand()});pruefen();stand();
+ if(a==='i'&&SERVER)fetch('/ipa',{method:'POST',body:JSON.stringify({o})}).then(r=>r.json()).then(j=>{if(!j.ipa||!d.isConnected||j.ipa===i.value.trim())return;   // 4.4.4 (V1)
+  if(i.value.trim()===o.toLowerCase()&&!REGELN[o]&&!ent[o]){i.value=j.ipa;i.dispatchEvent(new Event('input'));i.select();return}
+  const v=document.createElement('div');v.className='ipa-vorschlag';v.innerHTML='Vorschlag: <button class="klein">'+esc(j.ipa)+'</button>';d.appendChild(v);
+  v.querySelector('button').onclick=()=>{i.value=j.ipa;i.dispatchEvent(new Event('input'));i.focus();if(SERVER)hoeren(o,zeile(o,a,j.ipa))}}).catch(()=>{});
  const nimm=nurWort=>{const p=i.value.trim();if(!p)return;if(!pruefen()){i.focus();return}if(p===gespeichert)delete ent[o];else ent[o]={a,p};zeigen();if(popArgs&&pop.dataset.o===o)oeffnen(...popArgs);   // gleich wie gespeichert = kein neuer Entscheid, nur hören · Feld bleibt (liegt neben pop-wort)
   stand();if(SERVER){const w=!nurWort&&wortFuer(o);w?satzHoeren(w):hoeren(o)}i.focus()};
  i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();nimm(e.shiftKey)}else if(e.key==='Escape'){e.preventDefault();d.remove()}});

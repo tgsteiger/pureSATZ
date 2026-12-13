@@ -48,7 +48,7 @@ cover     = cover if cover and os.path.exists(cover) else ""
 hoch      = kbit >= 192                         # Produktion: verlustfrei von Azure, 44,1 kHz, Lautstärke angeglichen
 satzpause = int(conf.get("AZURE_SATZPAUSE", "0") or 0)   # 0 = aus, wie bisher
 trennpause = conf.get("AZURE_TRENNPAUSE", "")    # 3.9.12: Pause nach «:», «;», «·», «–» im Satz – leer = aus, wie bisher
-trenn_soll = lambda t: trennpause if trennpause and TRENN.search(re.sub(r"&\w+;|\{[a-z]{2,3}(?:-[A-Z]{2})?:", "", open(t, encoding="utf-8").read())) else ""
+trenn_soll = lambda t: trennpause if trennpause and TRENN.search(re.sub(r"&\w+;|\{[a-z]{2,4}(?:-[A-Z]{2})?:", "", open(t, encoding="utf-8").read())) else ""
 
 # Aufruf auswerten
 args = sys.argv[1:]

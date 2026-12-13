@@ -72,7 +72,7 @@ def install(*prog):
         macports = plattform.mac_pakete() == "port"
         return ("sudo port install " if macports else "brew install ") + " ".join(prog)
     if os.name == "nt":
-        ids = {"ffmpeg": "Gyan.FFmpeg", "mpv": "shinchiro.mpv"}
+        ids = {"ffmpeg": "Gyan.FFmpeg", "mpv": "shinchiro.mpv", "espeak-ng": "eSpeak-NG.eSpeak-NG"}
         return "  ·  ".join("winget install " + ids.get(p, p) for p in prog)
     return "sudo apt install " + " ".join(prog)
 
@@ -294,6 +294,17 @@ def pruefen():
             if sys.stdin.isatty() and input("  Jetzt installieren? [J/n]: ").strip().lower() not in ("n", "nein"):
                 subprocess.run(befehl.split() if befehl.startswith(("brew", "sudo port")) else
                                [sys.executable, "-m", "pip", "install", "faster-whisper"])
+    except (Exception, EOFError):
+        pass
+    try:                                                    # 4.4.4 (V1): espeak-ng = IPA-Vorschläge in der Hörprüfung, kein Muss
+        import fremd
+        if fremd.espeak():
+            print("OK  espeak-ng (IPA-Vorschläge)")
+        else:
+            befehl = install("espeak-ng")
+            print(f"Fehlt (nur für IPA-Vorschläge in der Hörprüfung): espeak-ng – installieren mit:  {befehl}")
+            if sys.stdin.isatty() and input("  Jetzt installieren? [J/n]: ").strip().lower() not in ("n", "nein"):
+                subprocess.run(befehl.split())
     except (Exception, EOFError):
         pass
     if sys.platform == "darwin":                            # 3.9.11: welche Paketverwaltung gilt

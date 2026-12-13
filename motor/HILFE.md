@@ -1231,6 +1231,7 @@ Ab 4.4 ist das Abhören mit Whisper aus (Ollie spricht gut, Whisper meldete fast
 am Schluss lange Stille, meldet er das Kapitel (`sh hb.sh abhoeren laenge` = nur diese Prüfung).
 Lautschrift (ab 4.4.2): «:» wird zu «ː»; ungültige Zeichen zeigt das Feld rot (✓ bereinigen · ohne IPA); spricht Azure
 nicht, stehen in der Station «↶ wie vorher» und «🗑 normales Wort» – so kommt man immer zurück.
+Ausruf (ab 4.4.4): `huch = {hoch: Huch!}` spricht höher und etwas langsamer – für Überraschung, «Huch!», «Oh!».
 
 **0 · Einmalig** – Azure-Schlüssel eingeben (`hb` → `az`) und prüfen (`hb` → `c`), siehe «Einrichten».
 Für den Verkauf das Hörbuch mit dem bezahlten Azure-Tarif erstellen: zweiter Schlüssel (`hb` → `az` → `2`), dann
@@ -1282,6 +1283,9 @@ Windows (ab 3.9).
   `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac
   `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES`
   (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
+- Für IPA-Vorschläge in der Hörprüfung (ab 4.4.4, freiwillig): espeak-ng – Linux `sudo apt install espeak-ng` ·
+  Mac `sudo port install espeak-ng` (MacPorts) oder `brew install espeak-ng` (Homebrew) · Windows
+  `winget install eSpeak-NG.eSpeak-NG`. `hb` → `c` schlägt es vor und installiert es auf Wunsch.
 - Fürs Abhören (`hb` → `hk`, freiwillig, ab 4.4 zuerst einschalten mit `hb` → `m` → `ab`): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des
   Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew).
   Auf dem Mac nimmt pureSATZ MacPorts, wenn installiert, sonst Homebrew – fest pro Computer: Zeile

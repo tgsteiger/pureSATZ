@@ -28,7 +28,7 @@ def web(m):
 SPRACHTEIL = re.compile(r"(\{[a-z]{2,3}(?:-[A-Z]{2})?:[^{}]*\})")   # auch {ipa: …}
 # 4.1 (R1): SSML-Bausteine für Kapitel (txt2mp3-azure.py) und Proben (probe-azure.py) – an EINEM Ort, damit beide gleich klingen
 SPRACHEN = {"fr": "fr-FR", "en": "en-GB", "es": "es-ES", "it": "it-IT", "de": "de-DE"}
-TRENN = re.compile(r"(&\w+;|\{[a-z]{2,3}(?:-[A-Z]{2})?:)|(?<=\w)([:;])\s+|\s+([·–—])\s+")
+TRENN = re.compile(r"(&\w+;|\{[a-z]{2,4}(?:-[A-Z]{2})?:)|(?<=\w)([:;])\s+|\s+([·–—])\s+")
 
 
 IPA_OK = re.compile("^[a-zæçðøħŋœɐɑɒɓɔɕɖɗɘəɚɛɜɞɟɠɡɢɣɤɥɦɧɨɪɫɬɭɮɯɰɱɲɳɴɵɶɸɹɺɻɼɽɾʀʁʂʃʄʈʉʊʋʌʍʎʏʐʑʒʔʕʘʙʛʜʝʞʟʡʢʤʧθχβ"
@@ -48,9 +48,11 @@ def _ipa(m):
 
 def sprachen(text, haupt, rate, stimme=""):
     """SSML-Teil in <lang><prosody>. {fr: La Chaux-de-Fonds} aus der Aussprache-Liste wird ein eigener Teil in dieser Sprache
-    (ab 2.72.4); <lang> nur bei Multilingual-Stimmen (ab 2.74). {ipa: la ˈbambələ|La Bambele} = Lautschrift (3.9.37)."""
+    (ab 2.72.4); <lang> nur bei Multilingual-Stimmen (ab 2.74). {ipa: la ˈbambələ|La Bambele} = Lautschrift (3.9.37).
+    {hoch: Huch!} = höher und etwas langsamer – Ausruf, Überraschung (4.4.4)."""
     mehr = not stimme or "multilingual" in stimme.lower()
     text = re.sub(r"\{ipa:\s*([^{}|]+?)\s*(?:\|\s*([^{}]+?))?\s*\}", _ipa, text)
+    text = re.sub(r"\{hoch:\s*([^{}]+?)\s*\}", r'<prosody pitch="+20%" rate="-10%">\1</prosody>', text)   # 4.4.4 (E2): Ausruf, Überraschung
     teile = re.split(r"\{([a-z]{2}(?:-[A-Z]{2})?):\s*([^{}]+?)\s*\}", text)    # Text, Code, Wort, Text, …
     aus = []
     for i in range(0, len(teile), 3):

@@ -3,6 +3,15 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.4.4 (Dezember 2026) – IPA-Vorschläge mit espeak-ng, Ausruf {hoch: …}
+- Klick auf IPA: Hat das Wort noch keine Lautschrift, steht der Vorschlag von espeak-ng gleich im Feld (z. B. huch → hˈʊx),
+  die Knöpfe darunter bieten Betonung und Laute zum Tauschen. Gibt es schon eine, erscheint «Vorschlag: …» als Knopf.
+- hb → c (Programme prüfen) schlägt espeak-ng vor und installiert auf Wunsch: Linux «sudo apt install espeak-ng» ·
+  Mac «sudo port install espeak-ng» (MacPorts) bzw. «brew install espeak-ng» (Homebrew – pureSATZ nimmt, was da ist) ·
+  Windows «winget install eSpeak-NG.eSpeak-NG». Ohne espeak-ng bleibt alles wie bisher.
+- Neu in der Aussprache-Liste: {hoch: Huch!} = höher und etwas langsamer gesprochen (Ausruf, Überraschung),
+  z. B. «huch = {hoch: Huch!}». Im ✎-Feld steht der Hinweis.
+
 ## 4.4.3 (Dezember 2026) – Station: feste Leiste unten, IPA-Hilfe prüft mit
 - Station unten immer gleich: «↶ wie vorher» · «🗑 normales Wort» · «✓ gut, fertig» · «→ weiter» – was gerade
   nichts tut, ist grau statt weg. Oben nur noch die Werkzeuge (▶ neu, ▶ Wort, ✎, Sprachen, IPA).
