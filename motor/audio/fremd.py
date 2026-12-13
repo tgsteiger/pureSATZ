@@ -965,13 +965,16 @@ body.einfach .pop-feld>small,body.einfach .tipp-chrome{display:none!important} b
 body.einfach .ipa-warn button,body.einfach .ipa-vorschlag button{font-size:12px;padding:1px 6px}
 body.einfach #pop .pop-inhalt>.pop-gross{order:1!important} body.einfach #pop .pop-inhalt>#pop-spieler{order:2!important} body.einfach #pop .pop-inhalt>#pop-wort{order:3!important}   /* 4.5.1: hören → einstellen */
 body.einfach #pop .pop-inhalt>.pop-feld{order:4!important} body.einfach #pop .pop-inhalt>#pop-kn{order:5!important} body.einfach #pop #pop-spieler .satz{display:none}
-body.einfach #pop-wort .einst{flex-basis:100%;display:flex;align-items:center;gap:6px;margin-top:2px;font-size:14px} body.einfach #pop-wort .vs-hinweis{flex-basis:100%}
+body.einfach #pop-ok{display:block;width:100%} body.einfach #pop-ok .reihe{display:flex;flex-wrap:wrap;align-items:center;gap:4px}   /* 4.5.2 (Z1, Z5) */
+body.einfach #pop-ok .einst{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px} body.einfach #pop-ok .einst:empty{display:none}
+body.einfach #pop-ok .einst button,body.einfach #pop-ok .einst input{font-weight:normal}
+body.einfach #pop-ok:has(.pop-feld) .reihe button[data-a="p"]{background:var(--gold);color:#fff;border-color:var(--gold)} body.einfach #pop-wort .vs-hinweis{flex-basis:100%}
 body.einfach #pop .pop-inhalt>#pop-wort{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
 .feld-tipp{display:none}   /* 4.5.2 (F1–F6): Feld in der Zeile, ohne Beschriftung und OK */
-body.einfach #pop-wort .einst .pop-feld{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0;min-width:0}
-body.einfach #pop .einst .pop-feld>b,body.einfach #pop .einst .pop-feld .ok{display:none!important} body.einfach #pop .einst .pop-feld{order:0!important} body.einfach .einst:has(.pop-feld)>button[data-a="p"]{display:none}
+body.einfach #pop .einst .pop-feld{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0;min-width:0}
+body.einfach #pop .einst .pop-feld>b,body.einfach #pop .einst .pop-feld .ok{display:none!important} body.einfach #pop .einst .pop-feld{order:0!important}
 body.einfach .einst .pop-feld .feld-tipp{display:block;flex-basis:100%;font-size:11px;font-style:normal;color:#888}
-body.einfach .einst .pop-feld .ipa-hilfe,body.einfach .einst .pop-feld .ipa-warn,body.einfach .einst .pop-feld .ipa-vorschlag{flex-basis:100%} body.einfach #pop-wort .einst{flex-wrap:wrap;align-items:flex-start}
+body.einfach .einst .pop-feld .ipa-hilfe,body.einfach .einst .pop-feld .ipa-warn,body.einfach .einst .pop-feld .ipa-vorschlag{flex-basis:100%} body.einfach #pop-ok .einst{flex-wrap:wrap;align-items:flex-start}
 body.einfach #pop .pop-unten{flex-wrap:wrap;gap:4px 3px} body.einfach #st-fest{flex-basis:100%;flex-wrap:nowrap}
 #pop .zurueck{display:none} body.einfach #pop .zurueck{display:inline-block;margin-left:auto;font-size:14px;padding:4px 10px} body.einfach #pop .pop-unten button{font-size:12px;padding:3px 7px;white-space:nowrap} body.einfach #pop .pop-unten .weiter{font-size:14px;padding:4px 10px}
 .ipa-vorschlag{font-size:12px;flex-basis:100%} .ipa-vorschlag button{font-size:13px}
@@ -1209,16 +1212,16 @@ function oeffnen(o,nr){setTimeout(stUnten,0);setTimeout(()=>popPos?platz(popPos.
   +(REGELN[o]?'<div class="pop-zeile"><small>'+REGELN[o].replace(/</g,'&lt;')+'</small>'+(ent[o]&&ent[o].a==='l'?'':'<button class="klein" data-a="l" title="diese gespeicherte Regel aus der Wortliste löschen (wirkt nach 💾, mit ↶ zurücknehmbar)">🗑 Regel löschen</button>')+'</div>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small>':'')+vsHinweis();vsWerkzeug();festLeiste()}
 // 4.5.1 (P2–P6): Station einfach – ① Wort ② hören ③ einstellen ④ Stand ⑤ fertig/weiter (Whisper-Modus unverändert)
 function satzKn(){const o=pop.dataset.o,w=(letztesWort&&o&&o.toLowerCase().includes(letztesWort.textContent.toLowerCase())&&letztesWort)||wortFuer(o);w?satzSpielen(w):hoeren(o)}   // wie Taste s
-function feldInZeile(f){const r=f&&pop.querySelector('#pop-wort .einst');if(!r)return;const i=f.querySelector('input'),fo=document.activeElement===i,c=i.selectionStart;   // 4.5.2 (F1)
+function feldInZeile(f){const r=f&&pop.querySelector('#pop-ok .einst');if(!r)return;const i=f.querySelector('input'),fo=document.activeElement===i,c=i.selectionStart;   // 4.5.2 (F1)
  r.insertBefore(f,r.querySelector('.vers'));if(fo){i.focus();try{i.setSelectionRange(c,c)}catch(e){}}}
 function station(o,nr){const tl=teile(o).length>1?teilSprachen(o):null;const f0=pop.querySelector('.pop-feld');if(f0)f0.remove();
- document.getElementById('pop-ok').innerHTML='<button class="neu-hoeren" onclick="satzKn()" title="Satz ab dem Wort hören – mit Korrektur neu (grün), sonst alter Ton (Taste s)">▶ Satz</button>'
-  +'<button class="neu-hoeren" onclick="hoeren(pop.dataset.o)" title="nur das Wort bzw. den Ausdruck hören (mit Korrektur)">▶ Wort</button>'
-  +'<button class="naechst" onclick="naechsterSatz()" title="nächsten Satz abspielen (Taste n)">⏭ nächster</button>';
+ document.getElementById('pop-ok').innerHTML='<div class="reihe"><button data-a="p" title="eigene Aussprache schreiben (Taste e)">✎</button>'   // 4.5.2 (Z1): eine Zeile ✎ · Wort · Sprache · Satz · nächster
+  +'<button class="neu-hoeren" onclick="hoeren(pop.dataset.o)" title="nur das Wort bzw. den Ausdruck hören (mit Korrektur)">▶ Wort</button>'+(tl?'':ausWahl(o))
+  +'<button class="neu-hoeren" onclick="satzKn()" title="Satz ab dem Wort hören – mit Korrektur neu (grün), sonst alter Ton (Taste s)">▶ Satz</button>'
+  +'<button class="naechst" onclick="naechsterSatz()" title="nächsten Satz abspielen (Taste n)">⏭ nächster</button></div><div class="einst">'+versKn()+'</div>';   // Z2, Z3: Feld + ‹ › darunter
  document.getElementById('pop-kn').innerHTML=tl?'<div class="pop-z teile"><small>Teil:</small>'+tl.map(([l,x],k)=>'<button class="teil'+(teil===k?' gewaehlt':'')+'" data-teil="'+k+'" title="nur diesem Wort eine Sprache geben – nochmals klicken = wieder alle">'+esc(x)+(l?' <i>'+l+'</i>':'')+'</button>').join('')+'<small>'+(teil===null?'nichts gewählt = Sprache für alles':'Sprache gilt nur für dieses Wort')+'</small></div><div class="pop-z">'+sprachKn()+selberKn()+'</div>':'';
  pop.querySelectorAll('#pop-kn button[data-a]').forEach(b=>b.classList.toggle('an',tl&&teil!==null?(tl[teil][0]||'d')===b.dataset.a:!!ent[o]&&(ent[o].a===b.dataset.a||(ent[o].a==='p'&&ent[o].p.startsWith('{'+b.dataset.a+':')))));
  document.getElementById('pop-wort').innerHTML=vsHinweis()
-  +'<div class="einst">'+(tl?'':ausWahl(o))+'<button data-a="p" title="eigene Aussprache schreiben (Taste e)">✎</button>'+versKn()+'</div>'
   +(ent[o]?'<div class="pop-zeile"><small style="color:var(--gold)">→ '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+(REGELN[o]&&ent[o].a!=='l'?' (ersetzt die Regel unten)':'')+'</small></div>':'')
   +(REGELN[o]?'<div class="pop-zeile"><small>'+REGELN[o].replace(/</g,'&lt;')+'</small></div>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small>':'');
  if(f0&&f0.dataset.o===o)feldInZeile(f0);vsWerkzeug();festLeiste()}
