@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.16 (Dezember 2026) – Azure-Schlüssel prüfen
+- hb → az prüft den Schlüssel gleich nach dem Eintragen bei Azure (vertont nichts, kostet keine Zeichen):
+  «✓ Azure nimmt den Schlüssel an» oder «✗ Azure lehnt ab» mit Hinweis.
+- hb → c zeigt beim Schlüssel auch die Länge (84 oder 32 Zeichen) – ein mehrfach eingefügter fällt sofort auf.
+- hb → az nimmt nur Schlüssel mit 84 oder 32 Zeichen an («✗ 337 Zeichen – mehrfach eingefügt?»).
+- Vertonen und Probe brechen bei einem falschen Schlüssel (401) nach dem ersten Fehler ab.
+
 ## 4.5.15 (Dezember 2026) – sy ohne GitHub zeigt den Weg zum neuen Motor
 - Windows: `hb` → `c` schlägt kein mpv mehr vor – Anhören mit dem Standard-Player (Media Player).
 - `sy` in einem Buch ohne GitHub: Hinweis «Nur den neuesten pureSATZ-Motor holen (ohne Anmeldung)? Menü u».

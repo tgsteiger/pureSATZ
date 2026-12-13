@@ -146,5 +146,7 @@ for stimme in auswahl:
         if textvor.azure_hinweis(r.cancellation_details.error_details):
             print("  " + textvor.azure_hinweis(r.cancellation_details.error_details))
         FEHLER.append(stimme)
+        if "401" in str(r.cancellation_details.error_details):   # 4.5.16 (V1): bei falschem Schlüssel nicht alle Stimmen probieren
+            break
 if FEHLER:
     sys.exit(1)

@@ -214,6 +214,20 @@ def konf():
     return conf
 
 
+def schluessel_testen(k, reg):
+    """4.5.16 (V2): Schlüssel bei Azure prüfen (Token holen – vertont nichts, kostet keine Zeichen). True/False/None (offline)."""
+    import urllib.error
+    import urllib.request
+    q = urllib.request.Request(f"https://{reg}.api.cognitive.microsoft.com/sts/v1.0/issueToken", data=b"",
+                               headers={"Ocp-Apim-Subscription-Key": k})
+    try:
+        return urllib.request.urlopen(q, timeout=10).status == 200
+    except urllib.error.HTTPError as e:
+        return False if e.code in (401, 403) else None
+    except OSError:
+        return None
+
+
 def schluessel(stufe_wahl=None):
     """Azure-Schlüssel und Region abfragen und in ~/.config/pureSATZ/azure.conf eintragen (gilt auf allen Systemen)."""
     import getpass
@@ -235,6 +249,10 @@ def schluessel(stufe_wahl=None):
     if k and (len(k) < 32 or not k.isalnum()):                # z. B. falscher Text aus der Zwischenablage
         print("\033[1;31m✗ Das ist kein Azure-Schlüssel\033[0m (nur Buchstaben und Ziffern, mind. 32) – nichts geändert.")
         return False
+    if k and k != alt and len(k) not in (32, 84):            # 4.5.16 (V4): Azure-Schlüssel haben 84 (ältere 32) Zeichen
+        print(f"\033[1;31m✗ {len(k)} Zeichen\033[0m – ein Azure-Schlüssel hat 84 (ältere 32). Mehrfach eingefügt? "
+              "Nochmals, nur einmal einfügen – nichts geändert.")
+        return False
     if not k:
         print("Kein Schlüssel – nichts geändert."); return False
     try:
@@ -251,7 +269,11 @@ def schluessel(stufe_wahl=None):
     if os.name != "nt":
         os.chmod(KONF, 0o600)                                # nur für dich lesbar
     os.environ[name], os.environ["AZURE_SPEECH_REGION"] = k, reg
-    print(f"OK  {name} …{k[-4:]} · Region {reg} in ~/.config/pureSATZ/azure.conf. Gilt ab sofort, auf diesem Gerät.")
+    print(f"OK  {name} …{k[-4:]} ({len(k)} Zeichen) · Region {reg} in ~/.config/pureSATZ/azure.conf. Gilt ab sofort, auf diesem Gerät.")
+    t = schluessel_testen(k, reg)                            # 4.5.16 (V2)
+    print("\033[1;32m✓ Azure nimmt den Schlüssel an\033[0m (Region passt)" if t else
+          f"\033[1;31m✗ Azure lehnt ab\033[0m – Schlüssel ganz und nur einmal eingefügt? Region im Portal = {reg}? Nochmals: hb → m → az"
+          if t is False else "–  Schlüssel nicht geprüft (keine Verbindung zu Azure)")
     print("    Nie in eine Datei im Buch oder zu GitHub geben.")
     return True
 
@@ -329,7 +351,8 @@ def pruefen():
     for name, s in (("AZURE_SPEECH_KEY", "F0"), ("AZURE_SPEECH_KEY_S0", "S0")):
         aktiv = "  ← eingestellt" if s == st else ""
         if os.environ.get(name):
-            print(f"OK  {s}-Schlüssel …{os.environ[name][-4:]} (Region {os.environ.get('AZURE_SPEECH_REGION', 'switzerlandnorth')}){aktiv}")
+            print(f"OK  {s}-Schlüssel …{os.environ[name][-4:]}, {len(os.environ[name])} Zeichen "   # 4.5.16 (V3): Länge (84 oder 32)
+                  f"(Region {os.environ.get('AZURE_SPEECH_REGION', 'switzerlandnorth')}){aktiv}")
         else:
             print(f"{'Fehlt' if aktiv else '–  '}: {s}-Schlüssel ({name}){aktiv}")
     if not os.environ.get("AZURE_SPEECH_KEY_S0" if st == "S0" else "AZURE_SPEECH_KEY"):

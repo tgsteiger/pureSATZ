@@ -340,6 +340,9 @@ for nr_todo, t in enumerate(todo):
         if textvor.azure_hinweis(e):
             print("  " + textvor.azure_hinweis(e))
         FEHLER.append(t)                                         # 4.5.14 (A2)
+        if "401" in str(e) or "Authentication" in str(e):        # 4.5.16 (V1): Schlüssel falsch – die anderen scheitern gleich
+            print("  Abgebrochen – zuerst den Schlüssel richten, dann nochmals vertonen.")
+            break
         continue
 
     liste = os.path.join(tmp_dir, "tts-azure-liste.txt")
