@@ -37,7 +37,7 @@ IPA_OK = re.compile("^[a-zæçðøħŋœɐɑɒɓɔɕɖɗɘəɚɛɜɞɟɠɡɢɣɤ
 
 def ipa_sauber(ph):
     """4.4.2: Lautschrift aufräumen wie die Hörprüfung: : → ː · ' → ˈ · , → ˌ · klein · Bindestrich weg."""
-    return re.sub(r'<[^>]*>|"|-', '', ph).replace(":", "ː").replace("'", "ˈ").replace(",", "ˌ").lower().strip().replace("ːː", "ː")
+    return re.sub(r'<[^>]*>|"|-', '', ph).replace(":", "ː").replace("'", "ˈ").replace(",", "ˌ").lower().strip().replace("ːː", "ː").replace("ä", "ɛ").replace("ö", "ø").replace("ü", "y")
 
 
 def _ipa(m):

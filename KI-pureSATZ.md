@@ -156,6 +156,8 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   4.4.4: fremd.espeak() (which, Windows ProgramFiles\eSpeak NG), ipa_vorschlag(wort) = espeak-ng -v de -q --ipa → textvor.ipa_sauber + IPA_OK,
   POST /ipa; feld(a='i') holt ihn: ohne Regel/ent ins Feld, sonst .ipa-vorschlag-Knopf. hoerbuch.pruefen + install('espeak-ng') (winget-ID).
   E2: textvor.sprachen {hoch: …} → <prosody pitch=+20% rate=-10%> (nach ipa, verschachtelt in der Kapitel-prosody); TRENN und trenn_soll jetzt {[a-z]{2,4}: geschützt.
+  4.4.5: ausWahl(o)/ausJetzt(o)/AUS_N = select .aus-wahl oben in #pop-wort (EINFACH, ein Wort) → setzen(o,v); Knopfreihe nur ohne EINFACH oder bei Ausdrücken.
+  ipaLive: klein, ä→ɛ ö→ø ü→y (textvor.ipa_sauber gleich); .ipa-zurueck schliesst das Feld.
   T (13.12.): «Teil 5» → Regel «Teil 5 = Fünfter Teil» (aussprache-ollie.txt) – Ton sagt «Fünfter Teil», Text zeigt «Teil 5».
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.

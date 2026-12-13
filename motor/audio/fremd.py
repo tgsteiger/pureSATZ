@@ -941,6 +941,7 @@ body.einfach #wo-ok,body.einfach #st-kap,body.einfach .merk-kn,body.einfach .buc
 body.einfach .filt,body.einfach #ab,body.einfach .l-kopf,body.einfach .hinweis,body.einfach #kap-liste,body.einfach #weiter-wahl,body.einfach #st-bis{display:none!important} #teile .tl.akt{box-shadow:0 0 0 2px var(--fg)}
 /* 4.3 (H): Hinweis in der Station */ .vs-hinweis{margin:2px 0 4px;padding:2px 6px;border-radius:4px;font-size:12px} .vs-hinweis.vs1{background:#e67e2226} .vs-hinweis{display:block!important} .ipa-warn{font-size:12px;color:#c0392b;flex-basis:100%} .pop-feld input.falsch{border-color:#c0392b;background:#c0392b14}
 body.einfach #pop-wort .pop-zeile button.klein{display:none} #st-fest{display:inline-flex;gap:4px;flex-wrap:wrap} #st-fest button[disabled]{opacity:.35;cursor:default}
+.aus-z select{font:inherit;font-size:14px;padding:2px 6px;border-radius:6px;border:1px solid var(--line);background:var(--box);color:var(--fg);font-weight:bold}
 .ipa-vorschlag{font-size:12px;flex-basis:100%} .ipa-vorschlag button{font-size:13px}
 .az-fehler{background:#c0392b1f;color:#c0392b;font-weight:bold;font-size:13px;padding:3px 6px;border-radius:4px;margin:2px 0} .vs-hinweis b{display:inline!important} .vs-hinweis.vs2{background:#c0392b26}
 #pop button.tipp{box-shadow:0 0 0 2px #e67e22;font-weight:bold}
@@ -998,6 +999,13 @@ const EINFACH={{EINFACH}}&&!{{VOR}};if(EINFACH){document.body.classList.add('ein
 const VOR={{VOR}},VD={{VD}},ALLE_ST={{ALLE_ST}},VART={a:'Aussprache',b:'Betonung',p:'Pause',f:'Fremdsprache'};   // 4.2 (V): Vorhören (Schritt 3) · Daten audio/vorhoeren.json
 const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={},MERK=new Set({{MERKEN}});
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:a==='i'?o+' = {ipa: '+p+'|'+o+'}':o+' = {'+a+': '+o+'}'}   // 3.9.37 (L): i = Lautschrift
+// 4.4.5 (U6): Auswahl «Aussprache: [de ▾]» – zeigt, was gilt (Entscheid, sonst gespeicherte Regel)
+const AUS_N={d:STD+' (normal)',fr:'fr',en:'en','es-MX':'es-MX',it:'it',i:'IPA (Lautschrift)',p:'✎ eigene Schreibweise'};
+function ausJetzt(o){const e=ent[o];if(e)return e.a==='p'?(/^\{ipa:/.test(e.p)?'i':(e.p.match(/^\{(fr|en|es-MX|it):/)||[])[1]||'p'):(e.a in AUS_N?e.a:'d');
+ const z=(REGELN[o]||'').split(' = ').slice(1).join(' = ').trim();if(!z)return 'd';if(/^\{ipa:/.test(z))return 'i';return (z.match(/^\{(fr|en|es-MX|it):/)||[])[1]||'p'}
+function ausWahl(o){const j=ausJetzt(o);return '<div class="pop-zeile aus-z"><small>Aussprache:</small><select class="aus-wahl" title="wie soll das Wort gesprochen werden?">'
+ +Object.entries(AUS_N).filter(([k])=>k!==STD||k==='d').map(([k,n])=>'<option value="'+k+'"'+(k===j?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'}
+document.addEventListener('change',e=>{const s=e.target.closest('.aus-wahl');if(!s||!pop.dataset.o)return;const v=s.value;s.blur();setzen(pop.dataset.o,v)});
 function sprachKn(){return `<button class="b-de" data-a="d" title="Standard (${STD}) – so lassen, nicht mehr vorschlagen">${STD}</button>`   // 4.0 (S T)
  +[['fr','fr'],['en','en'],['es-MX','es'],['it','it']].filter(([l])=>l!==STD).map(([l,c])=>`<button class="b-${c}" data-a="${l}" title="${l==='es-MX'?'spanisch (Lateinamerika)':l}">${l}</button>`).join('')}
 function selberKn(){return '<button data-a="i" title="Lautschrift (IPA): Laut für Laut, z. B. la ˈbambɛlɛ">IPA</button>'}   // 4.1 (Z): 🗑 und ↶ stehen jetzt bei Regel bzw. Entscheid
@@ -1049,8 +1057,9 @@ function feld(o,a,wert){   // 4.0 (F) · 4.1 (F W): Eingabe in der Station – �
  const pruefen=()=>{const v=ipaLive(i.value,a);if(v!==i.value){const c=i.selectionStart;i.value=v;i.setSelectionRange(c,c)}
   const f=ipaFalsch(i.value,a);i.classList.toggle('falsch',!!f.length);
   warn.innerHTML=f.length?'⚠ kein gültiges IPA: «'+esc(f.join(' '))+'» – Azure spricht das nicht. <button class="klein ipa-weg">✓ bereinigen</button>'
-   +(a==='p'?' <button class="klein ipa-ohne">ohne IPA: '+esc(o)+'</button>':''):'';return !f.length};
- warn.addEventListener('click',e=>{if(e.target.closest('.ipa-weg'))i.value=ipaBereinigen(i.value,a);else if(e.target.closest('.ipa-ohne'))i.value=o;else return;pruefen();stand();i.focus()});
+   +(a==='p'?' <button class="klein ipa-ohne">ohne IPA: '+esc(o)+'</button>':'')+' <button class="klein ipa-zurueck">↶ zurück zu '+esc(AUS_N[ausJetzt(o)])+'</button>':'';return !f.length};
+ warn.addEventListener('click',e=>{if(e.target.closest('.ipa-zurueck')){d.remove();if(popArgs)oeffnen(...popArgs);return}   // 4.4.5 (U5): nie gefangen
+  if(e.target.closest('.ipa-weg'))i.value=ipaBereinigen(i.value,a);else if(e.target.closest('.ipa-ohne'))i.value=o;else return;pruefen();stand();i.focus()});
  i.addEventListener('input',()=>{pruefen();stand()});pruefen();stand();
  if(a==='i'&&SERVER)fetch('/ipa',{method:'POST',body:JSON.stringify({o})}).then(r=>r.json()).then(j=>{if(!j.ipa||!d.isConnected||j.ipa===i.value.trim())return;   // 4.4.4 (V1)
   if(i.value.trim()===o.toLowerCase()&&!REGELN[o]&&!ent[o]){i.value=j.ipa;i.dispatchEvent(new Event('input'));i.select();return}
@@ -1063,7 +1072,7 @@ function feld(o,a,wert){   // 4.0 (F) · 4.1 (F W): Eingabe in der Station – �
 // 4.4.2 (I1, I2): Lautschrift prüfen – gleiche Regeln wie textvor.ipa_sauber / IPA_OK
 const IPA_OK=/^[a-zæçðøħŋœɐɑɒɓɔɕɖɗɘəɚɛɜɞɟɠɡɢɣɤɥɦɧɨɪɫɬɭɮɯɰɱɲɳɴɵɶɸɹɺɻɼɽɾʀʁʂʃʄʈʉʊʋʌʍʎʏʐʑʒʔʕʘʙʛʜʝʞʟʡʢʤʧθχβˈˌːˑ\u0329\u032f\u0303\u0361\u0306‿. ]$/;
 const ipaTeil=(v,a,fn)=>a==='i'?fn(v):v.replace(/(\{ipa:\s*)([^|}]*)/g,(m,k,x)=>k+fn(x));
-const ipaLive=(v,a)=>ipaTeil(v,a,x=>x.replace(/:/g,'ː').replace(/'/g,'ˈ').replace(/,/g,'ˌ').replace(/ː{2,}/g,'ː').replace(/ˈ{2,}/g,'ˈ'));   // 4.4.3 (I4): doppelt = einmal
+const ipaLive=(v,a)=>ipaTeil(v,a,x=>x.toLowerCase().replace(/:/g,'ː').replace(/'/g,'ˈ').replace(/,/g,'ˌ').replace(/ː{2,}/g,'ː').replace(/ˈ{2,}/g,'ˈ').replace(/ä/g,'ɛ').replace(/ö/g,'ø').replace(/ü/g,'y').replace(/Ä/g,'ɛ').replace(/Ö/g,'ø').replace(/Ü/g,'y'));   // 4.4.5 (U4): Umlaute   // 4.4.3 (I4): doppelt = einmal
 function ipaFalsch(v,a){const f=new Set();ipaTeil(v,a,x=>{[...x.trim()].forEach(c=>{if(!IPA_OK.test(c))f.add(c)});return x});return [...f]}
 const ipaBereinigen=(v,a)=>ipaTeil(v,a,x=>[...x.toLowerCase()].filter(c=>IPA_OK.test(c)).join(''));
 function azFehler(o,t){const pw=document.getElementById('pop-wort');if(!pw||pop.dataset.o!==o)return;const alt=pw.querySelector('.az-fehler');if(alt)alt.remove();   // 4.4.2 (I3)
@@ -1142,10 +1151,10 @@ function oeffnen(o,nr){setTimeout(stUnten,0);setTimeout(()=>popPos?platz(popPos.
   +(SERVER&&!EINFACH&&letztesWort&&/\bvs[12]\b/.test(letztesWort.className)?'<button class="vs-ok" onclick="vsGut()" title="klingt jetzt gut – fertig: Markierung weg (alle Stellen dieses Wortes), Regel als gut abgehakt, weiter (↵)">✓ gut, fertig</button>':'');
  const tl=teile(o).length>1?teilSprachen(o):null;
  document.getElementById('pop-kn').innerHTML=(tl?'<div class="pop-z teile"><small>Teil:</small>'+tl.map(([l,x],k)=>'<button class="teil'+(teil===k?' gewaehlt':'')+'" data-teil="'+k+'" title="nur diesem Wort eine Sprache geben – nochmals klicken = wieder alle">'+esc(x)+(l?' <i>'+l+'</i>':'')+'</button>').join('')+'<small>'+(teil===null?'nichts gewählt = Sprache für alles':'Sprache gilt nur für dieses Wort')+'</small></div>':'')
-  +'<div class="pop-z">'+sprachKn()+selberKn()+'</div>';
+  +(EINFACH&&!tl?'':'<div class="pop-z">'+sprachKn()+selberKn()+'</div>');   // 4.4.5 (U6): einfach = Auswahl oben statt Knopfreihe
  pop.querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('an',tl&&teil!==null?(tl[teil][0]||'d')===b.dataset.a:!!ent[o]&&(ent[o].a===b.dataset.a||(ent[o].a==='p'&&ent[o].p.startsWith('{'+b.dataset.a+':')))));
  document.querySelectorAll('#ab tr.aktiv').forEach(x=>x.classList.remove('aktiv'));const tz=tr&&((gruppe[tr.dataset.g]||[tr])[0]);if(tz)tz.classList.add('aktiv');   // 4.1 (H): Zeile der Stelle
- document.getElementById('pop-wort').innerHTML=(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<div class="pop-zeile"><small style="color:var(--gold)">→ '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+(REGELN[o]&&ent[o].a!=='l'?' (ersetzt die Regel unten)':'')+'</small><button class="klein" data-a="x" title="diesen Entscheid zurücknehmen (noch nicht gespeichert)">↶ zurück</button></div>':'')   // 4.1 (Z)
+ document.getElementById('pop-wort').innerHTML=(EINFACH&&SERVER&&teile(o).length===1?ausWahl(o):'')+(tr?'<small class="stelle ab-'+tr.dataset.art+'">'+nr+'. '+tr.children[3].firstChild.textContent.replace(/</g,'&lt;')+'</small>':'')+(ent[o]?'<div class="pop-zeile"><small style="color:var(--gold)">→ '+zeile(o,ent[o].a,ent[o].p).replace(/</g,'&lt;')+(REGELN[o]&&ent[o].a!=='l'?' (ersetzt die Regel unten)':'')+'</small><button class="klein" data-a="x" title="diesen Entscheid zurücknehmen (noch nicht gespeichert)">↶ zurück</button></div>':'')   // 4.1 (Z)
   +(REGELN[o]?'<div class="pop-zeile"><small>'+REGELN[o].replace(/</g,'&lt;')+'</small>'+(ent[o]&&ent[o].a==='l'?'':'<button class="klein" data-a="l" title="diese gespeicherte Regel aus der Wortliste löschen (wirkt nach 💾, mit ↶ zurücknehmbar)">🗑 Regel löschen</button>')+'</div>':'')+(ent[o]||REGELN[o]?'<small class="anz">'+stellen(o)+'</small>':'')+vsHinweis();vsWerkzeug();festLeiste()}
 pop.addEventListener('mousedown',e=>{if(!e.target.closest('.pop-kopf')||e.target.closest('button'))return;e.preventDefault();   // 4.0 (V): am Kopf ziehen
  const r=pop.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,x0=e.clientX,y0=e.clientY;let zieh=false;

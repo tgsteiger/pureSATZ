@@ -3,6 +3,12 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.4.5 (Dezember 2026) – Station: Aussprache als Auswahl oben, Umlaute in IPA
+- Oben in der Station: «Aussprache: [de (normal) ▾]» – zeigt, was gilt, und wechselt sofort (de · fr · en · es-MX · it ·
+  IPA · ✎ eigene). Die Knopfreihe unten fällt weg (bei Ausdrücken aus mehreren Wörtern bleibt sie).
+- IPA-Feld: ä → ɛ, ö → ø, ü → y und Grossbuchstaben → klein schon beim Tippen (auch beim Vertonen).
+- Rotes IPA-Feld: «↶ zurück zu …» schliesst das Feld, es gilt wieder, was vorher galt – man ist nie gefangen.
+
 ## 4.4.4 (Dezember 2026) – IPA-Vorschläge mit espeak-ng, Ausruf {hoch: …}
 - Klick auf IPA: Hat das Wort noch keine Lautschrift, steht der Vorschlag von espeak-ng gleich im Feld (z. B. huch → hˈʊx),
   die Knöpfe darunter bieten Betonung und Laute zum Tauschen. Gibt es schon eine, erscheint «Vorschlag: …» als Knopf.

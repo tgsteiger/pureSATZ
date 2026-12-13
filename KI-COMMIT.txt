@@ -1,4 +1,0 @@
-- hb → c schlägt espeak-ng vor und installiert auf Wunsch (apt · port/brew · winget)
-- Aussprache-Liste: {hoch: Huch!} = höher und langsamer (Ausruf, Überraschung)
-- textvor: ːː → ː beim Aufräumen der Lautschrift
-Hörprüfung: IPA-Vorschläge mit espeak-ng, Ausruf {hoch: …}
