@@ -161,6 +161,10 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   4.4.6: body.einfach #pop: .pop-inhalt flex column mit order (wort 1, gross 2, feld 3, spieler 4, rest 8, unten 9), resize:both; ipaHilfe Laute in details.laute (localStorage hp-laute).
   4.4.7: VERLAUF (vsZeigen pusht) + vsZurueck() (Knopf .zurueck, Taste ← nur EINFACH); #st-fest eigene Reihe.
   4.4.8: Bug alter Ton nach Autospeichern: speichern(still) trägt jedes o in GEAENDERT ein, korrigiert(w) prüft data-neu + ent + GEAENDERT; gruen(p,neu) markiert auch nach dem Speichern (h3+p).
+  Test T: test/hoerpruefung-test.py <kopie>/audio – Playwright, /satz+/hoeren abgefangen, stille Platzhalter-MP3; nur auf Buch-KOPIE (Cloud). 4.4.7 = 3 Fehler, 4.4.8 = alles gut.
+  4.4.9: A VORHER{o:Regel vor Sitzung} + zurueckGeht(o); setzen(o,'x') ohne ent → ent = alte Regel (bzw. {a:'l'}). B fremd.BAK: .bak einmal pro Server-Sitzung.
+  C kapitel_alter_ton: auch Regeln aus regeln.json, die nicht mehr in der Liste sind (wie txt2mp3 abdruck ^). E speichern() = Kette → speichernJetzt(); neu-sp nutzt speichern(true).
+  Test 4.4.8 = 5 Fehler, 4.4.9 = alles gut. Offen aus Review 13.12.: D Vorhör-Markierungen bei Textänderung, F mp3_ordner wie txt2mp3, G Regex-Helfer, H Abhören-Prozess nur wenn an.
   T (13.12.): «Teil 5» → Regel «Teil 5 = Fünfter Teil» (aussprache-ollie.txt) – Ton sagt «Fünfter Teil», Text zeigt «Teil 5».
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.

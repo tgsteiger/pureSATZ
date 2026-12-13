@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.4.9 (Dezember 2026) – Hörprüfung: sicherer speichern
+- «↶ vorher» geht auch nach dem automatischen Speichern – zurück auf den Stand vor dieser Hörprüfung.
+- Sicherung der Aussprache-Liste (.bak) = Stand vor dieser Hörprüfung, nicht mehr bei jedem Speichern überschrieben.
+- Gelöschte Regel («🗑 normal»): Player spielt den Satz neu, Menü zeigt das Kapitel unter «5 Schlusslauf – wartet».
+- Alle Wege speichern gleich und nacheinander (automatisch, ✓ gut, 🔊 neu sprechen).
+- Test: test/hoerpruefung-test.py (ohne Azure, auf einer Buch-Kopie).
+
 ## 4.4.8 (Dezember 2026) – Korrektur gleich hörbar
 - Hörprüfung: Nach dem automatischen Speichern spielt ▶ Satz, Klick aufs Wort, s, → weiter und ← zurück die Korrektur
   (neu gesprochen, Player grün) – nicht mehr den alten Kapitel-Ton. Gilt bis zum Neu-Vertonen.

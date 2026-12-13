@@ -380,6 +380,10 @@ def kapitel_alter_ton(kapitel=None, regeln=None, ordner=None):
             m = teil(z)
             if m and "%s = %s" % m.groups() not in alt and re.search(r"(?<!\w)%s(?!\w)" % re.escape(m.group(1)), t, re.I):
                 out.setdefault(n, {})[m.group(1).lower()] = m.group(2)
+        for z in alt:                                      # 4.4.9 (C): Regel gelöscht → Ton sagt noch die alte Aussprache
+            m = teil(z)
+            if m and not z.startswith("#") and m.group(1).lower() not in regeln:
+                out.setdefault(n, {})[m.group(1).lower()] = m.group(1)
     return out
 
 
@@ -582,12 +586,16 @@ def bauen(server=False, vor=False):
     return seite(kapitel, kand, regeln, deutsch, hinweis, server, vor)
 
 
+BAK = set()                                                  # 4.4.9 (B): schon gesichert in dieser Sitzung
+
+
 def speichern(eintraege):
     """Entscheide in die Aussprache-Liste: gleiche Originale ersetzen, neue unter «## KLINGEN FALSCH»."""
     p = aussprache_datei()
     zeilen = open(p, encoding="utf-8").read().splitlines() if os.path.exists(p) else ["## KLINGEN FALSCH", "## KLINGEN GUT"]
-    if os.path.exists(p):
+    if os.path.exists(p) and p not in BAK:                   # 4.4.9 (B): .bak = Stand vor dieser Hörprüfung (nicht bei jedem Autospeichern)
         shutil.copy(p, p + ".bak")
+        BAK.add(p)
     weg = {e["o"].strip().lower() for e in eintraege}
     g = gut_lesen()                                          # 4.1 (L): geänderte Regel = wieder ungeprüft
     if any(x.lower() in weg for x in g):
@@ -1028,7 +1036,8 @@ async function setzen(o,a){if(teil!==null&&pop.dataset.o===o&&teile(o).length>1&
  if(f&&f.dataset.o===o&&f.dataset.a==='p'&&'d fr en es-MX it'.split(' ').includes(a)){const i=f.querySelector('input');   // 4.1: ✎ offen + Sprache = eigener Text IN dieser Sprache
   const innen=i.value.trim().replace(/^\{[a-z]{2}(?:-[A-Z]{2})?:\s*(.*?)\s*\}$/,'$1')||o;i.value=a==='d'?innen:'{'+a+': '+innen+'}';f.querySelector('.ok').click();return}   // de = Sprache wieder weg
  if(a!=='p'&&a!=='i'&&f&&f.dataset.o===o)f.remove();   // 4.1: anderer Entscheid (↶, 🗑, Sprache ohne Feld) schliesst das Feld   // 4.1: anderer Entscheid (Sprache, ↶, 🗑) schliesst das Feld – kein veralteter Text
- if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');   // 4.0 (F): Textfeld im Popup statt prompt()
+ if(a==='x'&&!ent[o]&&o in VORHER){const v=VORHER[o];ent[o]=v?{a:'p',p:v.split(' = ').slice(1).join(' = ')}:{a:'l'};a='zurück'}   // 4.4.9 (A): gespeicherte Änderung zurück
+ else if(a==='x'){delete ent[o]}else if(a==='p'){const alt=(REGELN[o]||'').split(' = ').slice(1).join(' = ');   // 4.0 (F): Textfeld im Popup statt prompt()
  const spr_=ent[o]&&'fr en es-MX it'.split(' ').includes(ent[o].a);   // 4.1: Sprache gewählt → ✎ beginnt mit {en: Wort}
  feld(o,a,ent[o]&&ent[o].a==='p'?ent[o].p:spr_?'{'+ent[o].a+': '+o+'}':alt||VORSCHLAG[o]||o);return}else if(a==='i'){const m=(REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/);   // 3.9.37 (L): Lautschrift
  feld(o,a,ent[o]&&ent[o].a==='i'?ent[o].p:m?m[1].trim():o.toLowerCase());return}else ent[o]={a};zeigen();
@@ -1424,6 +1433,8 @@ function vsZurueck(){if(AKT_VS&&VERLAUF[VERLAUF.length-1]===AKT_VS)VERLAUF.pop()
 function vsZeigen(v){AKT_VS=v;if(VERLAUF[VERLAUF.length-1]!==v)VERLAUF.push(v);if(VERLAUF.length>200)VERLAUF.shift();document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));letztesWort=v;v.scrollIntoView({block:'center',behavior:'smooth'});
  gescrollt=Date.now()+9000;const mk=v.closest('mark.ab:not(.weg)');oeffnen(vsText(v)||v.dataset.regel||v.textContent,mk&&mk.dataset.nr);satzSpielen(v)}
 const GEAENDERT=new Set();   // 4.4.1 (G2): in dieser Sitzung korrigierte Wörter – bleiben es auch nach dem automatischen Speichern
+const VORHER={};   // 4.4.9 (A): Regel vor dieser Sitzung (undefined = keine) – ↶ vorher geht auch nach dem Speichern
+const zurueckGeht=o=>!!ent[o]||(o in VORHER&&(VORHER[o]||'')!==(REGELN[o]||''));
 const vsWs=(p,e)=>[...p.querySelectorAll('.w')].filter(x=>x._i>=e[0]&&x._i<e[1]).map(x=>x.textContent.toLowerCase());
 const deckt=(o,ws)=>teile(o).every(t=>ws.includes(t.toLowerCase()));
 function vsKorrigiert(){const w=letztesWort,i=w&&vsInfo(w);if(!i)return false;   // 4.4 (A): Wort der Stelle korrigiert (✎, Sprache, IPA) = erledigt
@@ -1433,7 +1444,7 @@ function vsKorrigiert(){const w=letztesWort,i=w&&vsInfo(w);if(!i)return false;  
 let AKT_VS=null;   // 4.4.3 (U3): Stelle, an der ich gerade bin – gilt auch, wenn ein Wort daneben angeklickt ist
 const vsAkt=()=>(letztesWort&&vsInfo(letztesWort)&&letztesWort)||(AKT_VS&&vsInfo(AKT_VS)&&AKT_VS)||null;
 function festLeiste(){const f=document.getElementById('st-fest');if(!f||!EINFACH)return;const o=pop.dataset.o||'',v=vsAkt();   // 4.4.3 (U1): immer gleiche Knöpfe unten
- f.innerHTML='<button class="klein" data-a="x"'+(ent[o]?'':' disabled')+' title="eigene Änderung zurücknehmen – wie vorher">↶ vorher</button>'
+ f.innerHTML='<button class="klein" data-a="x"'+(zurueckGeht(o)?'':' disabled')+' title="eigene Änderung zurücknehmen – wie vorher">↶ vorher</button>'
   +'<button class="klein" data-a="l"'+(REGELN[o]&&!(ent[o]&&ent[o].a==='l')?'':' disabled')+' title="Regel löschen – das Wort wird normal gesprochen">🗑 normal</button>'
   +'<button class="vs-ok"'+(v?'':' disabled')+' onclick="vsGut()" title="klingt gut – Stelle erledigt (alle Stellen dieses Wortes), Regel als gut abgehakt, weiter (↵)">✓ gut, fertig</button>'}
 async function vsGut(){const w=vsAkt(),i=w&&vsInfo(w);if(!i){naechste();return}if(w!==letztesWort){letztesWort=w}   // 4.4.1 (G1, G3): gut, fertig
@@ -1580,13 +1591,15 @@ let autoT=null,autoLaeuft=false;   // 4.1 (A): automatisch speichern – 4 s nac
 function autoPlanen(){if(!SERVER)return;clearTimeout(autoT);if(Object.keys(ent).length)autoT=setTimeout(autoSpeichern,4000)}
 async function autoSpeichern(){const f=document.activeElement;if(autoLaeuft||(f&&f.closest&&f.closest('.pop-feld'))){autoT=setTimeout(autoSpeichern,3000);return}
  autoLaeuft=true;try{await speichern(true)}catch(x){document.getElementById('meldung').textContent=' ✖ '+fehlerText(x)}autoLaeuft=false}
-async function speichern(still){const snap=JSON.stringify(ent),eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));
+let speichernKette=Promise.resolve();   // 4.4.9 (E): alle Wege (auto, ✓ gut, 🔊 neu sprechen, 💾) speichern nacheinander
+function speichern(still){const p=speichernKette.then(()=>speichernJetzt(still));speichernKette=p.catch(()=>{});return p}
+async function speichernJetzt(still){if(still&&!Object.keys(ent).length)return;const snap=JSON.stringify(ent),eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));
  const erl=new Set();document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{if(tr.dataset.art!=='fremd'&&tr.dataset.k&&!tr.classList.contains('weg')&&ent[tr.dataset.o])(gruppe[tr.dataset.g]||[tr]).forEach(t=>erl.add(t))});
  for(const t of erl)try{await fetch('/passt',{method:'POST',body:JSON.stringify({k:t.dataset.k})})}catch(x){}   // 4.1: entschiedene Stellen kommen nach dem Neuladen nicht wieder
  const r=await fetch('/speichern',{method:'POST',body:JSON.stringify({eintraege})}),j=await r.json();
  if(!j.ok){if(still)document.getElementById('meldung').textContent=' ✖ '+j.fehler;else alert('✖ '+j.fehler);return}
  if(!still){for(const k in ent)delete ent[k];sessionStorage.setItem('gespeichert',j.ok);neuLaden();return}
- const alt=JSON.parse(snap);for(const {o,zeile:z} of eintraege){GEAENDERT.add(o);   // 4.4.8 (F1): gespeichert = bleibt korrigiert bis zum Neu-Vertonen
+ const alt=JSON.parse(snap);for(const {o,zeile:z} of eintraege){GEAENDERT.add(o);if(!(o in VORHER))VORHER[o]=REGELN[o];   // 4.4.8 (F1): gespeichert = bleibt korrigiert bis zum Neu-Vertonen
  if(z.startsWith('#'))delete REGELN[o];else REGELN[o]=z;   // still: Seite bleibt, Stellen gelten als erledigt
   document.querySelectorAll('#ab tr[data-nr]').forEach(tr=>{if(tr.dataset.o===o){tr.classList.add('weg');document.querySelectorAll('mark.ab[data-nr="'+tr.dataset.nr+'"]').forEach(m=>m.classList.add('weg'))}});
   if(JSON.stringify(ent[o])===JSON.stringify(alt[o]))delete ent[o]}
@@ -1659,9 +1672,7 @@ addEventListener('load',()=>{let w=null;try{w=localStorage.getItem('hp-wo')}catc
  document.getElementById('da-weiter').onclick=()=>hin(mk)});
 // 4.0 (K): 🔊 neu sprechen – Ungespeichertes zuerst speichern, Kapitel neu (F0), danach Seite neu laden und abspielen
 document.querySelectorAll('button.neu-sp').forEach(b=>b.onclick=async()=>{const m=document.getElementById('meldung');
- try{if(Object.keys(ent).length){const eintraege=Object.entries(ent).map(([o,e])=>({o,zeile:zeile(o,e.a,e.p)}));
-   const j=await (await fetch('/speichern',{method:'POST',body:JSON.stringify({eintraege})})).json();if(!j.ok){m.textContent=' ✖ '+j.fehler;return}
-   for(const k in ent)delete ent[k];zeigen()}
+ try{if(Object.keys(ent).length){await speichern(true);if(Object.keys(ent).length)return}   // 4.4.9 (E): gleicher Weg wie automatisch
   const j=await (await fetch('/kapitel',{method:'POST',body:JSON.stringify({kap:b.dataset.kap})})).json();
   if(j.fehler){m.textContent=' ✖ '+j.fehler;return}
   b.disabled=true;b.textContent='⏳ spricht …';sessionStorage.setItem('vertont','warte');sessionStorage.setItem('spielen',b.dataset.kap);stand()}catch(x){m.textContent=' ✖ '+fehlerText(x)}});
