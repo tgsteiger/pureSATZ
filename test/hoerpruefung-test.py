@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hörprüfung – Test ohne Azure und ohne Ton (pureSATZ 4.4.8 T · 4.4.9: ↶ vorher, gleichzeitig speichern, gelöschte Regel · 4.5: Fassungen ‹ › · 4.5.1: Station-Reihenfolge · 4.5.2: eine Knopfzeile, Feld darunter · 4.5.3: IPA zwei Wörter, Mitlaute, ⌨).
+"""Hörprüfung – Test ohne Azure und ohne Ton (pureSATZ 4.4.8 T · 4.4.9: ↶ vorher, gleichzeitig speichern, gelöschte Regel · 4.5: Fassungen ‹ › · 4.5.1: Station-Reihenfolge · 4.5.2: eine Knopfzeile, Feld darunter · 4.5.3: IPA zwei Wörter, Mitlaute, ⌨ · 4.5.4: Einklappen, Pausen).
 
 Prüft, ob die Seite nach einer Korrektur den NEUEN Satz verlangt (/satz) und nicht den alten Kapitel-Ton spielt –
 vor dem Speichern, nach dem automatischen Speichern, nach dem Neuladen, mit Klick, s und Doppelklick.
@@ -204,6 +204,25 @@ def main():
             s.evaluate(f"(()=>{{const i=document.querySelector('{I}');i.focus();i.setSelectionRange(0,0)}})()")
             s.click("#pop .tastatur button[data-l='ˈ']"); s.wait_for_timeout(200)
             ok(s.input_value(I).startswith("ˈɪnfɔr"), "⌨: Laut beim Cursor eingesetzt")
+            s.keyboard.press("Escape")
+            print("12 Einklappen und Pausen (4.5.4)")
+            s.evaluate(f"letztesWort={W};oeffnen({o!r})")
+            s.click("#pop .pop-zu"); s.wait_for_timeout(200)
+            ok(s.evaluate("pop.getBoundingClientRect().height") < 80, "▼: nur noch das Wort sichtbar")
+            s.evaluate("oeffnen(document.querySelectorAll('.buch .w')[40].textContent)"); s.wait_for_timeout(200)
+            ok(s.evaluate("pop.classList.contains('zu')"), "anderes Wort im Text: bleibt zu, Wort oben wechselt")
+            laden()
+            ok(s.evaluate("pop.classList.contains('zu')"), "nach dem Neuladen weiter zu")
+            s.evaluate(f"letztesWort={W};oeffnen({o!r})")
+            rufe.clear(); s.click("#pop .pop-kopf .wort"); s.wait_for_timeout(500)
+            ok(not s.evaluate("pop.classList.contains('zu')") and not rufe, "Klick aufs Wort: auf, ohne abzuspielen")
+            s.click("#pop-ok .reihe button[data-a=p]"); s.wait_for_timeout(300)
+            ok(not s.is_visible("#pop .pausen button"), "Pausen zu (▸ Pause)")
+            s.click("#pop .pause-auf"); s.wait_for_timeout(200)
+            s.fill(I, "Pa-pier korb"); s.evaluate(f"(()=>{{const i=document.querySelector('{I}');i.focus();i.setSelectionRange(7,7)}})()")
+            s.click("#pop .pausen button[data-p=' [pause] ']"); s.wait_for_timeout(200)
+            ok(s.input_value(I) == "Pa-pier [pause] korb", f"[pause] beim Cursor ({s.input_value(I)})")
+            ok(s.evaluate("[...document.querySelectorAll('#pop .pausen button i')].map(x=>x.textContent).join('|')").endswith("2 s"), "Längen aus audio.conf")
             s.keyboard.press("Escape")
             # aufräumen: Testregel wieder löschen (nur Kopie)
             laden()
