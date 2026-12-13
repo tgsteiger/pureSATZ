@@ -328,10 +328,45 @@ def passt(zeile):
     return "✓ gemerkt"
 
 
+def an():
+    """4.4 (W): Maschinen-Abhören (Whisper) nur mit ABHOEREN="an" in audio.conf – Standard aus (Menü hb → m → ab)."""
+    return (fremd.konf().get("ABHOEREN") or "").strip().lower() in ("an", "ja", "1")
+
+
+def laenge_pruefen(ordner=None):
+    """4.4 (L): Längenprüfung ohne Whisper – Azure-Wörter (<kap>.zeiten.json) gegen Buchwörter und Stille am Schluss.
+    Findet abgeschnittene oder verschluckte Kapitel. Zurück: [(kapitel, grund)] – leer = alles plausibel."""
+    ordner = ordner or fremd.mp3_ordner()
+    if not ordner:
+        return []
+    aus = []
+    for n, t in fremd.texte():
+        mp3 = os.path.join(ordner, n + ".mp3")
+        if not os.path.exists(mp3):
+            continue
+        tw = len(fremd.WORT.findall(t))
+        try:
+            zw = json.load(open(os.path.join(ordner, n + ".zeiten.json"), encoding="utf-8"))
+        except (OSError, ValueError):
+            continue                                     # alter Ton ohne Zeiten: nicht prüfbar
+        if tw >= 30 and len(zw) < 0.85 * tw:
+            aus.append((n, f"nur {len(zw)} von {tw} Wörtern im Ton – abgeschnitten?"))
+            continue
+        if zw and shutil.which("ffprobe"):
+            r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp3],
+                               capture_output=True, text=True)
+            try:
+                if float(r.stdout) - zw[-1][0] > 10:
+                    aus.append((n, f"{float(r.stdout) - zw[-1][0]:.0f} s still am Schluss"))
+            except ValueError:
+                pass
+    return aus
+
+
 def stellen():
-    """Für die Prüfseite: Stellen aus hoerpruefung.json ohne die bestätigten."""
+    """Für die Prüfseite: Stellen aus hoerpruefung.json ohne die bestätigten (4.4: leer, solange das Abhören aus ist)."""
     p = os.path.join(DATEN, STELLEN)
-    if not os.path.exists(p):
+    if not an() or not os.path.exists(p):
         return []
     ok = ok_lesen()
     return [s for s in json.load(open(p, encoding="utf-8")) if s.get("k") not in ok]
@@ -387,6 +422,15 @@ def main():
     a = sys.argv[1:]
     if a[:1] == ["selbsttest"]:
         return selbsttest()
+    if a[:1] == ["laenge"]:                                 # 4.4 (L)
+        l_ = laenge_pruefen()
+        for n, g in l_:
+            print(f"⚠ {n}: {g}")
+        print("✓ Längenprüfung: alle Kapitel plausibel" if not l_ else f"Längenprüfung: {len(l_)} Kapitel anhören (hb → 3)")
+        return 0
+    if not an():                                            # 4.4 (W): Standard aus – Ollie spricht gut, Whisper meldete fast nur Pseudofehler
+        print("Abhören (Whisper) ist aus – einschalten: Menü hb → m → ab")
+        return 0
     nur_bericht = a[:1] == ["bericht"]
     ordner = fremd.mp3_ordner()
     if not ordner:

@@ -702,8 +702,9 @@ def hoerbuch_schritt(H, audio, hb):
     try:
         import abhoeren
         offen = len(abhoeren.stellen())
+        ab_an = abhoeren.an()                         # 4.4 (W): Whisper-Abhören, Standard aus
     except (Exception, SystemExit):
-        offen = 0
+        offen, ab_an = 0, False
     try:
         mp3_ = bool(texte_ and fremd.mp3_ordner())
     except (Exception, SystemExit):
@@ -719,7 +720,7 @@ def hoerbuch_schritt(H, audio, hb):
             print(f"  {(GRUEN('✓') if ok_ else ROT('○'))} {FETT(t_)}{' ' * (4 - len(t_))}{txt_}"
                   + (GRUEN("   ← empfohlen") if t_ == next((x for x, o, _ in e_ if not o), None) else ""))
     empf = next((t_ for t_, ok_, _ in e_ if not ok_), None) or \
-        ("1" if not texte_ else "2" if not mp3_ else "3" if not v_fertig and offen else "4" if offen or v_schlecht else
+        ("1" if not texte_ else "2" if not mp3_ else "3" if not v_fertig and (offen or not ab_an) else "4" if offen or v_schlecht else
          "5" if warten else "6")                      # 4.2: Weg 1–6 (3 = Vorhören)
     # 3.9.31: je Schritt Stand (✓ erledigt · ▶ hier weiter · ○ später) und grau, was passiert
     datum = lambda muster: (lambda l: time.strftime("%d.%m.", time.localtime(max(map(os.path.getmtime, l)))) if l else "")(
@@ -729,14 +730,16 @@ def hoerbuch_schritt(H, audio, hb):
     weg = [("1", "Texte aus dem Buch", f"{n_kap} Kapitel · {datum(os.path.join('txt-md', '*.txt'))}" if texte_ else "noch keine",
             texte_, "holt die Kapitel aus dem Buch – nur Geändertes; nach Buch-Änderungen wieder"),
            ("2", "vertonen + prüfen", "alles vertont" if mp3_ else "noch nicht",
-            mp3_, f"erster Ton: spricht die Kapitel ({st} {'gratis' if st == 'F0' else 'bezahlt'}) und hört sie ab"),
+            mp3_, f"erster Ton: spricht die Kapitel ({st} {'gratis' if st == 'F0' else 'bezahlt'})" + (" und hört sie ab" if ab_an else "")),
            ("3", "Vorhören", f"{v_kap} / {v_alle} Kapitel gehört" + (f" · {v_schlecht} schlecht" if v_schlecht else "")
             if mp3_ else "nach 2", v_fertig, "schnell durchhören, nur sagen: 1 schlecht · 2 sehr schlecht – der Rest gilt als gut"),
-           ("4", "Hörprüfung", f"{offen} Stellen offen" + (f" · {v_schlecht} schlecht" if v_schlecht else "") if offen or v_schlecht
+           ("4", "Hörprüfung", (f"{offen} Stellen offen" + (f" · {v_schlecht} schlecht" if v_schlecht else "") if ab_an else
+                                f"{v_schlecht} Stellen von dir offen") if offen or v_schlecht
             else ("keine offen" if mp3_ else "nach 2"),
-            mp3_ and not offen and not v_schlecht, "im Browser: Schlechtes zuerst, falsche Wörter korrigieren – speichert selbst"),
+            mp3_ and not offen and not v_schlecht, "im Browser: deine Stellen aus dem Vorhören mit → weiter durchgehen und korrigieren"
+            if not ab_an else "im Browser: Schlechtes zuerst, falsche Wörter korrigieren – speichert selbst"),
            ("5", "Schlusslauf", ROT(f"{warten} Kapitel warten") if warten else ("nichts wartet" if mp3_ else "nach 4"),
-            mp3_ and not warten, "alle gespeicherten Korrekturen auf einmal neu vertonen + abhören – danach wieder 4"),
+            mp3_ and not warten, "alle gespeicherten Korrekturen auf einmal neu vertonen" + (" + abhören" if ab_an else " + Längenprüfung") + " – danach wieder 4"),
            ("6", "Verkauf (S0, bezahlt)", f"zuletzt {zip_}" if zip_ else "noch nicht", False,
             "Endfassung mit S0 · Pakete · Hörprobe · hochladen – fragt vorher, kostet")]
     print(" " + GRAU("── Hörbuch: der Weg ") + GRAU("─" * 41))
@@ -762,6 +765,8 @@ def hoerbuch_schritt(H, audio, hb):
                                                      ("fs", "Stufe: " + " ↔ ".join(gold(t) if t[:2] == st else t
                                                                                  for t in ("F0 gratis", "S0 bezahlt"))),
                                                      ("sv", "S0-Verkauf: alles automatisch"),
+                                                     ("ab", "Abhören (Whisper): " + " ↔ ".join(gold(t) if (t == "an") == ab_an else t
+                                                                                            for t in ("aus", "an"))),
                                                      ("wl", "Wortliste von früherem Buch …"),
                                                      ("ei", "Einstellungen · Wörter · Probe"), ("az", "Azure-Schlüssel"),
                                                      ("c", "Programme prüfen"),
@@ -775,6 +780,10 @@ def hoerbuch_schritt(H, audio, hb):
          "pa": "f", "pr": "r", "pl": "l", "pb": "n", "fs": "x", "sv": "d", "ei": "e", "az": "s"}.get(k, k)  # alte Tasten gehen weiter
     if k == "wl":
         wortliste_uebernehmen(audio, H)
+        return True
+    if k == "ab":                                     # 4.4 (W): Whisper-Abhören ein/aus (Standard aus)
+        H.conf_setzen("ABHOEREN", "aus" if ab_an else "an", "an = Whisper hört nach dem Vertonen ab (Hörprüfung zeigt Maschinen-Hinweise) · aus = Standard")
+        print(f" ✓ Abhören (Whisper): {'aus' if ab_an else 'an'}")
         return True
     if k in ("q", "z"):                                  # q = zurück (Standard), z geht still weiter
         return False
@@ -797,9 +806,20 @@ def hoerbuch_schritt(H, audio, hb):
         ab = subprocess.Popen(hb + ["abhoeren", "folgen"], cwd=BASE, stdout=open(log, "w", encoding="utf-8"),
                               stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUNBUFFERED="1"))
         lauf(hb + ["vertonen"] + ([f"tempo={t_}"] if t_ else []))
-        print(" Abhören (läuft seit dem Start mit):")
+        try:                                          # 4.4 (L): Längenprüfung statt Whisper – findet abgeschnittene Kapitel
+            l_ = abhoeren.laenge_pruefen()
+            print(" " + (GRUEN("✓ Längenprüfung: alle Kapitel plausibel") if not l_ else
+                         ROT(f"⚠ Längenprüfung: {len(l_)} Kapitel anhören (3 Vorhören)")))
+            for n_, g_ in l_:
+                print(f"   {n_}: {g_}")
+        except Exception:
+            pass
+        if not ab_an:
+            ab.wait()
+        else:
+            print(" Abhören (läuft seit dem Start mit):")
         try:
-            with open(log, encoding="utf-8") as f:
+            with open(log if ab_an else os.devnull, encoding="utf-8") as f:
                 while True:
                     z = f.readline()
                     if z:
@@ -881,7 +901,8 @@ def hoerbuch_schritt(H, audio, hb):
         if t_ is not None:
             lauf(hb + ["vertonen"] + ([f"tempo={t_}"] if t_ else []))
     elif k == "g":                                    # 3.9.13: v und b zusammen, am Schluss u
-        print(" Vertonen und gleichzeitig abhören: Whisper nimmt jedes Kapitel, sobald es fertig vertont ist.")
+        print(" Vertonen und gleichzeitig abhören: Whisper nimmt jedes Kapitel, sobald es fertig vertont ist." if ab_an else
+              " Vertonen, danach Längenprüfung (findet abgeschnittene Kapitel).")
         print(" Am Schluss die Hörprüfung. Ctrl+C = Pause (Fertiges bleibt).")
         t_ = tempo_frage()
         if t_ is None:
@@ -927,6 +948,8 @@ def hoerbuch_schritt(H, audio, hb):
         if hoerpruefung():
             while g_lauf(""):
                 pass
+    elif k == "b" and not ab_an:                      # 4.4 (W)
+        print(" Abhören (Whisper) ist aus – einschalten mit m → ab.")
     elif k == "b":                                    # 3.9.9: Whisper hört ab → Liste + orange auf der Prüfseite
         print(" Abhören: Whisper schreibt die MP3 zurück in Text und vergleicht mit dem Buch – nur neue oder geänderte MP3.")
         print(" Dauert beim ersten Mal (ganzes Buch) eine Weile · Ctrl+C = Pause, nächstes Mal geht es weiter.")

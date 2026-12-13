@@ -1,6 +1,6 @@
 # KI-pureSATZ – Wiedereinstieg für Claude (ab pureSATZ 3.5)
 
-Stand: 12.12.2026 · Motor 4.3 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
+Stand: 13.12.2026 · Motor 4.4 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
 Regeln für die Zusammenarbeit (Sprache, «go», Befehle): `pureWORLD/CLAUDE-WIEDEREINSTIEGE.md` (privat).
 Buchinhalt: `buecher/<Buch>/KI-<Buch>.md` (z. B. KI-Leben123.md). Grosser Umbau: `claude-modernisierung-puresatz.md`.
 Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
@@ -140,6 +140,13 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   (Station-Hinweis, .tipp auf IPA / Sprachen / ✎, Pause → VORSCHLAG). Teile-Leiste #teile: teileBauen() gruppiert nach Kapitel-Präfix (00 = V,
   «Teil-N» = TN, sonst 2 Buchstaben), teilStand() = gehört (VOR) bzw. erledigt (ALLE_ST aus hoerpruefung.json), Farben ro/or/gr. SPUR = 8 s im VOR.
   release.py ruft docs/landingpage.py ohne-bilder (Webseite stand auf 3.6.2).
+- 4.4 Einfach: abhoeren.an() = ABHOEREN="an" in audio.conf (Standard aus, Menü hb → m → ab). Aus: abhoeren.main() endet sofort (g_lauf,
+  verkauf, komplett laufen ohne Whisper), stellen() = [], fremd.bauen() ohne scan() → JS EINFACH (body.einfach blendet Filter, Liste #ab,
+  Hinweis, Kapitel-Übersicht, «nur …» aus). naechste(): vsKorrigiert() (ent deckt Wörter der VD-Stelle → Eintrag weg) + Runde von vorn;
+  vsZeigen(v). Teile-Leiste teilK1(t): VD.schlecht je Teil → gr / hg·N / ro·N (Stufe 2) / gy bzw. .ug = nicht ganz gehört (kapGehoert).
+  laenge_pruefen(): zeiten.json-Wörter < 85 % der Buchwörter (ab 30) oder > 10 s Stille am Schluss (ffprobe); menu g_lauf nach vertonen,
+  `abhoeren.py laenge`. Leben123: Wortverhältnis sonst 0.98–1.05 (Teil-Titel bis 1.5 wegen Regeln).
+  T (13.12.): «Teil 5» → Regel «Teil 5 = Fünfter Teil» (aussprache-ollie.txt) – Ton sagt «Fünfter Teil», Text zeigt «Teil 5».
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.
 

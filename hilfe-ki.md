@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.3.0
+# pureSATZ Hilfe · pureSATZ · Motor 4.4.0
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1184,7 +1184,7 @@ Das E-Book ist für alle Shops dasselbe – nur der Druck ist plattformabhängig
 
 ## Hörbuch: Ablauf
 
-Der Weg im Menü `hb` (ab 4.3), ↵ nimmt jeweils den empfohlenen Schritt: 1 Texte aus dem Buch · 2 vertonen + prüfen · 3 Vorhören (schnell durchhören, Klick auf ein Wort = Hinweis: Aussprache · Betonung · Pause · Fremdsprache, dann 1 schlecht / 2 sehr schlecht; Doppelklick = ab hier; nichts = gut) · 4 Hörprüfung (Hinweise zuerst, die Station hebt das passende Werkzeug hervor) · 5 Schlusslauf · 6 Verkauf. Die farbige Leiste oben (V · T1 · T2 …) zeigt pro Teil: rot = wenig, orange = halb, grün = fertig – im Vorhören gehört, in der Hörprüfung erledigt. Klick = dorthin.
+Der Weg im Menü `hb` (ab 4.3), ↵ nimmt jeweils den empfohlenen Schritt: 1 Texte aus dem Buch · 2 vertonen + prüfen · 3 Vorhören (schnell durchhören, Klick auf ein Wort = Hinweis: Aussprache · Betonung · Pause · Fremdsprache, dann 1 schlecht / 2 sehr schlecht; Doppelklick = ab hier; nichts = gut) · 4 Hörprüfung (ab 4.4 nur deine Stellen aus dem Vorhören: → weiter geht sie der Reihe nach durch, korrigieren oder ✓ Satz ok) · 5 Schlusslauf (neu vertonen + Längenprüfung) · 6 Verkauf. Die farbige Leiste oben (V · T1 · T2 …): im Vorhören rot = wenig, orange = halb, grün = gehört. In der Hörprüfung (ab 4.4): grün = fertig · hellgrün ·3 = gehört, noch 3 Stellen von dir offen · rot ·2 = «sehr schlecht» offen · gestrichelt = noch nicht ganz gehört. Klick = zur ersten offenen Stelle. Ab 4.4 ist das Abhören mit Whisper aus (Ollie spricht gut, Whisper meldete fast nur Pseudofehler). Einschalten: `hb` → `m` → `ab`. Statt Whisper prüft der Schlusslauf die Länge: fehlen im Ton Wörter (abgeschnitten) oder ist am Schluss lange Stille, meldet er das Kapitel (`sh hb.sh abhoeren laenge` = nur diese Prüfung).
 
 0 · Einmalig – Azure-Schlüssel eingeben (`hb` → `az`) und prüfen (`hb` → `c`), siehe «Einrichten». Für den Verkauf das Hörbuch mit dem bezahlten Azure-Tarif erstellen: zweiter Schlüssel (`hb` → `az` → `2`), dann `hb` → `fs` auf S0 (siehe «Azure gratis oder bezahlt»).
 
@@ -1223,7 +1223,7 @@ Aus dem Buch ein Hörbuch machen: eine MP3 pro Kapitel, vorgelesen von einer KI-
 - Ein kostenloses Azure-Konto (Tarif F0: 0,5 Mio. Zeichen pro Monat gratis – ein Buch hat etwa 80'000; darüber blockiert Azure, es entstehen keine Kosten).
 - ffmpeg (Pflicht), das Azure-Paket für Python – `hb` → `c` prüft alles. mpv (zum Anhören) ist freiwillig – ohne mpv öffnet sich der Standard-Player.
 - Für die Fremdwörter (`hb` → `hu`, freiwillig): hunspell mit Wörterbüchern – Linux `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES` (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
-- Fürs Abhören (`hb` → `hk`, freiwillig): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew). Auf dem Mac nimmt pureSATZ MacPorts, wenn installiert, sonst Homebrew – fest pro Computer: Zeile `MAC_PAKETE="port"` (oder `"brew"`) in `~/.config/pureSATZ/pureSATZ.conf`; `hb` → `c` zeigt, was gilt. Lädt beim ersten Mal ein Sprachmodell.
+- Fürs Abhören (`hb` → `hk`, freiwillig, ab 4.4 zuerst einschalten mit `hb` → `m` → `ab`): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew). Auf dem Mac nimmt pureSATZ MacPorts, wenn installiert, sonst Homebrew – fest pro Computer: Zeile `MAC_PAKETE="port"` (oder `"brew"`) in `~/.config/pureSATZ/pureSATZ.conf`; `hb` → `c` zeigt, was gilt. Lädt beim ersten Mal ein Sprachmodell.
 - Einmalig etwa 30 Minuten zum Einrichten.
 
 ## Hörbuch: Einrichten (einmalig)
@@ -1380,7 +1380,7 @@ Mithören mit Leuchtstift: ▶ mithören beim Kapitel spielt dessen MP3 (unten i
 
 ## Hörbuch: Abhören
 
-`hb` → `hk` lässt Whisper (Spracherkennung, lokal, gratis) jede Kapitel-MP3 zurück in Text schreiben und vergleicht ihn mit dem Buch. So findest du Fehler, ohne das ganze Buch anzuhören:
+Ab 4.4 aus – einschalten mit `hb` → `m` → `ab` (Zeile `ABHOEREN="an"` in audio.conf). `hb` → `hk` lässt Whisper (Spracherkennung, lokal, gratis) jede Kapitel-MP3 zurück in Text schreiben und vergleicht ihn mit dem Buch. So findest du Fehler, ohne das ganze Buch anzuhören:
 
 - A anders – Whisper hört ein anderes Wort, z. B. «Neuchâtel» → «Neuschatel»: Aussprache prüfen
 - F fehlt – ein Wort ist im Ton nicht zu hören

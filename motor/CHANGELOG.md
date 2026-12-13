@@ -3,6 +3,19 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.4 (Dezember 2026) – Hörprüfung einfach: nur deine Stellen, Whisper aus
+- Hörprüfung zeigt nur noch die Stellen, die du im Vorhören markiert hast. → weiter geht sie der Reihe nach durch
+  (Wort, deine Angabe, Satz spielt); ist das Wort korrigiert (✎, Sprache, IPA), gilt die Stelle beim → weiter als
+  erledigt, sonst ✓ Satz ok. Am Ende «↻ wieder von vorn», bis nichts mehr offen ist. Oben: «N Stellen von dir offen ·
+  51/53 Kapitel gehört». Filter (anders, fehlt, fremd, fr/en …), Maschinen-Liste und Fremdwort-Scan sind weg.
+- Teile-Leiste in der Hörprüfung: grün = fertig · hellgrün ·N = gehört, N Stellen offen · rot ·N = «sehr schlecht»
+  offen · gestrichelt = noch nicht ganz gehört. Klick = erste offene Stelle im Teil.
+- Abhören mit Whisper ist aus (Standard): Ollie spricht gut, die Maschine meldete fast nur Pseudofehler.
+  Einschalten: hb → m → ab (ABHOEREN="an" in audio.conf) – dann ist alles wie in 4.3.
+- Längenprüfung statt Whisper nach dem Vertonen (Schritt 2 und 5): Azure-Wörter gegen Buchwörter und Stille am
+  Schluss – meldet abgeschnittene Kapitel. Allein: sh hb.sh abhoeren laenge.
+- Menü hb: Schritt 4 «N Stellen von dir offen», Schritt 3 wird empfohlen, bis alles vorgehört ist.
+
 ## 4.3 (Dezember 2026) – Hörbuch: Vorhören als eigener Schritt, Hinweise per Klick, farbige Teile
 - Menü hb: der Weg hat 6 Schritte – 1 Texte · 2 vertonen · **3 Vorhören (neu)** · 4 Hörprüfung · 5 Schlusslauf · 6 Verkauf
 - Vorhören (hb → 3, `sh hb.sh fremd server vor`): Buch ruhig lesen, läuft über die Kapitel durch, Tempo 1× bis 2×.

@@ -515,7 +515,7 @@ def seite(kapitel, kand, regeln, deutsch, hinweis, server, vor=False):
     proben = proben_html()                                 # 4.0 (P): audio/probe*.txt im Browser anhören
     return SEITE.replace("{{FARBEN}}", farben).replace("{{LEGENDE}}", legende).replace("{{HINWEIS}}", html.escape(hinweis)) \
         .replace("{{BUCH}}", buch).replace("{{PROBEN}}", proben).replace("{{BESTEHEND}}", bestehend).replace("{{DATEI}}", html.escape(os.path.basename(aussprache_datei()))) \
-        .replace("{{SERVER}}", "true" if server else "false").replace("{{VOR}}", "true" if vor else "false") \
+        .replace("{{SERVER}}", "true" if server else "false").replace("{{VOR}}", "true" if vor else "false").replace("{{EINFACH}}", "false" if abhoeren.an() else "true") \
         .replace("{{VD}}", json.dumps(vd, ensure_ascii=False).replace("</", "<\\/")).replace("{{ALLE_ST}}", json.dumps(alle_st, ensure_ascii=False)).replace("{{STANDARD}}", STANDARD) \
         .replace("{{REGELN}}", regeln_js).replace("{{MERKEN}}", json.dumps(sorted(merken_lesen()), ensure_ascii=False).replace("</", "<\\/")).replace("{{VORSCHLAG}}", vorschlag_js).replace("{{AB_ANZAHL}}", str(len(ab) + len(fremd_l))) \
         .replace("{{AB_ZEILEN}}", ab_zeilen or '<tr><td>Noch nichts abgehört oder alles passt – Menü hb → hk (abhören).</td></tr>')
@@ -550,6 +550,9 @@ def proben_html():
 def bauen(server=False, vor=False):
     regeln, deutsch = regeln_lesen()
     kapitel = texte()
+    import abhoeren
+    if not abhoeren.an():                                  # 4.4 (A, W): einfach – nur die eigenen Stellen aus dem Vorhören, kein Scan
+        return seite(kapitel, {}, regeln, deutsch, "", server, vor)
     kand, hinweis = scan(kapitel, regeln, deutsch)
     print(f"Fremdwörter: {len(kand)} Kandidaten in {len(kapitel)} Kapiteln" + (f"  ({hinweis})" if hinweis else ""))
     return seite(kapitel, kand, regeln, deutsch, hinweis, server, vor)
@@ -905,7 +908,10 @@ body.vor .w.gh{opacity:.55} body.vor .buch p{font-size:18px}
 #vbar .v1.an{background:#e67e22;color:#fff} #vbar .v2.an{background:#c0392b;color:#fff} #vbar .tempo button{font-size:12px;padding:2px 7px} #v-stand{font-size:13px;opacity:.85} #vbar small{flex-basis:100%;opacity:.7}
 #v-meld{font-size:13px;color:var(--gold);font-weight:bold}
 /* 4.3 (N): Teile-Leiste */ #teile{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px} #teile .tl{font-weight:bold;min-width:34px;padding:2px 6px;color:#fff;border:none;font-size:13px}
-#teile .ro{background:#c0392b} #teile .or{background:#e67e22} #teile .gr{background:#2e7d32} #teile .tl.akt{box-shadow:0 0 0 2px var(--fg)}
+#teile .ro{background:#c0392b} #teile .or{background:#e67e22} #teile .gr{background:#2e7d32}
+/* 4.4 (K1): hellgrün = gehört, ·Zahl = deine offenen Stellen · grau gestrichelt = noch nicht ganz gehört */
+#teile .hg{background:#8bc34a} #teile .gy{background:none;color:var(--fg);border:2px dashed #999} #teile .tl.ug{border:2px dashed rgba(0,0,0,.5)}
+body.einfach .filt,body.einfach #ab,body.einfach .l-kopf,body.einfach .hinweis,body.einfach #kap-liste,body.einfach #weiter-wahl,body.einfach #st-bis{display:none!important} #teile .tl.akt{box-shadow:0 0 0 2px var(--fg)}
 /* 4.3 (H): Hinweis in der Station */ .vs-hinweis{margin:2px 0 4px;padding:2px 6px;border-radius:4px;font-size:12px} .vs-hinweis.vs1{background:#e67e2226} .vs-hinweis.vs2{background:#c0392b26}
 #pop button.tipp{box-shadow:0 0 0 2px #e67e22;font-weight:bold}
 /* 4.3 (W): Hinweis-Fenster im Vorhören */
@@ -922,19 +928,19 @@ body.vor .w.gh{opacity:.55} body.vor .buch p{font-size:18px}
 .pop-feld input{font-size:14px;padding:3px 6px;min-width:150px} .pop-feld small{font-size:11px} #pop .pop-feld .feld-sp{font-size:14px;padding:2px 10px;background:#2e7d321f;border-color:#2e7d32;color:#2e7d32;font-weight:bold}
 #weiter-wahl{font:inherit;font-size:12px;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:var(--box);color:var(--fg);cursor:pointer}
 </style></head><body>
-<div id="oben"><b>Hörprüfung</b> <span id="offen"></span> ·
+<div id="oben"><b>Hörprüfung</b> <span id="offen"></span> <span class="filt">·
 <button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f ab-fremd" data-f="fremd">fremd <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
 · <button class="s b-fr" data-s="fr">fr <span class="z"></span></button><button class="s b-en" data-s="en">en <span class="z"></span></button><button class="s b-es" data-s="es">es <span class="z"></span></button><button class="s b-it" data-s="it">it <span class="z"></span></button>
-· <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button><button onclick="kapSprung()" title="zu einem Kapitel springen (Taste k)">☰ Kapitel</button><button onclick="oben(document.getElementById('rg-such'))" title="zur Aussprache-Liste">☰ Wortliste</button>
-<div id="teile" title="Teile des Buchs: rot = wenig, orange = halb, grün = fertig · Klick = hin"></div><div id="wo"></div><div id="kap-sprung" style="display:none"></div>
+· <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button></span><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button><button onclick="kapSprung()" title="zu einem Kapitel springen (Taste k)">☰ Kapitel</button><button onclick="oben(document.getElementById('rg-such'))" title="zur Aussprache-Liste">☰ Wortliste</button>
+<div id="teile" title="Teile des Buchs · Klick = hin"></div><div id="wo"></div><div id="kap-sprung" style="display:none"></div>
 <small title="Tastatur">Klick auf ein Wort = ab hier bis Satzende · ␣ Pause/weiter · s Satz nochmals · → weiter · ↵ passt · e ✎ · n Satz · b bis hier passt · K Kapitel passt</small></div>
 <h1>Hörprüfung</h1>
 <small>Entscheide kommen in <b>{{DATEI}}</b> unter «KLINGEN FALSCH» – danach anhören mit <b>hb → hw</b>, die guten nach «KLINGEN GUT» schieben.
 Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <div class="hinweis">{{HINWEIS}}</div>
 <details id="kap-liste"><summary><b>Kapitel-Übersicht</b> – unwichtige Kapitel schnell abhaken</summary><div id="kap-inhalt"></div></details>
-<h2>Liste ({{AB_ANZAHL}})</h2>
-<small><span class="ab-art ab-anders">anders</span> · <span class="ab-art ab-fehlt">fehlt</span> · <span class="ab-art ab-unsicher">unsicher</span> · <span class="ab-art ab-pause">Pause?</span> · <span class="ab-art ab-fremd">fremd</span> (Fremdwort-Scan) · <span class="lg-o">orange</span> = noch speichern · <span class="lg-g">grün</span> = gespeichert, kommt beim Schlusslauf (hb → 5) in den Ton – im Text gleich gefärbt · ▶ springt hin · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md · Player: <b style="color:#b0302a">alt</b> = Kapitel-Ton ohne neue Korrekturen, <b style="color:#2e7d32">neu</b> = frisch mit Korrektur</small>
+<h2 class="l-kopf">Liste ({{AB_ANZAHL}})</h2>
+<small class="l-kopf"><span class="ab-art ab-anders">anders</span> · <span class="ab-art ab-fehlt">fehlt</span> · <span class="ab-art ab-unsicher">unsicher</span> · <span class="ab-art ab-pause">Pause?</span> · <span class="ab-art ab-fremd">fremd</span> (Fremdwort-Scan) · <span class="lg-o">orange</span> = noch speichern · <span class="lg-g">grün</span> = gespeichert, kommt beim Schlusslauf (hb → 5) in den Ton – im Text gleich gefärbt · ▶ springt hin · ✓ passt = kommt nicht wieder · Liste: audio/hoerpruefung.md · Player: <b style="color:#b0302a">alt</b> = Kapitel-Ton ohne neue Korrekturen, <b style="color:#2e7d32">neu</b> = frisch mit Korrektur</small>
 <table id="ab">{{AB_ZEILEN}}</table>
 <h2>Im Text – jedes Wort anklickbar, mehrere Wörter: mit der Maus markieren</h2>
 <div class="buch">{{BUCH}}</div>
@@ -958,6 +964,7 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 <span id="meldung"></span><pre id="zeilen"></pre>
 <div id="mit" style="display:none"><audio id="spieler" controls preload="none"></audio> <span id="hoert"></span></div></div>
 <script>
+const EINFACH={{EINFACH}}&&!{{VOR}};if(EINFACH)document.body.classList.add('einfach');   // 4.4 (A): nur eigene Stellen aus dem Vorhören
 const VOR={{VOR}},VD={{VD}},ALLE_ST={{ALLE_ST}},VART={a:'Aussprache',b:'Betonung',p:'Pause',f:'Fremdsprache'};   // 4.2 (V): Vorhören (Schritt 3) · Daten audio/vorhoeren.json
 const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={},MERK=new Set({{MERKEN}});
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:a==='i'?o+' = {ipa: '+p+'|'+o+'}':o+' = {'+a+': '+o+'}'}   // 3.9.37 (L): i = Lautschrift
@@ -1234,7 +1241,9 @@ function filtern(){const z={anders:0,fehlt:0,unsicher:0,pause:0,fremd:0,korr:0},
   b.classList.toggle('leer',!zs[b.dataset.s]&&spr!==b.dataset.s)});
  document.querySelectorAll('#oben button.f').forEach(b=>{b.classList.toggle('aus',aus.has(b.dataset.f));b.querySelector('.z').textContent=z[b.dataset.f]});
  const hs=document.querySelectorAll('.buch h3[data-kap]'),g=document.querySelectorAll('.buch h3[data-ok]').length;   // 4.1 (A)
- document.getElementById('offen').textContent=offen+' offen · '+g+'/'+hs.length+' Kapitel geprüft'+(document.querySelector('.buch .w.vs-a')?' · ⚠ '+document.querySelectorAll('.buch .w.vs-a').length+' schlecht':'');
+ if(EINFACH){const vn_=document.querySelectorAll('.buch .w.vs-a').length,gh=[...hs].filter(h=>h.dataset.ok||kapGehoert(h)).length;   // 4.4 (A)
+  document.getElementById('offen').textContent=(vn_?vn_+(vn_===1?' Stelle':' Stellen')+' von dir offen':'✓ nichts offen')+' · '+gh+'/'+hs.length+' Kapitel gehört'}
+ else document.getElementById('offen').textContent=offen+' offen · '+g+'/'+hs.length+' Kapitel geprüft'+(document.querySelector('.buch .w.vs-a')?' · ⚠ '+document.querySelectorAll('.buch .w.vs-a').length+' schlecht':'');
  const nb=(t,n,c,f)=>n?'<option value="'+f+'">→ '+t+' '+n+'</option>':'';   // 4.1 (N) · 4.2 (P): Auswahl statt Knopfreihe
  const mn=document.querySelectorAll('.buch .w.merk, .buch h3[data-merk]').length,vn=document.querySelectorAll('.buch .w.vs-a').length;   // 4.1 (M) · 4.2 (V)
  document.getElementById('pop-weiter').innerHTML=(offen||mn||vn)?'<select id="weiter-wahl" title="nur eine Art durchgehen"><option value="">nur … ▾ ('+offen+' offen)</option>'+nb('⚠ schlecht',vn,0,"weiterSchlecht()")+nb('⚑ meine',mn,'#8e44ad',"weiterMeine()")+nb('alle',offen,'var(--gold)',"weiterNur()")
@@ -1242,7 +1251,7 @@ function filtern(){const z={anders:0,fehlt:0,unsicher:0,pause:0,fremd:0,korr:0},
   +[['en','#2e8b57'],['fr','#2f6fb5'],['es','#c0392b'],['it','#8e44ad']].map(([l,c])=>nb(l,zs[l],c,"weiterNur(null,'"+l+"')")).join('')+'</select>':'';
  const nur=aus.size===ARTEN.length-1?ARTEN.find(a=>!aus.has(a)):null;   // 4.1 (B): eine Art gewählt → alle auf einmal abhaken
  if(nur&&!spr&&z[nur]&&['anders','fehlt','unsicher','pause'].includes(nur))document.getElementById('pop-weiter').insertAdjacentHTML('beforeend','<button class="alle-ok" onclick="allePasst(\''+nur+'\')" title="alle offenen Stellen dieser Art auf passt setzen">✓ alle '+z[nur]+' '+(nur==='pause'?'Pause':nur)+' passt</button>');
- OFFEN=offen;fortschritt();kapListe();teileZeigen()}
+ OFFEN=EINFACH?vn:offen;fortschritt();kapListe();teileZeigen()}
 let OFFEN=0;
 // 4.3 (N): Teile-Leiste V · T1 … – Vorhören: wie viel gehört · Hörprüfung: wie viel erledigt (rot wenig · orange halb · grün fertig)
 var TEILE=null;
@@ -1252,12 +1261,17 @@ function teilStand(t){let a=0,b=0;t.hs.forEach(h=>{const p=h.nextElementSibling;
   if(VOR){const n=p._n||0,g=(VD.gehoert[h.dataset.kap]||[]).reduce((s,[x,y])=>s+y-x+1,0);a+=Math.min(g,n);b+=n;return}
   const vs=p.querySelectorAll('.w.vs-a').length,off=h.dataset.ok?0:new Set([...p.querySelectorAll('mark.ab:not(.weg)')].filter(m=>!erledigt(zeileVon(m))).map(m=>m.dataset.nr)).size+vs;
   const tot=Math.max((ALLE_ST[h.dataset.kap]||0)+p.querySelectorAll('mark.ab[data-art="fremd"]').length+vs,off);a+=tot-off;b+=tot});return b?a/b:1}
+function teilK1(t){let n=0,n2=0,ug=false;t.hs.forEach(h=>{(VD.schlecht[h.dataset.kap]||[]).forEach(x=>{n++;if(x[2]===2)n2++});if(!h.dataset.ok&&!kapGehoert(h))ug=true});
+ return {c:n2?'ro':n?'hg':ug?'gy':'gr',n,ug}}
 function teileZeigen(){const d=document.getElementById('teile');if(!d)return;TEILE=TEILE||teileBauen();
  const w=(VOR&&woerter[jetztI])||letztesWort||(akt&&akt.closest&&akt),ak=w?TEILE.findIndex(t=>t.hs.some(h=>h===w||(h.nextElementSibling&&h.nextElementSibling.contains(w)))):-1;
- d.innerHTML=TEILE.map((t,i)=>{const q=teilStand(t),c=q>=(VOR?.9:.999)?'gr':q<.25?'ro':'or';
+ d.innerHTML=TEILE.map((t,i)=>{if(EINFACH){const k=teilK1(t);   // 4.4 (K1)
+   return '<button class="tl '+k.c+(k.ug&&k.c!=='gy'?' ug':'')+(i===ak?' akt':'')+'" data-t="'+i+'" title="'+esc(t.name)+' · '+(k.n?k.n+(k.n===1?' Stelle':' Stellen')+' von dir offen':'nichts offen')+(k.ug?' · noch nicht ganz gehört':'')+'">'+t.l+(k.n?'·'+k.n:'')+'</button>'}
+  const q=teilStand(t),c=q>=(VOR?.9:.999)?'gr':q<.25?'ro':'or';
   return '<button class="tl '+c+(i===ak?' akt':'')+'" data-t="'+i+'" title="'+esc(t.name)+' · '+Math.round(q*100)+(VOR?' % gehört':' % erledigt')+'">'+t.l+'</button>'}).join('')}
 document.getElementById('teile').addEventListener('click',e=>{const b=e.target.closest('.tl');if(!b)return;const t=TEILE[+b.dataset.t];
  if(VOR){const h=t.hs.find(x=>!kapGehoert(x)&&x.querySelector('button.play'))||t.hs[0];oben(h);const w=h.nextElementSibling.querySelector('.w');if(w)vorAb(w);return}
+ if(EINFACH){const v=t.hs.map(h=>h.nextElementSibling&&h.nextElementSibling.querySelector('.w.vs-a')).find(Boolean);if(v){vsGesehen.add(v);vsZeigen(v);return}}   // 4.4: Klick = erste offene Stelle
  oben(t.hs[0]);gescrollt=Date.now()+9000;akt=t.hs[0];letztesWort=null;teileZeigen()});
 document.addEventListener('change',e=>{if(e.target.id!=='weiter-wahl')return;const f=e.target.value;e.target.value='';e.target.blur();if(f)(new Function(f))()});   // 4.2 (P): Auswahl «nur …»
 async function allePasst(art){const trs=[...document.querySelectorAll('#ab tr[data-nr][data-art="'+art+'"]')].filter(tr=>!tr.classList.contains('dupl')&&!erledigt(tr));
@@ -1265,9 +1279,9 @@ async function allePasst(art){const trs=[...document.querySelectorAll('#ab tr[da
  const m=document.getElementById('meldung');let n=0;for(const tr of trs){await passt(tr,false);n++;if(n%10===0)m.textContent=' ⏳ '+n+'/'+trs.length}
  m.textContent=' ✓ '+n+' Stellen «'+art+'» passt';weiterNur()}
 function fortschritt(){const f=document.getElementById('wo-fort');if(!f)return;   // 4.1 (F): Fortschritt statt Scroll-Stelle
- const hs=document.querySelectorAll('.buch h3[data-kap]'),g=document.querySelectorAll('.buch h3[data-ok]').length,p=Math.round(g*100/Math.max(1,hs.length));
+ const hs=document.querySelectorAll('.buch h3[data-kap]'),g=EINFACH?[...hs].filter(h=>h.dataset.ok||kapGehoert(h)).length:document.querySelectorAll('.buch h3[data-ok]').length,p=Math.round(g*100/Math.max(1,hs.length));
  const mn=document.querySelectorAll('.buch .w.merk, .buch h3[data-merk]').length;
- f.innerHTML='<span>'+g+' / '+hs.length+' Kapitel geprüft · '+OFFEN+' offen'+(mn?' · ⚑ '+mn:'')+'</span><span class="bal"><i style="width:'+p+'%;background:#2e7d32"></i></span><span>'+p+' %</span>'}
+ f.innerHTML='<span>'+g+' / '+hs.length+(EINFACH?' Kapitel gehört · ':' Kapitel geprüft · ')+OFFEN+' offen'+(mn?' · ⚑ '+mn:'')+'</span><span class="bal"><i style="width:'+p+'%;background:#2e7d32"></i></span><span>'+p+' %</span>'}
 function kapListe(){const d=document.getElementById('kap-liste'),sp=document.getElementById('kap-sprung');   // 4.1 (U, J): Kapitel-Übersicht und Sprungliste oben
  if(sp&&sp.style.display!=='none')sp.innerHTML=kapZeilen();if(d&&d.open)document.getElementById('kap-inhalt').innerHTML=kapZeilen();woKnopf()}
 function oben(el){if(!el)return;scrollTo({top:el.getBoundingClientRect().top+scrollY-document.getElementById('oben').offsetHeight-12,behavior:'smooth'})}   // 4.1: unter die Kopfzeile, nicht dahinter
@@ -1325,9 +1339,17 @@ function vsWerkzeug(){pop.querySelectorAll('.tipp').forEach(x=>x.classList.remov
  if(sel)pop.querySelectorAll(sel).forEach(x=>x.classList.add('tipp'))}
 let vsGesehen=new Set();   // 4.2 (V): schlecht markierte Sätze kommen zuerst dran
 function weiterSchlecht(){vsGesehen=new Set();naechste()}
-function naechste(){if(!VOR){const v=[...document.querySelectorAll('.buch .w.vs-a')].find(w=>!vsGesehen.has(w));
-  if(v){vsGesehen.add(v);document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));letztesWort=v;v.scrollIntoView({block:'center',behavior:'smooth'});
-   gescrollt=Date.now()+9000;const mk=v.closest('mark.ab:not(.weg)');oeffnen(vsText(v)||v.dataset.regel||v.textContent,mk&&mk.dataset.nr);satzSpielen(v);return}}
+function vsZeigen(v){document.querySelectorAll('mark.ab.ziel').forEach(x=>x.classList.remove('ziel'));letztesWort=v;v.scrollIntoView({block:'center',behavior:'smooth'});
+ gescrollt=Date.now()+9000;const mk=v.closest('mark.ab:not(.weg)');oeffnen(vsText(v)||v.dataset.regel||v.textContent,mk&&mk.dataset.nr);satzSpielen(v)}
+function vsKorrigiert(){const w=letztesWort,i=w&&vsInfo(w);if(!i)return false;   // 4.4 (A): Wort der Stelle korrigiert (✎, Sprache, IPA) = erledigt
+ const ws=[...i.p.querySelectorAll('.w')].filter(x=>x._i>=i.e[0]&&x._i<i.e[1]).map(x=>x.textContent.toLowerCase());
+ if(!Object.keys(ent).some(o=>teile(o).every(t=>ws.includes(t.toLowerCase()))))return false;const kap=kapVon(i.p);
+ VD.schlecht[kap]=(VD.schlecht[kap]||[]).filter(x=>x!==i.e);vsZeichnen();vdSenden();filtern();return true}
+function naechste(){if(!VOR){if(EINFACH&&vsKorrigiert())document.getElementById('meldung').textContent=' ✓ korrigiert – kommt beim Schlusslauf in den Ton';
+  let v=[...document.querySelectorAll('.buch .w.vs-a')].find(w=>!vsGesehen.has(w));
+  if(!v&&EINFACH&&document.querySelector('.buch .w.vs-a')){vsGesehen=new Set();v=document.querySelector('.buch .w.vs-a');   // 4.4: Runde fertig – wieder von vorn
+   document.getElementById('meldung').textContent=' ↻ wieder von vorn ('+document.querySelectorAll('.buch .w.vs-a').length+' offen)'}
+  if(v){vsGesehen.add(v);vsZeigen(v);return}}
  const ms=[...document.querySelectorAll('mark.ab:not(.aus):not(.weg)')].filter(m=>!erledigt(zeileVon(m)));   // 4.1 (W)
  const kk=x=>x.dataset.nr+'|'+(x.dataset.j||''),amEnde=akt&&ms.length&&!ms.some(x=>kk(x)!==kk(akt)&&(akt.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING));
  if(!ms.length||amEnde){const r=[...document.querySelectorAll('#ab tr[data-nr]')].find(t=>t.style.display!=='none'&&!t.classList.contains('dupl')&&!t.classList.contains('korr')&&!erledigt(t)
