@@ -941,7 +941,20 @@ body.einfach #wo-ok,body.einfach #st-kap,body.einfach .merk-kn,body.einfach .buc
 body.einfach .filt,body.einfach #ab,body.einfach .l-kopf,body.einfach .hinweis,body.einfach #kap-liste,body.einfach #weiter-wahl,body.einfach #st-bis{display:none!important} #teile .tl.akt{box-shadow:0 0 0 2px var(--fg)}
 /* 4.3 (H): Hinweis in der Station */ .vs-hinweis{margin:2px 0 4px;padding:2px 6px;border-radius:4px;font-size:12px} .vs-hinweis.vs1{background:#e67e2226} .vs-hinweis{display:block!important} .ipa-warn{font-size:12px;color:#c0392b;flex-basis:100%} .pop-feld input.falsch{border-color:#c0392b;background:#c0392b14}
 body.einfach #pop-wort .pop-zeile button.klein{display:none} #st-fest{display:inline-flex;gap:4px;flex-wrap:wrap} #st-fest button[disabled]{opacity:.35;cursor:default}
-.aus-z select{font:inherit;font-size:14px;padding:2px 6px;border-radius:6px;border:1px solid var(--line);background:var(--box);color:var(--fg);font-weight:bold}
+.aus-z select{font:inherit;font-size:13px;padding:1px 4px;border-radius:6px;border:1px solid var(--line);background:var(--box);color:var(--fg);font-weight:bold;max-width:110px}
+/* 4.4.6: Station kompakt (einfach) – Reihenfolge: Wort/Regel · Werkzeuge · Feld · Player · Meldung · feste Leiste; Grösse ziehbar */
+body.einfach #pop{resize:both;overflow:auto;min-width:330px;min-height:220px}
+body.einfach #pop .pop-inhalt{display:flex;flex-direction:column}
+body.einfach #pop .pop-inhalt>#pop-wort{order:1} body.einfach #pop .pop-inhalt>.pop-gross{order:2} body.einfach #pop .pop-inhalt>.pop-feld{order:3}
+body.einfach #pop .pop-inhalt>#pop-spieler{order:4} body.einfach #pop .pop-inhalt>.pop-unten{order:9}
+body.einfach #pop-wort{order:1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:12px}
+body.einfach #pop-wort .pop-zeile{margin:0} body.einfach #pop-wort .vs-hinweis{display:inline-block!important;margin:0}
+body.einfach #pop .pop-gross{order:2} body.einfach #pop .pop-feld{order:3} body.einfach #pop #pop-spieler{order:4}
+body.einfach #pop #pop-weiter{order:5} body.einfach #pop #pop-kn{order:6} body.einfach #pop #st-zahl{order:7;font-size:12px}
+body.einfach #pop #st-meldung{order:8;font-size:12px} body.einfach #pop .pop-unten{order:9}
+body.einfach .pop-feld>small,body.einfach .tipp-chrome{display:none!important} body.einfach #pop .pop-inhalt>*{order:8} body.einfach .pop-feld input{flex:1;min-width:120px}
+body.einfach .ipa-warn button,body.einfach .ipa-vorschlag button{font-size:12px;padding:1px 6px}
+body.einfach #pop .pop-unten{flex-wrap:nowrap;gap:3px} body.einfach #pop .pop-unten button{font-size:12px;padding:3px 7px;white-space:nowrap} body.einfach #pop .pop-unten .weiter{font-size:14px;padding:4px 10px}
 .ipa-vorschlag{font-size:12px;flex-basis:100%} .ipa-vorschlag button{font-size:13px}
 .az-fehler{background:#c0392b1f;color:#c0392b;font-weight:bold;font-size:13px;padding:3px 6px;border-radius:4px;margin:2px 0} .vs-hinweis b{display:inline!important} .vs-hinweis.vs2{background:#c0392b26}
 #pop button.tipp{box-shadow:0 0 0 2px #e67e22;font-weight:bold}
@@ -1000,11 +1013,11 @@ const VOR={{VOR}},VD={{VD}},ALLE_ST={{ALLE_ST}},VART={a:'Aussprache',b:'Betonung
 const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={},MERK=new Set({{MERKEN}});
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:a==='i'?o+' = {ipa: '+p+'|'+o+'}':o+' = {'+a+': '+o+'}'}   // 3.9.37 (L): i = Lautschrift
 // 4.4.5 (U6): Auswahl «Aussprache: [de ▾]» – zeigt, was gilt (Entscheid, sonst gespeicherte Regel)
-const AUS_N={d:STD+' (normal)',fr:'fr',en:'en','es-MX':'es-MX',it:'it',i:'IPA (Lautschrift)',p:'✎ eigene Schreibweise'};
+const AUS_N={d:STD,fr:'fr',en:'en','es-MX':'es-MX',it:'it',i:'IPA',p:'✎ eigene'};
 function ausJetzt(o){const e=ent[o];if(e)return e.a==='p'?(/^\{ipa:/.test(e.p)?'i':(e.p.match(/^\{(fr|en|es-MX|it):/)||[])[1]||'p'):(e.a in AUS_N?e.a:'d');
  const z=(REGELN[o]||'').split(' = ').slice(1).join(' = ').trim();if(!z)return 'd';if(/^\{ipa:/.test(z))return 'i';return (z.match(/^\{(fr|en|es-MX|it):/)||[])[1]||'p'}
-function ausWahl(o){const j=ausJetzt(o);return '<div class="pop-zeile aus-z"><small>Aussprache:</small><select class="aus-wahl" title="wie soll das Wort gesprochen werden?">'
- +Object.entries(AUS_N).filter(([k])=>k!==STD||k==='d').map(([k,n])=>'<option value="'+k+'"'+(k===j?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'}
+function ausWahl(o){const j=ausJetzt(o);return '<span class="aus-z"><select class="aus-wahl" title="Aussprache: wie soll das Wort gesprochen werden? (de = normal)">'
+ +Object.entries(AUS_N).filter(([k])=>k!==STD||k==='d').map(([k,n])=>'<option value="'+k+'"'+(k===j?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></span>'}
 document.addEventListener('change',e=>{const s=e.target.closest('.aus-wahl');if(!s||!pop.dataset.o)return;const v=s.value;s.blur();setzen(pop.dataset.o,v)});
 function sprachKn(){return `<button class="b-de" data-a="d" title="Standard (${STD}) – so lassen, nicht mehr vorschlagen">${STD}</button>`   // 4.0 (S T)
  +[['fr','fr'],['en','en'],['es-MX','es'],['it','it']].filter(([l])=>l!==STD).map(([l,c])=>`<button class="b-${c}" data-a="${l}" title="${l==='es-MX'?'spanisch (Lateinamerika)':l}">${l}</button>`).join('')}
@@ -1088,7 +1101,8 @@ function ipaHilfe(v){v=v.trim().toLowerCase().replace(/ä/g,'ɛ').replace(/ö/g,
   return '<button data-v="'+kn(t)+'"'+(t===v?' class="an"':'')+'>'+kn(t)+'</button>'}).slice(0,4).join('');
  const ls=[...v.matchAll(IPA_V)].map((m,k)=>{const g=IPA_G.find(g=>g.includes(m[0]))||IPA_G.find(g=>g.includes(m[0][0]))||[m[0]];
   return '<span class="iv"><b>'+kn(v.slice(0,m.index))+'<u>'+kn(m[0])+'</u>'+kn(v.slice(m.index+m[0].length))+'</b> '+g.map(x=>'<button data-v="'+kn(v.slice(0,m.index)+x+v.slice(m.index+m[0].length))+'"'+(x===m[0]?' class="an"':'')+' title="'+(IPA_T[x]||'')+'">'+kn(x)+' <i>'+(IPA_T[x]||'')+'</i></button>').join('')+'</span>'}).join('');
- return '<div><small>Betonung:</small> '+bt+'</div><div><small>Laute (Klick = tauschen):</small>'+ls+'</div>'}
+ let auf=false;try{auf=localStorage.getItem('hp-laute')==='1'}catch(e){}   // 4.4.6: Laute einklappbar (spart Platz)
+ return '<div><small>Betonung:</small> '+bt+'</div><details class="laute"'+(auf?' open':'')+' ontoggle="try{localStorage.setItem(\'hp-laute\',this.open?\'1\':\'0\')}catch(e){}"><summary><small>Laute tauschen ('+vs.length+')</small></summary>'+ls+'</details>'}
 function wortFuer(o){const passt=x=>x&&o.toLowerCase().includes(x.textContent.toLowerCase());
  const anfang=w=>{const t=teile(o),ws=w.closest('p')?[...w.closest('p').querySelectorAll('.w')]:[w],i=ws.indexOf(w);   // 4.1: bei «Trance Healing» den Satz ab «Trance»
   for(let k=i;k>=0&&k>=i-t.length;k--)if(ws[k].textContent.toLowerCase()===t[0].toLowerCase())return ws[k];return w};
@@ -1627,7 +1641,7 @@ sp.addEventListener('ended',()=>{if(VOR&&!istNeu&&altK){vorWeiterKapitel();retur
  const m=document.getElementById('meldung');m.innerHTML='Kapitel fertig gehört – <button id="kap-ende">✓ Kapitel passt</button>';pop.classList.remove('zu');
  document.getElementById('kap-ende').onclick=()=>kapitelPasst(h,true)});
 if(SERVER&&!window.chrome&&!sessionStorage.getItem('tipp-chrome')){sessionStorage.setItem('tipp-chrome','1');   // 4.1: anderer Browser
- document.getElementById('meldung').insertAdjacentHTML('afterend','<small style="display:block;opacity:.7">Tipp: Chrome, Brave oder Vivaldi zeigen den Player ganz farbig.</small>')}
+ document.getElementById('meldung').insertAdjacentHTML('afterend','<small class="tipp-chrome" style="display:block;opacity:.7">Tipp: Chrome, Brave oder Vivaldi zeigen den Player ganz farbig.</small>')}
 addEventListener('load',()=>{let w=null;try{w=localStorage.getItem('hp-wo')}catch(e){}const mk=w&&document.querySelector('mark.ab[data-nr="'+CSS.escape(w)+'"]');if(mk&&!akt)akt=mk});   // 4.1: → weiter geht nach dem Neustart ab der letzten Stelle weiter, nicht wieder von vorn
 // 4.1 (S): da weitermachen, wo ich war
 addEventListener('load',()=>{let w=null;try{w=localStorage.getItem('hp-wo')}catch(e){}if(!w||sessionStorage.getItem('spielen'))return;

@@ -3,6 +3,12 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.4.6 (Dezember 2026) – Station kompakt und ziehbar
+- Station neu geordnet: Auswahl (de ▾) und Regel oben, darunter ▶ neu · ▶ Wort · ✎, dann das Feld, der Player,
+  Meldungen und die feste Leiste – ✎ steht nicht mehr unter dem Feld. Passt mit offenem IPA-Feld ohne Scrollen.
+- Station mit der Ecke unten rechts grösser oder kleiner ziehen. Auswahl schmal (de · fr · en · es-MX · it · IPA · ✎ eigene).
+- IPA: «Laute tauschen» einklappbar (bleibt, wie zuletzt gewählt); lange Hilfetexte im Feld weg.
+
 ## 4.4.5 (Dezember 2026) – Station: Aussprache als Auswahl oben, Umlaute in IPA
 - Oben in der Station: «Aussprache: [de (normal) ▾]» – zeigt, was gilt, und wechselt sofort (de · fr · en · es-MX · it ·
   IPA · ✎ eigene). Die Knopfreihe unten fällt weg (bei Ausdrücken aus mehreren Wörtern bleibt sie).
