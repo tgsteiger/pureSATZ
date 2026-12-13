@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.5.18
+# pureSATZ Hilfe · pureSATZ · Motor 4.5.19
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1251,9 +1251,15 @@ Aus dem Buch ein Hörbuch machen: eine MP3 pro Kapitel, vorgelesen von einer KI-
 
 ## Hörbuch: Einrichten (einmalig)
 
-- portal.azure.com → Konto anlegen → «Speech-Dienst» (Speech service) erstellen: Tarif F0, Region z. B. `switzerlandnorth`. Unter «Schlüssel und Endpunkt» Schlüssel 1 kopieren.
+- Azure-Schlüssel holen (einmal, gratis):
+
+- portal.azure.com → mit einem Microsoft-Konto anmelden (oder eines anlegen).
+- Oben suchen: «Speech» → Speech-Dienst (Speech service) → Erstellen.
+- Ressourcengruppe: neu, z. B. `hoerbuch` · Region: z. B. Switzerland North · Name: frei · Tarif: Free F0 → «Überprüfen und erstellen» → «Erstellen».
+- In der neuen Ressource links «Schlüssel und Endpunkt»: Schlüssel 1 kopieren (84 Zeichen, ältere 32) und die Region merken (steht dort unter «Speicherort/Region», z. B. `switzerlandnorth`).
+
 - ffmpeg und mpv: Linux `sudo apt install ffmpeg mpv` · Mac `brew install ffmpeg mpv` oder mit MacPorts `sudo port install ffmpeg mpv` (Intel-Mac: MacPorts, Homebrew baut dort nichts mehr) · Windows `winget install Gyan.FFmpeg` (mpv freiwillig: `winget install shinchiro.mpv`), danach Terminal neu öffnen.
-- Im Menü `hb` → `az`: Schlüssel einfügen (Rechtsklick → Einfügen, es erscheint nichts), Region bestätigen. Er kommt nur in `~/.config/pureSATZ/azure.conf` (auf jedem Computer einmal) – nie in eine Datei im Buch und nie zu GitHub. Ein alter Schlüssel in `~/.bashrc` (bis 3.8) gilt weiter, bis du einen neuen eingibst.
+- Im Menü `hb` → `az`: Schlüssel einmal einfügen (Rechtsklick → Einfügen – es erscheint absichtlich nichts, also nicht ein zweites Mal einfügen), ↵, dann die Region genau wie im Portal (`switzerlandnorth` = ↵). pureSATZ fragt Azure gleich: «✓ Azure nimmt den Schlüssel an» oder «✗ Azure lehnt ab» (dann nochmals `hb` → `az`). Er kommt nur in `~/.config/pureSATZ/azure.conf` (auf jedem Computer einmal) – nie in eine Datei im Buch und nie zu GitHub. Ein alter Schlüssel in `~/.bashrc` (bis 3.8) gilt weiter, bis du einen neuen eingibst.
 - `hb` → `c` prüft alles und installiert das Azure-Paket.
 - Für den Verkauf (später): eine zweite Speech-Ressource mit Tarif S0 anlegen, deren Schlüssel mit `hb` → `az` → `2` eingeben. Umschalten mit `hb` → `fs` (siehe «Azure gratis oder bezahlt»).
 

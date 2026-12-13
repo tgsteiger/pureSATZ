@@ -1297,11 +1297,18 @@ Windows (ab 3.9).
 
 ## Hörbuch: Einrichten (einmalig)
 
-1. portal.azure.com → Konto anlegen → «Speech-Dienst» (Speech service) erstellen: Tarif **F0**, Region z. B.
-   `switzerlandnorth`. Unter «Schlüssel und Endpunkt» **Schlüssel 1** kopieren.
+1. **Azure-Schlüssel holen** (einmal, gratis):
+   - portal.azure.com → mit einem Microsoft-Konto anmelden (oder eines anlegen).
+   - Oben suchen: «Speech» → **Speech-Dienst** (Speech service) → **Erstellen**.
+   - Ressourcengruppe: neu, z. B. `hoerbuch` · Region: z. B. **Switzerland North** · Name: frei · Tarif: **Free F0**
+     → «Überprüfen und erstellen» → «Erstellen».
+   - In der neuen Ressource links **«Schlüssel und Endpunkt»**: **Schlüssel 1** kopieren (84 Zeichen, ältere 32) und
+     die Region merken (steht dort unter «Speicherort/Region», z. B. `switzerlandnorth`).
 2. ffmpeg und mpv: Linux `sudo apt install ffmpeg mpv` · Mac `brew install ffmpeg mpv` oder mit MacPorts `sudo port install ffmpeg mpv` (Intel-Mac: MacPorts, Homebrew baut dort nichts mehr) ·
    Windows `winget install Gyan.FFmpeg` (mpv freiwillig: `winget install shinchiro.mpv`), danach Terminal neu öffnen.
-3. Im Menü `hb` → `az`: Schlüssel einfügen (Rechtsklick → Einfügen, es erscheint nichts), Region bestätigen.
+3. Im Menü `hb` → `az`: Schlüssel **einmal** einfügen (Rechtsklick → Einfügen – es erscheint absichtlich nichts, also
+   nicht ein zweites Mal einfügen), ↵, dann die Region genau wie im Portal (`switzerlandnorth` = ↵). pureSATZ fragt
+   Azure gleich: «✓ Azure nimmt den Schlüssel an» oder «✗ Azure lehnt ab» (dann nochmals `hb` → `az`).
    Er kommt nur in `~/.config/pureSATZ/azure.conf` (auf jedem Computer einmal) – nie in eine Datei im Buch und nie
    zu GitHub. Ein alter Schlüssel in `~/.bashrc` (bis 3.8) gilt weiter, bis du einen neuen eingibst.
 4. `hb` → `c` prüft alles und installiert das Azure-Paket.
