@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.5.7
+# pureSATZ Hilfe · pureSATZ · Motor 4.5.8
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -116,7 +116,29 @@ Erfolg: Druckdateien, E-Book und Lese-PDF deines Buchs. Weiter: Hilfe «Bauen un
 sh build.sh final
 ```
 
-## 4. Wenn etwas klemmt
+## 4. Dein Hörbuch bauen
+
+Aus demselben Buch ein Hörbuch: eine MP3 pro Kapitel, gelesen von einer KI-Stimme von Microsoft Azure. Einmal einrichten: Azure-Schlüssel eintragen (`hb` → `m` → `az`, `1` = F0 gratis zum Testen, `2` = S0 bezahlt für den Verkauf) und `hb` → `m` → `c` prüft, was fehlt (ffmpeg, Azure-Paket, espeak-ng für IPA-Vorschläge).
+
+Im Buchordner das Menü starten (`Terminal hier`, dann `sh menu.sh`) und `hb` wählen. Das Menü zeigt den Weg 1–6: ✓ erledigt · ▶ hier weiter · ○ später – Enter nimmt immer den empfohlenen Schritt.
+
+Schritt | Was du tust | Was passiert
+1 Texte aus dem Buch | Enter | holt die Kapitel als Hörtexte (nur Geändertes) – nach jeder Buch-Änderung wieder
+2 vertonen + prüfen | Enter, Tempo bestätigen | Azure spricht die Kapitel (F0 gratis), die Längenprüfung findet abgeschnittene Kapitel
+3 Vorhören | im Browser zuhören | das Buch läuft durch (bis 2×). Klingt etwas falsch: Klick aufs Wort → Aussprache · Betonung · Pause · Fremdsprache, dann `1` schlecht / `2` sehr schlecht. Nichts drücken = gut
+4 Hörprüfung | im Browser korrigieren | mit → weiter durch deine Stellen: ▶ Wort / ▶ Satz anhören, Sprache wählen, mit ✎ eigene Schreibweise (mit Pausen) oder IPA (mit Laut-Hilfe), mit ‹ › Fassungen vergleichen, ✓ gut, fertig. Speichert selbst – ⏹ beenden oder bei 100 % 🎉 Juhui
+5 Schlusslauf | Enter | vertont alle Korrekturen auf einmal neu. Ist nichts mehr offen, geht es direkt zu 6
+6 Verkauf (S0, bezahlt) | Enter, Kosten bestätigen | `sv` = alles automatisch für den Verkauf: Endfassung mit S0 vertonen → Pakete Standard + HiFi → Hörprobe (MP3 + M4B) → Shop-Bilder → hochladen. Bricht er ab, macht nochmals `6` dort weiter
+
+`m` zeigt alle Einzelschritte, nach denselben Schritten 1–6 geordnet – z. B. nur das Paket (`pa`) oder nur die Hörprobe (`pr`). Mehr: Das Menü hb · Die Station · Aussprache verfeinern · Weitergeben.
+
+Erfolg: In `audio/verkauf/` liegen das Hörbuch als ZIP (Standard und HiFi, mit M4B) und die Hörprobe.
+
+```
+sh menu.sh            # dann hb – Enter folgt dem Weg 1–6
+```
+
+## 5. Wenn etwas klemmt
 
 Meldung | Was tun
 Windows: Ordner `pureSATZ-main` steckt in einem zweiten `pureSATZ-main` | Im inneren Ordner `START-Windows.bat` doppelklicken – er kopiert pureSATZ an den richtigen Ort (`Buchprojekte`) und benennt ihn richtig.
@@ -136,7 +158,7 @@ Abstand oder neue Seite wirkt nicht | Steht der Befehl innerhalb eines `@DECORAT
 Farben am Bildschirm unsicher | Am Probedruck auf Papier beurteilen, nicht am Bildschirm.
 Etwas anderes | Die Meldung kopieren und in die Suche oben eingeben (im Menü: `hf wort`), oder einer KI zeigen (mit `hilfe-ki.md`).
 
-## 5. Fahrplan: vom Manuskript zum fertigen Buch
+## 6. Fahrplan: vom Manuskript zum fertigen Buch
 
 Zum Abhaken – der Browser merkt sich die Häkchen. «drucken» oben rechts druckt nur diesen Fahrplan. Mit einem Zieldatum (freiwillig, z. B. Erscheinen oder Vernissage) zeigt jede Kachel, bis wann der Schritt spätestens fertig sein sollte. Dauer und Wochen stehen in `pureSATZ/START.md`, z. B. `{⏱ 3–6 Wochen · fertig −8}` = 8 Wochen vor dem Ziel; die Zahlen sind grobe Erfahrungswerte und lassen sich anpassen. Zwei Probedrucke sind eingeplant: Der zweite kommt ca. 10 Tage nach Erhalt des ersten, mit allen Korrekturen.
 
@@ -1239,7 +1261,7 @@ Beim ersten `hb` entsteht der Ordner `audio/` mit `audio.conf`, `aussprache-olli
 
 ## Hörbuch: Das Menü hb
 
-Das Menü zeigt den Weg 1–6 mit Stand (✓ erledigt · ▶ hier weiter · ○ später), ↵ nimmt den empfohlenen Schritt. `m` zeigt alle Einzelschritte, nach denselben Schritten geordnet (ab 4.5.7):
+Das Menü zeigt den Weg 1–6 mit Stand (✓ erledigt · ▶ hier weiter · ○ später), ↵ nimmt den empfohlenen Schritt. Schritt für Schritt erklärt: «Dein Hörbuch bauen» unter Erste Schritte. `m` zeigt alle Einzelschritte, nach denselben Schritten geordnet (ab 4.5.7):
 
 ```
  Leben123 · pureSATZ 4.5.7 › Hörbuch  Ollie · -8% · 192 kbit · Buch · F0
@@ -1270,7 +1292,7 @@ Kürzel | alt | Was passiert
 `hu` | `u`, `4` | Hörprüfung (Seite im Browser): deine Stellen aus dem Vorhören mit → weiter durchgehen und korrigieren – siehe «Hörbuch: Die Station»
 `hw` | `w` | Wörter unter `## KLINGEN FALSCH` vorlesen: Original, kurze Pause, Aussprache – spielt gleich ab
 `vp` | `g`, `2`, `5` | Schlusslauf – vertont alles Geänderte und prüft die Länge. Ist in der Hörprüfung nichts mehr offen, kommt gleich der Hinweis «→ 6 Verkauf» (ab 4.5.6), sonst «Hörprüfung öffnen (3 offen)?»
-`sv` | `d`, `6` | S0-Verkauf, alles automatisch: siehe «Hörbuch: Weitergeben»
+`sv` | `d`, `6` | S0-Verkauf, alles automatisch = Schritt 6: prüft F0 → S0 mit Kosten-Frage → Endfassung vertonen → Pakete Standard + HiFi → Hörprobe → Shop-Bilder → hochladen. Nochmals `sv` macht nach einem Abbruch weiter (siehe Weitergeben)
 `pa` | `f` | Paket zum Weitergeben → `audio/verkauf/` (siehe «Hörbuch: Weitergeben»)
 `pr` | `r` | Hörprobe → `audio/verkauf/hoerprobe.mp3`, spielt gleich ab. `v` = Vergleich: dieselbe Stelle als 96, 128 und 192 kbit
 `pl` | `l` | Hörprobe = genau die Leseprobe, aus den fertigen MP3 (MP3 + M4B)
@@ -1517,7 +1539,7 @@ MP3, Texte und ZIPs kommen nicht zu GitHub.
 
 Verkauf in einem Rutsch (3.9.14): `hb` → `sv` (`sh hb.sh verkauf`). Startet nur, wenn F0 fertig ist (alles vertont und abgehört, Hörprüfung leer, Leseprobe und S0-Schlüssel da), dann: S0 mit Kosten-Frage → vertonen und abhören gleichzeitig (neue Stellen = Halt) → Hörbuch Standard + HiFi → Hörprobe MP3 + M4B + ZIP → Shop-Bilder → hochladen nach Frage. Bricht er ab, macht nochmals `d` dort weiter. Der Rechner schläft nicht ein; die Dauer jedes Schritts steht in `audio/verkauf/monsterjob.log`. Hochladen: in `audio.conf` je ein Befehl, `{datei}` = Pfad, z. B. `HOCHLADEN_STANDARD="sh ../../../dersinn-web/dl-server/dl-hochladen.sh dls hoerbuch {datei}"` (auch `_HIFI`, `_HOERPROBE`).
 
-Für den eigenen Shop, als Geschenk oder zum Download. Zuerst Texte aktuell (`t`) und alles vertont (`v`) – oder gleich alles mit `hb` → `va`. Die Original-MP3s bleiben unverändert. Fehlt zu einem Text die MP3, bricht `paket` ab («zuerst vertonen»); MP3s ohne Text (alte Kapitel) kommen nicht ins Paket.
+Für den eigenen Shop, als Geschenk oder zum Download. Zuerst Texte aktuell (`t`) und alles vertont (`v`) – oder den Weg 1–6 im Menü `hb` (siehe «Dein Hörbuch bauen» unter Erste Schritte). Die Original-MP3s bleiben unverändert. Fehlt zu einem Text die MP3, bricht `paket` ab («zuerst vertonen»); MP3s ohne Text (alte Kapitel) kommen nicht ins Paket.
 
 ```
 sh hb.sh paket               # → audio/verkauf/<Buch>-Hoerbuch_<Zeit>.zip

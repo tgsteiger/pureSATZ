@@ -944,7 +944,7 @@ def hoerbuch_schritt(H, audio, hb):
         lauf(hb + ["fremd", "server", "vor"])
     elif k == "u":
         print(" Hörprüfung im Browser: Klick auf ein Wort = Satz hören + korrigieren · ⏯ / Leertaste = Pause.")
-        print(" 💾 speichert in die Wortliste (anhören mit s) · in den Ton: Schlusslauf 5. Fertig: Tab schliessen.")
+        print(" Speichert selbst · in den Ton: Schlusslauf 5. Fertig: ⏹ beenden (oder bei 100 % 🎉 Juhui).")
         if hoerpruefung():
             while g_lauf(""):
                 pass

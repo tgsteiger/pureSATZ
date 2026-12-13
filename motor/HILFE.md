@@ -1312,7 +1312,7 @@ Danach zum Ausprobieren: `hb` → `hp` (Probe) und `hb` → `hw` (Wörter).
 ## Hörbuch: Das Menü hb
 
 Das Menü zeigt den **Weg 1–6** mit Stand (✓ erledigt · ▶ hier weiter · ○ später), ↵ nimmt den empfohlenen Schritt.
-`m` zeigt alle Einzelschritte, nach denselben Schritten geordnet (ab 4.5.7):
+Schritt für Schritt erklärt: «Dein Hörbuch bauen» unter Erste Schritte. `m` zeigt alle Einzelschritte, nach denselben Schritten geordnet (ab 4.5.7):
 
 ```
  Leben123 · pureSATZ 4.5.7 › Hörbuch  Ollie · -8% · 192 kbit · Buch · F0
@@ -1344,7 +1344,7 @@ Das Menü zeigt den **Weg 1–6** mit Stand (✓ erledigt · ▶ hier weiter · 
 | `hu` | `u`, `4` | **Hörprüfung** (Seite im Browser): deine Stellen aus dem Vorhören mit → weiter durchgehen und korrigieren – siehe «Hörbuch: Die Station» |
 | `hw` | `w` | Wörter unter `## KLINGEN FALSCH` vorlesen: Original, kurze Pause, Aussprache – spielt gleich ab |
 | `vp` | `g`, `2`, `5` | **Schlusslauf** – vertont alles Geänderte und prüft die Länge. Ist in der Hörprüfung nichts mehr offen, kommt gleich der Hinweis «→ 6 Verkauf» (ab 4.5.6), sonst «Hörprüfung öffnen (3 offen)?» |
-| `sv` | `d`, `6` | **S0-Verkauf, alles automatisch**: siehe «Hörbuch: Weitergeben» |
+| `sv` | `d`, `6` | **S0-Verkauf, alles automatisch** = Schritt 6: prüft F0 → S0 mit Kosten-Frage → Endfassung vertonen → Pakete Standard + HiFi → Hörprobe → Shop-Bilder → hochladen. Nochmals `sv` macht nach einem Abbruch weiter (siehe [Weitergeben](#Hörbuch-Weitergeben)) |
 | `pa` | `f` | Paket zum Weitergeben → `audio/verkauf/` (siehe «Hörbuch: Weitergeben») |
 | `pr` | `r` | Hörprobe → `audio/verkauf/hoerprobe.mp3`, spielt gleich ab. `v` = Vergleich: dieselbe Stelle als 96, 128 und 192 kbit |
 | `pl` | `l` | Hörprobe = genau die Leseprobe, aus den fertigen MP3 (MP3 + M4B) |
@@ -1685,7 +1685,7 @@ Schritts steht in `audio/verkauf/monsterjob.log`. Hochladen: in `audio.conf` je 
 `HOCHLADEN_STANDARD="sh ../../../dersinn-web/dl-server/dl-hochladen.sh dls hoerbuch {datei}"` (auch `_HIFI`, `_HOERPROBE`).
 
 Für den eigenen Shop, als Geschenk oder zum Download. Zuerst Texte aktuell (`t`) und alles vertont (`v`) –
-oder gleich alles mit `hb` → `va`. Die Original-MP3s bleiben unverändert. Fehlt zu einem Text die MP3, bricht
+oder den Weg 1–6 im Menü `hb` (siehe «Dein Hörbuch bauen» unter Erste Schritte). Die Original-MP3s bleiben unverändert. Fehlt zu einem Text die MP3, bricht
 `paket` ab («zuerst vertonen»); MP3s ohne Text (alte Kapitel) kommen nicht ins Paket.
 
 ```

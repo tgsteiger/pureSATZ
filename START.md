@@ -132,7 +132,35 @@ macht gleich weiter (wenn nötig in einem neuen Fenster). Details: Punkt 1, «Vo
 sh build.sh final
 ```
 
-## 4. Wenn etwas klemmt
+## 4. Dein Hörbuch bauen
+
+Aus demselben Buch ein Hörbuch: eine MP3 pro Kapitel, gelesen von einer KI-Stimme von Microsoft Azure.
+**Einmal einrichten:** Azure-Schlüssel eintragen (`hb` → `m` → `az`, `1` = F0 gratis zum Testen, `2` = S0 bezahlt für
+den Verkauf) und `hb` → `m` → `c` prüft, was fehlt (ffmpeg, Azure-Paket, espeak-ng für IPA-Vorschläge).
+
+Im Buchordner das Menü starten (`Terminal hier`, dann `sh menu.sh`) und `hb` wählen. Das Menü zeigt den **Weg 1–6**:
+✓ erledigt · ▶ hier weiter · ○ später – **Enter nimmt immer den empfohlenen Schritt.**
+
+| Schritt | Was du tust | Was passiert |
+|---|---|---|
+| **1 Texte aus dem Buch** | Enter | holt die Kapitel als Hörtexte (nur Geändertes) – nach jeder Buch-Änderung wieder |
+| **2 vertonen + prüfen** | Enter, Tempo bestätigen | Azure spricht die Kapitel (F0 gratis), die Längenprüfung findet abgeschnittene Kapitel |
+| **3 Vorhören** | im Browser zuhören | das Buch läuft durch (bis 2×). Klingt etwas falsch: Klick aufs Wort → Aussprache · Betonung · Pause · Fremdsprache, dann `1` schlecht / `2` sehr schlecht. Nichts drücken = gut |
+| **4 Hörprüfung** | im Browser korrigieren | mit **→ weiter** durch deine Stellen: ▶ Wort / ▶ Satz anhören, Sprache wählen, mit ✎ eigene Schreibweise (mit Pausen) oder IPA (mit Laut-Hilfe), mit ‹ › Fassungen vergleichen, **✓ gut, fertig**. Speichert selbst – **⏹ beenden** oder bei 100 % **🎉 Juhui** |
+| **5 Schlusslauf** | Enter | vertont alle Korrekturen auf einmal neu. Ist nichts mehr offen, geht es direkt zu 6 |
+| **6 Verkauf (S0, bezahlt)** | Enter, Kosten bestätigen | `sv` = **alles automatisch für den Verkauf**: Endfassung mit S0 vertonen → Pakete Standard + HiFi → Hörprobe (MP3 + M4B) → Shop-Bilder → hochladen. Bricht er ab, macht nochmals `6` dort weiter |
+
+`m` zeigt alle Einzelschritte, nach denselben Schritten 1–6 geordnet – z. B. nur das Paket (`pa`) oder nur die
+Hörprobe (`pr`). Mehr: [Das Menü hb](#Hörbuch-Das-Menü-hb) · [Die Station](#Hörbuch-Die-Station) ·
+[Aussprache verfeinern](#Hörbuch-Aussprache-verfeinern) · [Weitergeben](#Hörbuch-Weitergeben).
+
+**Erfolg:** In `audio/verkauf/` liegen das Hörbuch als ZIP (Standard und HiFi, mit M4B) und die Hörprobe.
+
+```sh
+sh menu.sh            # dann hb – Enter folgt dem Weg 1–6
+```
+
+## 5. Wenn etwas klemmt
 
 | Meldung | Was tun |
 |---|---|
@@ -153,7 +181,7 @@ sh build.sh final
 | Farben am Bildschirm unsicher | Am Probedruck auf Papier beurteilen, nicht am Bildschirm. |
 | Etwas anderes | Die Meldung kopieren und in die Suche oben eingeben (im Menü: `hf wort`), oder einer KI zeigen (mit `hilfe-ki.md`). |
 
-## 5. Fahrplan: vom Manuskript zum fertigen Buch
+## 6. Fahrplan: vom Manuskript zum fertigen Buch
 
 ::: nur-webhilfe
 Zum Abhaken – der Browser merkt sich die Häkchen. «drucken» oben rechts druckt nur diesen Fahrplan.

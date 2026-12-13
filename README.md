@@ -96,7 +96,7 @@ Details: `hilfe.html`, Abschnitte «Tabellen» und «Bauen».
 Jedes Buch hat eine `hilfe.html` (Doppelklick): alle Anleitungen, Befehle, Blöcke und die Variablen des Buchs auf
 einer Seite, mit Suche und Schalter Linux/Mac ↔ Windows. `sh build.sh hilfe` erzeugt und öffnet sie. Eigene
 Notizen in `meine-hilfe.md` stehen gleich danach («Meine Hilfe»). Diese Hilfe für den Ordner pureSATZ: `python3 motor/hilfe.py`.
-«Erste Schritte» zeigt den Anfang (erstes PDF, Computer einrichten, Buch bauen, wenn etwas klemmt, Fahrplan),
+«Erste Schritte» zeigt den Anfang (erstes PDF, Computer einrichten, Buch bauen, Hörbuch bauen, wenn etwas klemmt, Fahrplan),
 darunter die Hilfe in Gruppen: Schreiben · Gestalten · Bauen und Drucken · E-Book · Hörbuch · Werkzeuge · Nachschlagen.
 
 **Welche Datei wofür?** Nach jedem Bau steht im Ausgabeordner zuoberst `00-UEBERSICHT.txt`: was zur Druckerei geht,
