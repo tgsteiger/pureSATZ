@@ -336,17 +336,35 @@ def zurueckholen_menue():
         return
 
 
+HILFE_ANKER = {"Druck …": "Plattform-Dateien", "Stichworte …": "Stichwortverzeichnis", "Tabellen …": "Tabellen",   # 4.5.7 (H1)
+               "Geschichten …": "Geschichten-sammeln", "check / gegenlesen …": "Personen-im-Buch-Gegenlesen",
+               "MD öffnen …": "Die-Buchdateien-und-Ordner", "Ordner …": "Die-Buchdateien-und-Ordner",
+               "PDF …": "Was-im-Ausgabeordner-liegt", "neu …": "Ein-neues-Buch-anlegen", "öffnen …": "Hörbuch-Aussprache-verfeinern"}
+
+
+def hilfe_zeigen(anker=""):
+    """4.5.7 (H1): hilfe.html beim passenden Abschnitt öffnen (Anker oder Suchwort – findet die Seite nichts, sucht sie)."""
+    hilfe = os.path.join(BASE, "hilfe.html")
+    if not os.path.exists(hilfe):
+        bauen("hilfe")
+    import webbrowser
+    webbrowser.open("file://" + hilfe + ("#" + anker if anker else ""))
+
+
 def untermenue(titel, eintraege, zusatz=""):
     """eintraege: {Taste: (Text, Pfad oder None)} – gibt die gewählte Taste zurück, None = zurück.
     zusatz: z. B. "tp" – dann geht auch Taste + t / p (bt, ap …) und eine Hinweiszeile steht darunter."""
     print(f"\n {FETT(titel)}")
-    raster([(k, t) for k, (t, _) in eintraege.items()] + [("↵", "zurück")])
+    raster([(k, t) for k, (t, _) in eintraege.items()] + ([("h", "hilfe")] if "h" not in eintraege else []) + [("↵", "zurück")])
     if zusatz:
         print("  " + GRAU("dazu: + t = Terminal dort (bt, at …) · + p = Pfad kopieren (bp, ap …)"))
     e = frage(" Wahl: ").lower()
     if zusatz and len(e) == 2 and e[0] in eintraege and e[1] in zusatz:
         return e
     if e in ("q", "z") and e not in eintraege:         # q = zurück (Standard), z geht still weiter
+        return None
+    if e == "h" and "h" not in eintraege:              # 4.5.7 (H1): Hilfe genau zu diesem Untermenü
+        hilfe_zeigen(HILFE_ANKER.get(titel, titel.rstrip(" …")))
         return None
     e = "ü" if e == "u" and "ü" in eintraege and "u" not in eintraege else e      # ohne ü-Taste
     return e if e in eintraege else None
@@ -993,11 +1011,7 @@ def hoerbuch_schritt(H, audio, hb):
     elif k == "o":
         oeffnen(audio)
     elif k == "h":
-        hilfe = os.path.join(BASE, "hilfe.html")
-        if not os.path.exists(hilfe):
-            bauen("hilfe")
-        import webbrowser
-        webbrowser.open("file://" + hilfe + "#Hörbuch-Was-es-braucht")
+        hilfe_zeigen("Dein-Hörbuch-bauen")                 # 4.5.7 (H1)
     else:
         print(" " + ROT(f"✗ Unbekannt: {k}") + GRAU(" – h = Hilfe"))
     if gelaufen:                                      # Meldungen stehen lassen

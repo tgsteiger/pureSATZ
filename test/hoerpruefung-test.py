@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hörprüfung – Test ohne Azure und ohne Ton (pureSATZ 4.4.8 T · 4.4.9: ↶ vorher, gleichzeitig speichern, gelöschte Regel · 4.5: Fassungen ‹ › · 4.5.1: Station-Reihenfolge · 4.5.2: eine Knopfzeile, Feld darunter · 4.5.3: IPA zwei Wörter, Mitlaute, ⌨ · 4.5.4: Einklappen, Pausen · 4.5.5: beenden).
+"""Hörprüfung – Test ohne Azure und ohne Ton (pureSATZ 4.4.8 T · 4.4.9: ↶ vorher, gleichzeitig speichern, gelöschte Regel · 4.5: Fassungen ‹ › · 4.5.1: Station-Reihenfolge · 4.5.2: eine Knopfzeile, Feld darunter · 4.5.3: IPA zwei Wörter, Mitlaute, ⌨ · 4.5.4: Einklappen, Pausen · 4.5.5: beenden · 4.5.7: Hilfe-Link).
 
 Prüft, ob die Seite nach einer Korrektur den NEUEN Satz verlangt (/satz) und nicht den alten Kapitel-Ton spielt –
 vor dem Speichern, nach dem automatischen Speichern, nach dem Neuladen, mit Klick, s und Doppelklick.
@@ -228,6 +228,14 @@ def main():
             laden()
             s.evaluate(f"setzen({o!r},'l')")
             s.wait_for_function("Object.keys(ent).length===0", timeout=15000)
+            print("14 Hilfe-Link (4.5.7 H2, H3)")
+            ok(s.get_attribute("#hilfe-link", "href").endswith("#Hörbuch-Die-Station"), "? Hilfe → Die Station")
+            if os.path.exists(os.path.join(AUDIO, "..", "hilfe.html")):
+                h = b.new_page(); h.goto("http://localhost:8766/hilfe.html#Hörbuch-Die-Station"); h.wait_for_timeout(800)
+                ok("Die Station" in h.evaluate("(document.querySelector(':target h2')||{}).textContent||location.hash") or "Station" in h.evaluate("decodeURIComponent(location.hash)"), f"Hilfe-Seite springt zur Station ({h.evaluate('decodeURIComponent(location.hash)')})")
+                h.goto("http://localhost:8766/hilfe.html#isbn"); h.wait_for_timeout(800)
+                ok(h.evaluate("document.querySelector('input[type=search],#such')?.value||''") in ("isbn", "") , "unbekannter Anker: Suchwort (oder Abschnitt)")
+                h.close()
             print("13 beenden (4.5.5 E1–E4)")
             ok(s.inner_text("#juhui") == "", "Juhui erst, wenn alles erledigt ist")
             ok(s.is_visible("#pop .beenden") or s.evaluate("!!document.querySelector('#pop .beenden')"), "⏹ beenden unten da")

@@ -7,6 +7,10 @@ Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.
 - `hb` → `m`: Einzelschritte nach 1 Texte · 2 vertonen · 3 Vorhören · 4 Hörprüfung · 5 Schlusslauf · 6 Verkauf geordnet,
   Einstellungen kompakt darunter. Nicht mehr gezeigt (Tasten gehen weiter): hk abhören (Whisper), va alles in einem.
 - Hilfe: «Hörbuch: Das Menü hb» neu, neuer Abschnitt «Hörbuch: Die Station» (Hörprüfung). README und Webseite nachgeführt.
+- Erste Schritte: neuer Punkt «4. Dein Hörbuch bauen» (Weg 1–6 mit Tabelle, sv erklärt); «Wenn etwas klemmt» und «Fahrplan» = 5 und 6.
+- Hilfe dort, wo du bist: h in den Untermenüs (Druck, Stichworte, Tabellen, Geschichten, check, Ordner …) springt zum passenden
+  Abschnitt, hb → h zu «Dein Hörbuch bauen»; «? Hilfe» in Hörprüfung und Vorhören; unbekannter Anker = Suchwort.
+- Hilfe «Wie pureSATZ entstanden ist» (Nachschlagen): Beginn Oktober 2026, rund 360 Versionen, geschätzter Aufwand.
 
 ## 4.5.6 (Dezember 2026) – Nach dem Schlusslauf weiter zu 6
 - Schlusslauf (5): Ist in der Hörprüfung nichts mehr offen, kommt keine Frage «Hörprüfung öffnen?» mehr, sondern

@@ -675,7 +675,7 @@ if(i)zl.append(' · ');zl.append(sp)}})}}
 addEventListener('hashchange',()=>zuletzt(location.hash.slice(1)));
 {{const z=decodeURIComponent(location.hash.slice(1)),k=t=>norm2(t).replace(/[^a-z0-9]+/g,'');   // hilfe.html#Gestalten von aussen
 if(z&&!document.getElementById(z)){{const s=secs.find(x=>k(x.querySelector('h2').textContent).includes(k(z)));
-if(s){{history.replaceState(null,'','#'+s.id);s.scrollIntoView()}}}}}}
+if(s){{history.replaceState(null,'','#'+s.id);s.scrollIntoView()}}else if(!z.startsWith('suche=')){{such.value=z.replace(/[-_]+/g,' ');such.dispatchEvent(new Event('input'))}}}}}}   // 4.5.7 (H3): kein Abschnitt → Suchwort
 zuletzt(location.hash.slice(1));
 if(location.hash.startsWith('#suche=')){{const q=new URLSearchParams(location.hash.slice(1));   // von «hf» im Menü oder sh build.sh hilfe wort
 such.value=q.get('suche')||'';such.dispatchEvent(new Event('input'));const ab=q.get('abschnitt'),z=ab&&secs.find(x=>titel(x)===ab);

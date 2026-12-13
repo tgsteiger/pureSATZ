@@ -1973,3 +1973,20 @@ Seite beim Bau, meldet der Motor das – dann nochmals bauen.
 | Stand | festgehaltener Zwischenstand – zeigt später, was sich geändert hat |
 | Variable | `{name}: wert` in der Variablen-Datei; im Buch erscheint der Wert an der Stelle `{name}` |
 | Logo | Zeichen des Buchs (`{logo}`), z. B. der Lotus; mit `@LOGO-…` und in den Linien von `@DECORATE` |
+
+## Wie pureSATZ entstanden ist
+
+pureSATZ ist aus dem Satz des Buchs «Leben 1.0, 2.0, 3.0» gewachsen – zuerst ein paar Python-Skripte (`build.py`),
+dann der «Motor Leeres Buch», ab 2.9.5 pureSATZ. Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994.
+Gebaut mit KI-Unterstützung (Claude), Zeile für Zeile geprüft, getestet und am eigenen Buch erprobt.
+
+| | |
+|---|---|
+| Beginn | Mitte Oktober 2026 – erste Skripte für Druck-PDF, E-Book und Booklet |
+| Erste Version im Git | 21.10.2026 (2.16.0) |
+| Stand dieser Zeilen | 13.12.2026 (4.5.7) – rund 360 Versionen in 8 Wochen |
+| Aufwand (geschätzt) | 43 Tage mit Arbeit an pureSATZ und am Buch, rund 90 Sitzungen. Belegt durch die Zeitstempel: mindestens 180 Stunden; mit der Woche vor dem Git, Testen, Probedrucken, Vorhören und Hörprüfung realistisch **250–300 Stunden** – etwa 6 bis 7 volle Arbeitswochen in zwei Monaten |
+| Die grossen Schritte | Oktober: Druck, E-Book, Booklet, Probedrucke · November: Menü, Hilfe, mehrere Computer, pureSATZ 3.0 (einheitliche Befehle), Hörbuch mit Azure · Dezember: Vorhören, Hörprüfung im Browser, Verkauf |
+
+Es geht weiter – aber der grosse Teil steht.
+

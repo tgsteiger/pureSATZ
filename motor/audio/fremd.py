@@ -756,6 +756,10 @@ def server(vor=False):
             if pfad == "/":
                 zustand["seite"] = time.time()
                 return self.senden(bauen(server=True, vor="vor" in self.path.partition("?")[2]))
+            if (pfad == "/hilfe.html" or re.fullmatch(r"/fonts/[\w.-]+\.(ttf|otf|woff2?)", pfad)) and ".." not in pfad:   # 4.5.7 (H2): Hilfe aus dem Buchordner
+                p = os.path.join(DATEN, "..", pfad[1:])
+                if os.path.isfile(p):
+                    return self.senden(open(p, "rb").read(), "text/html; charset=utf-8" if pfad.endswith(".html") else "font/" + pfad.rsplit(".", 1)[1])
             if re.fullmatch(r"/mp3-[^/]+/[^/]+\.mp3", pfad) and ".." not in pfad:   # MP3 fürs Mithören, mit Spulen
                 p = os.path.join(DATEN, pfad[1:])
                 if os.path.isfile(p):
@@ -982,7 +986,7 @@ body.einfach #pop-ok .einst{display:flex;align-items:center;gap:6px;margin-top:6
 body.einfach #pop-ok .einst button,body.einfach #pop-ok .einst input{font-weight:normal}
 body.einfach #pop-ok:has(.pop-feld) .reihe button[data-a="p"]{background:var(--gold);color:#fff;border-color:var(--gold)} body.einfach #pop-wort .vs-hinweis{flex-basis:100%}
 body.einfach #pop .pop-inhalt>#pop-wort{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
-.feld-tipp{display:none} #juhui{position:absolute;right:16px;top:6px;text-align:right} #juhui small{display:block;font-size:11px;color:#888}   /* 4.5.5 */
+.feld-tipp{display:none} #hilfe-link{font-size:12px;color:#888;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:1px 7px;margin:0 6px} #hilfe-link:hover{color:var(--gold)}   /* 4.5.7 (H2) */ #juhui{position:absolute;right:16px;top:6px;text-align:right} #juhui small{display:block;font-size:11px;color:#888}   /* 4.5.5 */
 #juhui .juhui{background:#2e7d32;color:#fff;border-color:#2e7d32;font-weight:bold;font-size:14px;padding:4px 12px} .ende{max-width:560px;margin:15vh auto;text-align:center;font-size:16px} body.beendet>*:not(.ende){display:none!important}
 body.einfach #pop .beenden{margin-left:auto} body.einfach #pop .beenden~.zurueck{margin-left:4px} #pop .beenden{color:#888} #pop .pause-auf{border:none;background:none;padding:0 2px;font-size:11px;color:var(--gold);cursor:pointer}   /* 4.5.4 */
 .pausen{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:3px} .pausen>small{color:#888;margin-right:2px} .pausen button{font-size:13px;padding:1px 6px} .pausen button i{font-style:normal;font-size:10px;opacity:.65}
@@ -1013,7 +1017,7 @@ body.einfach #pop .pop-unten{flex-wrap:wrap;gap:4px 3px} body.einfach #st-fest{f
 .pop-feld input{font-size:14px;padding:3px 6px;min-width:150px} .pop-feld small{font-size:11px} #pop .pop-feld .feld-sp{font-size:14px;padding:2px 10px;background:#2e7d321f;border-color:#2e7d32;color:#2e7d32;font-weight:bold}
 #weiter-wahl{font:inherit;font-size:12px;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:var(--box);color:var(--fg);cursor:pointer}
 </style></head><body>
-<div id="oben"><span id="juhui"></span><b>Hörprüfung</b> <span id="offen"></span> <span class="filt">·
+<div id="oben"><span id="juhui"></span><b>Hörprüfung</b> <a id="hilfe-link" href="/hilfe.html#Hörbuch-Die-Station" target="_blank" title="Hilfe zu dieser Seite (neuer Tab)">? Hilfe</a> <span id="offen"></span> <span class="filt">·
 <button class="f ab-anders" data-f="anders">anders <span class="z"></span></button><button class="f ab-fehlt" data-f="fehlt">fehlt <span class="z"></span></button><button class="f ab-unsicher" data-f="unsicher">unsicher <span class="z"></span></button><button class="f ab-pause" data-f="pause">Pause <span class="z"></span></button><button class="f ab-fremd" data-f="fremd">fremd <span class="z"></span></button><button class="f" data-f="korr" style="--ab:#2e7d32">✎ korrigiert <span class="z"></span></button>
 · <button class="s b-fr" data-s="fr">fr <span class="z"></span></button><button class="s b-en" data-s="en">en <span class="z"></span></button><button class="s b-es" data-s="es">es <span class="z"></span></button><button class="s b-it" data-s="it">it <span class="z"></span></button>
 · <button onclick="document.getElementById('ab').scrollIntoView({behavior:'smooth'})">↑ Liste</button></span><button onclick="naechste()" title="nächste sichtbare Stelle im Text, spielt ab">↓ nächste Stelle</button><button onclick="kapSprung()" title="zu einem Kapitel springen (Taste k)">☰ Kapitel</button><button onclick="oben(document.getElementById('rg-such'))" title="zur Aussprache-Liste">☰ Wortliste</button>
@@ -1052,7 +1056,7 @@ Legende: {{LEGENDE}} · <span class="w r">schon geregelt</span></small>
 const EINFACH={{EINFACH}}&&!{{VOR}};if(EINFACH){document.body.classList.add('einfach');document.getElementById('tasten').textContent='→ weiter · ↵ gut, fertig · ␣ Pause · s Satz nochmals · e ✎ · , . Fassungen · Klick auf ein Wort = ab hier'}   // 4.4 (A): nur eigene Stellen aus dem Vorhören
 const VOR={{VOR}},VD={{VD}},ALLE_ST={{ALLE_ST}},VART={a:'Aussprache',b:'Betonung',p:'Pause',f:'Fremdsprache'};   // 4.2 (V): Vorhören (Schritt 3) · Daten audio/vorhoeren.json
 const PAUSEN={{PAUSEN}};   // 4.5.4 (P2): AZURE_TRENNPAUSE · AZURE_EXTRAPAUSE
-const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={},MERK=new Set({{MERKEN}});
+const STD='{{STANDARD}}',SERVER={{SERVER}},REGELN={{REGELN}},VORSCHLAG={{VORSCHLAG}},ent={},MERK=new Set({{MERKEN}});if(!SERVER){const hl=document.getElementById('hilfe-link');if(hl)hl.remove()}   // 4.5.7 (H2): ohne Server keine Hilfe-Seite
 function zeile(o,a,p){return a==='d'?'# deutsch: '+o:a==='l'?'# löschen: '+o:a==='p'?o+' = '+p:a==='i'?o+' = {ipa: '+p+'|'+o+'}':o+' = {'+a+': '+o+'}'}   // 3.9.37 (L): i = Lautschrift
 // 4.4.5 (U6): Auswahl «Aussprache: [de ▾]» – zeigt, was gilt (Entscheid, sonst gespeicherte Regel)
 const AUS_N={d:STD,fr:'fr',en:'en','es-MX':'es-MX',it:'it',i:'IPA',p:'✎ eigene'};
@@ -1660,7 +1664,7 @@ function vorSatz(r){const w=(!sp.paused&&woerter[jetztI])||letztesWort;if(!w)ret
  if(r>0)z=b.n;else{z=b.a;if(!sp.paused&&zeitVon(w)-zeitVon(b.a)<1.3*vTempo){const v=ws[ws.indexOf(b.a)-1];if(v)z=satzBereich(v).a}}
  if(z)vorAb(z);else if(r>0)vorWeiterKapitel()}
 let jetztI=-1;
-if(VOR){document.body.classList.add('vor');document.title='Vorhören – Hörbuch';
+if(VOR){document.body.classList.add('vor');document.title='Vorhören – Hörbuch';document.getElementById('hilfe-link').href='/hilfe.html#Hörbuch-Ablauf';
  const o=document.getElementById('oben');o.insertAdjacentHTML('afterbegin','<div id="vbar"><b>Vorhören</b><button id="v-los" title="abspielen / Pause (Leertaste)">▶ / ⏸</button><span id="v-mit"></span>'
   +'<span class="tempo">'+[1,1.25,1.5,1.75,2].map(t=>'<button data-t="'+t+'"'+(t===1?' class="an"':'')+'>'+t+'×</button>').join('')+'</span>'
   +'<button class="v1" onclick="vorMarke(1)" title="Satz, der gerade läuft (oder eben fertig ist): schlecht – Taste 1 · nochmals = weg">1 schlecht</button>'
