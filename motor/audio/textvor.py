@@ -35,6 +35,16 @@ IPA_OK = re.compile("^[a-zæçðøħŋœɐɑɒɓɔɕɖɗɘəɚɛɜɞɟɠɡɢɣɤ
                     "ˈˌːˑ\u0329\u032f\u0303\u0361\u0306‿. ]*$")
 
 
+def azure_hinweis(fehler):
+    """4.5.14 (A1): verständlicher Hinweis zu einer Azure-Fehlermeldung, sonst ""."""
+    f = str(fehler)
+    if "401" in f or "Authentication" in f:
+        return "→ Azure-Schlüssel oder Region stimmt nicht (neuer Computer? Schlüssel ganz kopiert?) – neu eintragen: Menü hb → m → az"
+    if "429" in f or "quota" in f.lower():
+        return "→ Azure-Kontingent aufgebraucht (F0 gratis: 0,5 Mio. Zeichen pro Monat) – auf S0 umschalten: Menü hb → fs"
+    return ""
+
+
 def ipa_sauber(ph):
     """4.4.2: Lautschrift aufräumen wie die Hörprüfung: : → ː · ' → ˈ · , → ˌ · klein · Bindestrich weg."""
     return re.sub(r'<[^>]*>|"|-', '', ph).replace(":", "ː").replace("'", "ˈ").replace(",", "ˌ").lower().strip().replace("ːː", "ː").replace("ä", "ɛ").replace("ö", "ø").replace("ü", "y")

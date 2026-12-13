@@ -53,7 +53,8 @@ Die Schritte unten sind dasselbe von Hand.
 ffmpeg mpv` · Mac `brew install ffmpeg mpv` oder `sudo port install ffmpeg mpv` · Windows `winget install Gyan.FFmpeg`);
 den Schlüssel gibst du im Menü ein (`hb` → `s`) – alles in der Hilfe «Hörbuch: Einrichten». Im Menü `hb`.
 Für die Fremdwörter-Prüfung (`hb` → `u`) zusätzlich die Wörterbücher:
-`sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` (`hb` → `c` prüft sie).
+`sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` (`hb` → `c` prüft sie) ·
+Windows: `hb` → `c` lädt die LibreOffice-Wörterbücher und spylls (kein LibreOffice nötig).
 
 **Ghostscript (freiwillig):** nur nötig, wenn eine Druckerei CMYK verlangt (z. B. tredition, `{farbmodus}: cmyk`
 in der Druckdatei). Die Einrichte-Skripte fragen danach. Von Hand: Linux `sudo apt install ghostscript` ·

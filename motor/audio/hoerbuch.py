@@ -282,8 +282,15 @@ def pruefen():
         import fremd
         fehlt = [n for n, namen in (("de", fremd.DEUTSCH),) + tuple((l, v[0]) for l, v in fremd.SPRACHEN.items())
                  if not fremd.woerterbuch(namen)]
-        if not shutil.which("hunspell") or fehlt:
-            print("Fehlt (nur für Fremdwörter hb → hu): " + ("hunspell" if not shutil.which("hunspell") else
+        if os.name == "nt" and (not fremd.pruefer() or fehlt) and sys.stdin.isatty() and \
+                input("Wörterbücher für Fremdwörter (LibreOffice, ca. 15 MB) und spylls jetzt laden? [J/n]: ").strip().lower() not in ("n", "nein"):
+            if not fremd.pruefer():                         # 4.5.14 (H1/H2): Windows ohne hunspell → spylls
+                subprocess.run([sys.executable, "-m", "pip", "install", "spylls"])
+            fremd.woerterbuecher_laden()
+            fehlt = [n for n, namen in (("de", fremd.DEUTSCH),) + tuple((l, v[0]) for l, v in fremd.SPRACHEN.items())
+                     if not fremd.woerterbuch(namen)]
+        if not fremd.pruefer() or fehlt:
+            print("Fehlt (nur für Fremdwörter hb → hu): " + ("hunspell" if not fremd.pruefer() else
                   "Wörterbuch " + ", ".join(fehlt)) + "\n  installieren mit:  " + fremd.INSTALL)
         else:
             print("OK  Wörterbücher de, fr, es, it, en (Fremdwörter)")

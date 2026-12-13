@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.5.13
+# pureSATZ Hilfe · pureSATZ · Motor 4.5.14
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1244,7 +1244,7 @@ Aus dem Buch ein Hörbuch machen: eine MP3 pro Kapitel, vorgelesen von einer KI-
 
 - Ein kostenloses Azure-Konto (Tarif F0: 0,5 Mio. Zeichen pro Monat gratis – ein Buch hat etwa 80'000; darüber blockiert Azure, es entstehen keine Kosten).
 - ffmpeg (Pflicht), das Azure-Paket für Python – `hb` → `c` prüft alles. mpv (zum Anhören) ist freiwillig – ohne mpv öffnet sich der Standard-Player.
-- Für die Fremdwörter (`hb` → `hu`, freiwillig): hunspell mit Wörterbüchern – Linux `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES` (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
+- Für die Fremdwörter (`hb` → `hu`, freiwillig): hunspell mit Wörterbüchern – Linux `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES` (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows (ab 4.5.14): `hb` → `c` lädt die LibreOffice-Wörterbücher nach `%USERPROFILE%\.config\pureSATZ\hunspell` und installiert spylls (prüft statt hunspell); ein installiertes LibreOffice wird auch gefunden.
 - Für IPA-Vorschläge in der Hörprüfung (ab 4.4.4, freiwillig): espeak-ng – Linux `sudo apt install espeak-ng` · Mac `sudo port install espeak-ng` (MacPorts) oder `brew install espeak-ng` (Homebrew) · Windows `winget install eSpeak-NG.eSpeak-NG`. `hb` → `c` schlägt es vor und installiert es auf Wunsch.
 - Fürs Abhören (`hb` → `hk`, freiwillig, ab 4.4 zuerst einschalten mit `hb` → `m` → `ab`): Whisper – Linux/Windows `pip install faster-whisper` (in der `.venv` des Buchs: `hb` → `c` installiert es) · Mac `sudo port install whisper` (MacPorts) oder `brew install whisper.cpp` (Homebrew). Auf dem Mac nimmt pureSATZ MacPorts, wenn installiert, sonst Homebrew – fest pro Computer: Zeile `MAC_PAKETE="port"` (oder `"brew"`) in `~/.config/pureSATZ/pureSATZ.conf`; `hb` → `c` zeigt, was gilt. Lädt beim ersten Mal ein Sprachmodell.
 - Einmalig etwa 30 Minuten zum Einrichten.
@@ -1416,7 +1416,7 @@ Bewährt: zuerst alle Fremdwörter, Abkürzungen und Adressen im Buch zusammentr
 
 `hb` → `hu` sucht Wörter, die das deutsche Wörterbuch nicht kennt, ein französisches, spanisches, italienisches oder englisches aber schon, und öffnet eine Prüfseite im Browser. Benachbarte Fremdwörter werden eine Gruppe («Trance Healing», «La Chaux-de-Fonds»).
 
-- Einmalig die Wörterbücher: `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` (ohne: Scan nur nach Akzenten wie é, ñ).
+- Einmalig die Wörterbücher: Linux `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac siehe «Hörbuch: Was es braucht» · Windows `hb` → `c` (lädt sie, ca. 15 MB). Ohne: Scan nur nach Akzenten wie é, ñ.
 - `hb` → `hu`. Oben die Kandidaten, darunter das ganze Buch, Fremdwörter farbig. Jedes Wort ist anklickbar, mehrere Wörter: mit der Maus markieren.
 - Pro Wort: `de` (Standard: deutsch lassen, nie mehr vorschlagen – im Text unmarkiert, 4.0) · `fr` · `es-MX` · `en` · `it` (in dieser Sprache sprechen) · ✎ (eigene Aussprache) · `IPA` (Lautschrift, 3.9.37) · ▶ (Korrektur anhören) · – (Entscheid weg). Nach ✎ OK oder einer Sprache spielt die Korrektur von selbst (3.9.15) – klingt es noch nicht, einfach nochmals ✎. Im Popup steht der Entscheid («→ …»).
 - 💾 speichern: Solange etwas offen ist, steht unten rot «● 1 noch nicht gespeichert» und der Knopf ist gold; danach grün «✓ gespeichert» (3.9.16). Es kommt unter `## KLINGEN FALSCH` (gleiche Wörter werden ersetzt, Sicherung `.bak`). Dann `g` – die betroffenen Kapitel kommen neu und werden gleich abgehört.
@@ -2195,7 +2195,7 @@ Buchprojekte/
 
 Mac: Terminal öffnen (Cmd+Leertaste, «Terminal», Enter), `sh ` tippen, `START-Mac-imTerminal.sh` ins Fenster ziehen, Enter. (Ein Doppelklick geht nicht: der Mac sperrt heruntergeladene Startdateien; der Start hebt die Sperre auf.) Im Buchordner öffnet `Terminal hier` (Windows, Mac) per Doppelklick das Befehlsfenster genau dort. Die Skripte dahinter: `bash pc-einrichten/linux-einrichten.sh` · `bash pc-einrichten/mac-einrichten.sh` · `pc-einrichten\win-einrichten.bat` (ohne Angabe: der ganze Ablauf; `--technik` bzw. `--extras` nur diese Teile auf Linux/Mac). Die Schritte unten sind dasselbe von Hand.
 
-Hörbuch (Linux, Mac, Windows, freiwillig): braucht ein kostenloses Azure-Konto und ffmpeg (Linux `sudo apt install ffmpeg mpv` · Mac `brew install ffmpeg mpv` oder `sudo port install ffmpeg mpv` · Windows `winget install Gyan.FFmpeg`); den Schlüssel gibst du im Menü ein (`hb` → `s`) – alles in der Hilfe «Hörbuch: Einrichten». Im Menü `hb`. Für die Fremdwörter-Prüfung (`hb` → `u`) zusätzlich die Wörterbücher: `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` (`hb` → `c` prüft sie).
+Hörbuch (Linux, Mac, Windows, freiwillig): braucht ein kostenloses Azure-Konto und ffmpeg (Linux `sudo apt install ffmpeg mpv` · Mac `brew install ffmpeg mpv` oder `sudo port install ffmpeg mpv` · Windows `winget install Gyan.FFmpeg`); den Schlüssel gibst du im Menü ein (`hb` → `s`) – alles in der Hilfe «Hörbuch: Einrichten». Im Menü `hb`. Für die Fremdwörter-Prüfung (`hb` → `u`) zusätzlich die Wörterbücher: `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` (`hb` → `c` prüft sie) · Windows: `hb` → `c` lädt die LibreOffice-Wörterbücher und spylls (kein LibreOffice nötig).
 
 Ghostscript (freiwillig): nur nötig, wenn eine Druckerei CMYK verlangt (z. B. tredition, `{farbmodus}: cmyk` in der Druckdatei). Die Einrichte-Skripte fragen danach. Von Hand: Linux `sudo apt install ghostscript` · Mac: siehe «Mac: Zusatzprogramme» unten · Windows `winget install ArtifexSoftware.GhostScript`. Ohne Ghostscript bleiben die Druckdateien RGB.
 

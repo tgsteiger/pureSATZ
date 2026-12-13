@@ -1283,7 +1283,9 @@ Windows (ab 3.9).
 - Für die Fremdwörter (`hb` → `hu`, freiwillig): hunspell mit Wörterbüchern – Linux
   `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` · Mac
   `brew install hunspell` oder `sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES`
-  (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows vorerst nicht.
+  (fehlende Sprachen: .dic/.aff nach `~/Library/Spelling`) · Windows (ab 4.5.14): `hb` → `c` lädt die
+  LibreOffice-Wörterbücher nach `%USERPROFILE%\.config\pureSATZ\hunspell` und installiert spylls (prüft statt hunspell);
+  ein installiertes LibreOffice wird auch gefunden.
 - Für IPA-Vorschläge in der Hörprüfung (ab 4.4.4, freiwillig): espeak-ng – Linux `sudo apt install espeak-ng` ·
   Mac `sudo port install espeak-ng` (MacPorts) oder `brew install espeak-ng` (Homebrew) · Windows
   `winget install eSpeak-NG.eSpeak-NG`. `hb` → `c` schlägt es vor und installiert es auf Wunsch.
@@ -1510,8 +1512,8 @@ Abschnitt), mit `w` anhören, dann das ganze Buch einmal hören und den Rest not
 englisches aber schon, und öffnet eine Prüfseite im Browser. Benachbarte Fremdwörter werden eine Gruppe
 («Trance Healing», «La Chaux-de-Fonds»).
 
-1. Einmalig die Wörterbücher: `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb`
-   (ohne: Scan nur nach Akzenten wie é, ñ).
+1. Einmalig die Wörterbücher: Linux `sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb` ·
+   Mac siehe «Hörbuch: Was es braucht» · Windows `hb` → `c` (lädt sie, ca. 15 MB). Ohne: Scan nur nach Akzenten wie é, ñ.
 2. `hb` → `hu`. Oben die **Kandidaten**, darunter das ganze Buch, Fremdwörter farbig. Jedes Wort ist anklickbar,
    mehrere Wörter: mit der Maus markieren.
 3. Pro Wort: `de` (Standard: deutsch lassen, nie mehr vorschlagen – im Text unmarkiert, 4.0) · `fr` · `es-MX` · `en` · `it` (in dieser Sprache sprechen) ·

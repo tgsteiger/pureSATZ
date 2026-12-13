@@ -5,7 +5,7 @@ hoerbuch-test.py – Hörbuch ohne Azure und ohne Ton (pureSATZ 4.5.11, läuft b
 Legt ein Testbuch an, holt die Texte (hb texte), legt stille Kapitel-MP3 mit Wortzeiten dazu (statt Azure) und prüft:
   1 hb texte → txt-md/        2 Prüfseite fremdwoerter.html        3 Hörprüfung-Server: Seite, Wörter, MP3 mit Spulen
   4 zweite Hörprüfung beendet die alte (Port 8766 – Windows: netstat/taskkill)        5 ⏹ beenden
-  6 Meldungen mit Windows-Befehlen (start "" …, .\\hb.bat)
+  6 Meldungen mit Windows-Befehlen (start "" …, .\\hb.bat)        7 Fremdwörter mit spylls (Windows)
 Braucht nur Python (kein ffmpeg, kein Browser).   Von Hand (im Ordner pureSATZ):   python3 test/hoerbuch-test.py
 """
 import glob
@@ -166,6 +166,29 @@ def main():
         ok(".\\hb.bat komplett" in aus, "sh hb.sh → .\\hb.bat")
         if os.name == "nt":
             ok("tail -30" not in aus and "02.01*" not in aus, "Windows-Hilfe ohne tail und * (W6)")
+        print("\n7 Fremdwörter mit spylls (Windows ohne hunspell, 4.5.14)")
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "spylls"], env=ENV)
+        mini = os.path.join(tmp, "mini")
+        os.makedirs(mini)
+        open(os.path.join(mini, "de_test.aff"), "w", encoding="utf-8").write("SET UTF-8\n")
+        open(os.path.join(mini, "de_test.dic"), "w", encoding="utf-8").write("3\nHaus\nBaum\nGarten\n")
+        code = ("import fremd; fremd.pruefer = lambda: 'spylls'; "
+                f"print(sorted(fremd.unbekannt(['Haus', 'Healing', 'Garten'], {os.path.join(mini, 'de_test')!r})))")
+        r = subprocess.run([sys.executable, "-c", code], cwd=os.path.dirname(fremd), env=dict(ENV, AUDIO_DIR=audio),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        print(r.stdout + r.stderr[-800:])
+        ok("['Healing']" in r.stdout, "spylls: «Healing» unbekannt, «Haus», «Garten» bekannt")
+        if os.name == "nt":                                  # echte LibreOffice-Wörterbücher laden (hb → c) und prüfen
+            heim = os.path.join(tmp, "heim")
+            code = ("import fremd; print('fehler', fremd.woerterbuecher_laden()); print('pruefer', fremd.pruefer()); "
+                    "d = fremd.woerterbuch(fremd.DEUTSCH); print('de', d); "
+                    "print('unbekannt', sorted(fremd.unbekannt(['Haus', 'Papierkorb', 'Healing'], d)))")
+            r = subprocess.run([sys.executable, "-c", code], cwd=os.path.dirname(fremd),
+                               env=dict(ENV, AUDIO_DIR=audio, USERPROFILE=heim, HOME=heim),
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            print(r.stdout + r.stderr[-800:])
+            ok("fehler 0" in r.stdout and "pruefer spylls" in r.stdout, "Wörterbücher geladen, Prüfer spylls")
+            ok("unbekannt ['Healing']" in r.stdout, "de_CH: nur «Healing» unbekannt")
         if os.name != "nt":
             aus = lauf([sys.executable, hb], buch)
             ok("afplay probe-ollie-t-8.mp3" in aus and 'start ""' not in aus, "Linux/Mac: Meldungen unverändert")

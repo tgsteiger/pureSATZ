@@ -3,6 +3,14 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.14 (Dezember 2026) – Fremdwörter unter Windows · klare Azure-Fehler
+- Windows: hb → c lädt die LibreOffice-Wörterbücher (de_CH, de_DE, en_GB, fr, es, it) nach ~/.config/pureSATZ/hunspell –
+  ohne LibreOffice; eine vorhandene LibreOffice-Installation wird auch gefunden.
+- Windows ohne hunspell-Programm: Prüfung mit dem Python-Paket spylls (hb → c installiert es). Linux und Mac unverändert.
+- Azure-Fehler 401 (Schlüssel/Region) und 429 (Kontingent) mit Hinweis, was zu tun ist.
+- Probe und Vertonen melden Fehler jetzt als «✗ … Fehler» statt «✓ fertig».
+- Test: Fremdwörter mit spylls (alle Systeme), unter Windows mit den echten Wörterbüchern.
+
 ## 4.5.13 (Dezember 2026) – Windows: Hörprüfung
 - Windows: Hörprüfung erkennt eine schon laufende (zweiter Server auf Port 8766 war möglich, die alte blieb offen).
 

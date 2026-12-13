@@ -40,6 +40,13 @@ STANDARD = "de"                                                 # 4.0 (S): Stand
 DEUTSCH = ("de_CH", "de_CH_frami", "de_DE", "de_DE_frami", "de_AT", "de")
 ORTE = ("/usr/share/hunspell", "/opt/local/share/hunspell", "/usr/share/myspell", "/usr/share/myspell/dicts", "/Library/Spelling",
         os.path.expanduser("~/Library/Spelling"))
+WIN_DIC = os.path.join(os.path.expanduser("~"), ".config", "pureSATZ", "hunspell")   # 4.5.14 (H1): Windows – hb → c lädt hierhin
+if os.name == "nt":                                            # dazu die Wörterbücher einer LibreOffice-Installation
+    ORTE = ORTE + (WIN_DIC,) + tuple(sorted(glob.glob(os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"),
+                                                                  "LibreOffice", "share", "extensions", "dict-*"))))
+# LibreOffice-Wörterbücher (GitHub, MPL/LGPL) – für Windows ohne Paketverwaltung
+WIN_QUELLE = "https://raw.githubusercontent.com/LibreOffice/dictionaries/master/"
+WIN_DATEIEN = ("de/de_CH_frami", "de/de_DE_frami", "en/en_GB", "fr_FR/dictionaries/fr", "es/es_ES", "it_IT/it_IT")
 PARTIKEL = {"de", "la", "le", "les", "du", "des", "di", "del", "el", "y", "en", "et", "a", "au"}   # Chaux-de-Fonds bleibt fremd
 WORT = re.compile(r"(?:\d+(?=[A-Za-zÀ-ÖØ-öø-ÿŒœ]))?[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*")   # 3.9.37 (W): «8ung» = ein Wort
 sys.path.insert(0, os.path.dirname(DIR))                       # motor/ (plattform.py)
@@ -48,7 +55,7 @@ MACPORTS = plattform.mac_pakete() == "port"                     # Mac: fest pro 
 INSTALL = (("brew install hunspell  (Wörterbücher .dic/.aff nach ~/Library/Spelling)" if not MACPORTS else
             "sudo port install hunspell hunspell-de_CH hunspell-en_GB_ise hunspell-dict-es_ES  (fr, it: .dic/.aff nach "
             "~/Library/Spelling)") if sys.platform == "darwin" else
-           "hunspell + Wörterbücher – unter Windows vorerst nicht vorgesehen" if os.name == "nt" else
+           "Menü hb → c (lädt die LibreOffice-Wörterbücher und spylls)" if os.name == "nt" else
            "sudo apt install hunspell hunspell-de-ch hunspell-fr hunspell-es hunspell-it hunspell-en-gb")
 
 
@@ -94,10 +101,51 @@ def woerterbuch(namen):
     return None
 
 
+_SPYLLS = {}
+
+
+def pruefer():
+    """Was die Wörter prüft: "hunspell" (Programm) · Windows ohne hunspell: "spylls" (Python-Paket) · sonst ""."""
+    if shutil.which("hunspell"):
+        return "hunspell"
+    if os.name == "nt":                                         # 4.5.14 (H2)
+        try:
+            import spylls.hunspell  # noqa: F401
+            return "spylls"
+        except ImportError:
+            pass
+    return ""
+
+
+def woerterbuecher_laden():
+    """4.5.14 (H1): Windows – LibreOffice-Wörterbücher nach ~/.config/pureSATZ/hunspell (nur was fehlt). → Anzahl Fehler."""
+    import urllib.request
+    os.makedirs(WIN_DIC, exist_ok=True)
+    fehler = 0
+    for d in WIN_DATEIEN:
+        for e in (".aff", ".dic"):
+            ziel = os.path.join(WIN_DIC, os.path.basename(d) + e)
+            if os.path.exists(ziel) and os.path.getsize(ziel) > 1000:
+                continue
+            print(f"  ↓ {os.path.basename(ziel)}", flush=True)
+            try:
+                urllib.request.urlretrieve(WIN_QUELLE + d + e, ziel + ".teil")
+                os.replace(ziel + ".teil", ziel)
+            except OSError as f:
+                print(f"    Fehler: {f}")
+                fehler += 1
+    return fehler
+
+
 def unbekannt(woerter, dic):
     """Wörter, die hunspell mit diesem Wörterbuch nicht kennt."""
     if not woerter:
         return set()
+    if pruefer() == "spylls":                                  # 4.5.14 (H2): Windows ohne hunspell
+        from spylls.hunspell import Dictionary
+        if dic not in _SPYLLS:
+            _SPYLLS[dic] = Dictionary.from_files(dic)
+        return {w for w in woerter if not _SPYLLS[dic].lookup(w)}
     r = subprocess.run(["hunspell", "-d", dic, "-l", "-i", "UTF-8"], input="\n".join(woerter),
                        capture_output=True, text=True, encoding="utf-8")
     return set(r.stdout.split())
@@ -117,7 +165,7 @@ def scan(kapitel, regeln, deutsch):
     teile = sorted({x for w in woerter if "-" in w for x in w.split("-") if len(x) >= 2})
     de = woerterbuch(DEUTSCH)
     hinweis, sprache = "", {}
-    if not shutil.which("hunspell") or not de:
+    if not pruefer() or not de:
         hinweis = "Wörterbücher fehlen – Scan nur nach Akzenten (é, ñ …). Für den ganzen Scan einmal: " + INSTALL
         for w in woerter:
             if re.search(r"[ñ¿¡]", w, re.I):

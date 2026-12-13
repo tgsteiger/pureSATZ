@@ -313,6 +313,7 @@ def dauer(datei):
 
 tmp_dir = tempfile.mkdtemp(prefix="tts-azure-")  # Zwischenstücke (früher /tmp/tts-azure-…)
 erzeugt = []
+FEHLER = []
 # 3.9.13: Marke «vertonen.laeuft» mit den noch offenen Kapiteln – Abhören (hb → hk, hb → vp) nimmt nur fertige
 MARKE = os.path.join(mp3_dir, "vertonen.laeuft")
 import atexit
@@ -336,6 +337,9 @@ for nr_todo, t in enumerate(todo):
             teile.append(tmp)
     except RuntimeError as e:
         print("  Fehler:", e)
+        if textvor.azure_hinweis(e):
+            print("  " + textvor.azure_hinweis(e))
+        FEHLER.append(t)                                         # 4.5.14 (A2)
         continue
 
     liste = os.path.join(tmp_dir, "tts-azure-liste.txt")
@@ -367,3 +371,5 @@ for n in erzeugt[:10]:
     print("  %s %s/%s" % ("afplay" if sys.platform == "darwin" else "mpv", ziel, n.replace(" ", "\\ ")))   # 3.9.37 (M): Mac = afplay
 if len(erzeugt) > 10:
     print("  … und %d weitere" % (len(erzeugt) - 10))
+if FEHLER:
+    sys.exit("%d Text(e) nicht vertont – Meldung oben" % len(FEHLER))

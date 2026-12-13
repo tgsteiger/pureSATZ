@@ -99,6 +99,7 @@ speech_config = speechsdk.SpeechConfig(
 speech_config.set_speech_synthesis_output_format(
     speechsdk.SpeechSynthesisOutputFormat.Audio24Khz96KBitRateMonoMp3)
 
+FEHLER = []                                                    # 4.5.14 (A2): Fehler → Exitcode 1 (Menü zeigt ✗)
 for stimme in auswahl:
     kurz = "-".join(stimme.split("-")[2:]).replace("MultilingualNeural", "").replace("Neural", "").replace(":", "-").lower()
     aus = f"aussprache-{kurz}.txt"                     # wie txt2mp3-azure.py
@@ -142,3 +143,8 @@ for stimme in auswahl:
         print(f"  {'afplay' if sys.platform == 'darwin' else 'mpv'} {os.path.relpath(datei)}")   # 4.1 (R5): Mac = afplay
     else:
         print(f"Fehler bei {stimme}:", r.cancellation_details.error_details)
+        if textvor.azure_hinweis(r.cancellation_details.error_details):
+            print("  " + textvor.azure_hinweis(r.cancellation_details.error_details))
+        FEHLER.append(stimme)
+if FEHLER:
+    sys.exit(1)
