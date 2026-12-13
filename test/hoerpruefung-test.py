@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hörprüfung – Test ohne Azure und ohne Ton (pureSATZ 4.4.8 T · 4.4.9: ↶ vorher, gleichzeitig speichern, gelöschte Regel · 4.5: Fassungen ‹ › · 4.5.1: Station-Reihenfolge · 4.5.2: eine Knopfzeile, Feld darunter).
+"""Hörprüfung – Test ohne Azure und ohne Ton (pureSATZ 4.4.8 T · 4.4.9: ↶ vorher, gleichzeitig speichern, gelöschte Regel · 4.5: Fassungen ‹ › · 4.5.1: Station-Reihenfolge · 4.5.2: eine Knopfzeile, Feld darunter · 4.5.3: IPA zwei Wörter, Mitlaute, ⌨).
 
 Prüft, ob die Seite nach einer Korrektur den NEUEN Satz verlangt (/satz) und nicht den alten Kapitel-Ton spielt –
 vor dem Speichern, nach dem automatischen Speichern, nach dem Neuladen, mit Klick, s und Doppelklick.
@@ -189,6 +189,22 @@ def main():
             s.evaluate(f"oeffnen({o!r})")   # gleiche Station, Feld offen
             s.evaluate("vsGut()"); s.wait_for_timeout(1500)
             ok(s.evaluate(f"versJetzt({o!r})").endswith("Papier-korb") or s.evaluate(f"(REGELN[{o!r}]||'')").endswith("Papier-korb"), "✓ gut, fertig übernimmt das Feld")
+            print("11 IPA: zwei Wörter, Mitlaute, ⌨ alle Laute (4.5.3)")
+            s.evaluate(f"letztesWort={W};oeffnen({o!r})")
+            s.evaluate(f"setzen({o!r},'i')"); s.wait_for_timeout(500)
+            I = "#pop .pop-feld input"
+            s.fill(I, "ɪnfɔrˈmaːtɪk-ˈaʊ̯sbɪldUNg"); s.dispatch_event(I, "input"); s.wait_for_timeout(200)
+            ok(s.input_value(I) == "ɪnfɔrˈmaːtɪk ˈaʊ̯sbɪldʊŋg", f"- = Leerzeichen, U → ʊ, N → ŋ ({s.input_value(I)})")
+            s.fill(I, "ɪnfɔrˈmaːtɪk ˈaʊ̯sbɪldung"); s.dispatch_event(I, "input"); s.wait_for_timeout(200)
+            ok(s.evaluate("document.querySelectorAll('#pop .ipa-hilfe .ipa-wort').length") == 2, "Hilfe pro Wort (2)")
+            s.evaluate("document.querySelectorAll('#pop details.laute').forEach(d=>d.open=true)")
+            s.click("#pop .ipa-hilfe button[data-v$='ɪlduŋ']"); s.wait_for_timeout(200)
+            ok(s.input_value(I) == "ɪnfɔrˈmaːtɪk ˈaʊ̯sbɪlduŋ", f"ng → ŋ per Knopf, 1. Wort bleibt ({s.input_value(I)})")
+            if not s.is_visible("#pop .tastatur"): s.click("#pop .tast-kn")
+            s.evaluate(f"(()=>{{const i=document.querySelector('{I}');i.focus();i.setSelectionRange(0,0)}})()")
+            s.click("#pop .tastatur button[data-l='ˈ']"); s.wait_for_timeout(200)
+            ok(s.input_value(I).startswith("ˈɪnfɔr"), "⌨: Laut beim Cursor eingesetzt")
+            s.keyboard.press("Escape")
             # aufräumen: Testregel wieder löschen (nur Kopie)
             laden()
             s.evaluate(f"setzen({o!r},'l')")

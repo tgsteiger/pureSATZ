@@ -302,14 +302,21 @@ def ipa_vorschlag(wort):
     prog = espeak()
     if not prog or not wort.strip():
         return ""
-    try:
-        r = subprocess.run([prog, "-v", "de", "-q", "--ipa"], input=wort.strip(), capture_output=True, text=True,
-                           encoding="utf-8", timeout=10)
-    except (OSError, subprocess.TimeoutExpired):
-        return ""
     import textvor
-    ph = textvor.ipa_sauber(" ".join(r.stdout.split()))
-    return ph if ph and textvor.IPA_OK.match(ph) else ""
+    teile = []
+    for w in re.split(r"[-\s]+", wort.strip()):                # 4.5.3 (I2): «Informatik-Ausbildung» = zwei Wörter, je ein Vorschlag
+        if not w:
+            continue
+        try:
+            r = subprocess.run([prog, "-v", "de", "-q", "--ipa"], input=w, capture_output=True, text=True,
+                               encoding="utf-8", timeout=10)
+        except (OSError, subprocess.TimeoutExpired):
+            return ""
+        ph = textvor.ipa_sauber(" ".join(r.stdout.split()))
+        if not ph or not textvor.IPA_OK.match(ph):
+            return ""
+        teile.append(ph)
+    return " ".join(teile)
 
 
 def vor_lesen():
@@ -970,7 +977,10 @@ body.einfach #pop-ok .einst{display:flex;align-items:center;gap:6px;margin-top:6
 body.einfach #pop-ok .einst button,body.einfach #pop-ok .einst input{font-weight:normal}
 body.einfach #pop-ok:has(.pop-feld) .reihe button[data-a="p"]{background:var(--gold);color:#fff;border-color:var(--gold)} body.einfach #pop-wort .vs-hinweis{flex-basis:100%}
 body.einfach #pop .pop-inhalt>#pop-wort{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
-.feld-tipp{display:none}   /* 4.5.2 (F1–F6): Feld in der Zeile, ohne Beschriftung und OK */
+.feld-tipp{display:none} .ipa-wort{border-top:1px dotted var(--line);margin-top:3px;padding-top:2px} .ipa-wort>small{font-weight:bold}   /* 4.5.3 */
+.tastatur{flex-basis:100%;border:1px solid var(--line);border-radius:6px;padding:4px 6px;margin-top:4px} .tastatur .tg{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:2px 0}
+.tastatur .tg>small{min-width:72px;color:#888} .tastatur button{font-size:13px;padding:1px 6px} .tastatur button i{font-style:normal;font-size:10px;opacity:.65} .tastatur .t-kurz{display:block;color:#888;font-size:11px;margin-top:2px}
+#pop .tast-kn.an{background:var(--gold);color:#fff;border-color:var(--gold)}   /* 4.5.2 (F1–F6): Feld in der Zeile, ohne Beschriftung und OK */
 body.einfach #pop .einst .pop-feld{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0;min-width:0}
 body.einfach #pop .einst .pop-feld>b,body.einfach #pop .einst .pop-feld .ok{display:none!important} body.einfach #pop .einst .pop-feld{order:0!important}
 body.einfach .einst .pop-feld .feld-tipp{display:block;flex-basis:100%;font-size:11px;font-style:normal;color:#888}
@@ -1079,11 +1089,15 @@ function feld(o,a,wert){   // 4.0 (F) · 4.1 (F W): Eingabe in der Station – �
  const alt=pop.querySelector('.pop-feld');if(alt)alt.remove();const d=document.createElement('div');d.className='pop-z pop-feld';
  d.dataset.o=o;d.dataset.a=a;d.dataset.start=wert;   // 4.1 (B)
  d.innerHTML='<b>'+(a==='i'?'IPA ':'✎ ')+esc(o)+':</b><input autocomplete="off" spellcheck="false">'   // 4.2 (P): ▶ direkt beim Feld
-  +(SERVER?'<button class="feld-sp" title="so anhören – genau, was im Feld steht (nur das Wort, ⇧↵)">▶</button>':'')+'<button class="ok">OK</button><small>'
+  +(SERVER?'<button class="feld-sp" title="so anhören – genau, was im Feld steht (nur das Wort, ⇧↵)">▶</button>':'')+(a==='i'?'<button class="tast-kn" title="alle Laute mit Beispielwort – Klick setzt den Laut beim Cursor ein">⌨ alle Laute</button>':'')+'<button class="ok">OK</button><small>'
   +(a==='i'?'ˈ Betonung · ə dumpf · ɛ offen · æ ä · ʃ sch · ç ich · x ach · ː lang':'z. B. Scha-le · Pause: Wort. [pause] Wort · Ausruf: {hoch: Huch!} · Sprache: en/fr … klicken')
-  +' · ▶ anhören · ↵ OK = übernehmen + Satz · Esc fertig</small><i class="feld-tipp">↵ = übernehmen + Satz hören · ▶ = nur so anhören · Esc = zu</i>'+(a==='i'?'<div class="ipa-hilfe"></div>':'');
+  +' · ▶ anhören · ↵ OK = übernehmen + Satz · Esc fertig</small><i class="feld-tipp">↵ = übernehmen + Satz hören · ▶ = nur so anhören · Esc = zu</i>'+(a==='i'?'<div class="ipa-hilfe"></div><div class="tastatur" hidden>'+tastatur()+'</div>':'');
  document.getElementById('pop-wort').after(d);if(EINFACH&&SERVER)feldInZeile(d);const i=d.querySelector('input');i.value=wert;i.focus();i.select();
  if(a==='i'){const hd=d.querySelector('.ipa-hilfe'),neu=()=>{hd.innerHTML=ipaHilfe(ipaBereinigen(ipaLive(i.value,'i'),'i'))};neu();i.addEventListener('input',neu);   // 4.1 (I)
+  const tk=d.querySelector('.tastatur'),tb=d.querySelector('.tast-kn');let ta=false;try{ta=localStorage.getItem('hp-tast')==='1'}catch(e){}   // 4.5.3 (B)
+  tk.hidden=!ta;tb.classList.toggle('an',ta);tb.onclick=()=>{tk.hidden=!tk.hidden;tb.classList.toggle('an',!tk.hidden);try{localStorage.setItem('hp-tast',tk.hidden?'0':'1')}catch(e){}i.focus()};
+  tk.addEventListener('mousedown',e=>e.preventDefault());tk.addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;
+   i.setRangeText(b.dataset.l,i.selectionStart,i.selectionEnd,'end');i.dispatchEvent(new Event('input'));i.focus()});
   hd.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;i.value=b.dataset.v;i.dispatchEvent(new Event('input'));i.focus();
    if(SERVER&&!ipaFalsch(i.value,a).length)hoeren(o,zeile(o,a,i.value.trim()))})}   // 4.2 (P): Klick = gleich so anhören
  const gespeichert=a==='p'?(REGELN[o]||'').split(' = ').slice(1).join(' = '):(((REGELN[o]||'').match(/\{ipa:\s*([^|}]+)/)||[])[1]||'').trim();   // 4.1: Text der gespeicherten Regel
@@ -1098,7 +1112,7 @@ function feld(o,a,wert){   // 4.0 (F) · 4.1 (F W): Eingabe in der Station – �
   if(e.target.closest('.ipa-weg'))i.value=ipaBereinigen(i.value,a);else if(e.target.closest('.ipa-ohne'))i.value=o;else return;pruefen();stand();i.focus()});
  i.addEventListener('input',()=>{pruefen();stand()});pruefen();stand();
  if(a==='i'&&SERVER)fetch('/ipa',{method:'POST',body:JSON.stringify({o})}).then(r=>r.json()).then(j=>{if(!j.ipa||!d.isConnected||j.ipa===i.value.trim())return;   // 4.4.4 (V1)
-  if(i.value.trim()===o.toLowerCase()&&!REGELN[o]&&!ent[o]){i.value=j.ipa;i.dispatchEvent(new Event('input'));i.select();return}
+  if(i.value.trim()===ipaLive(o.toLowerCase(),'i').trim()&&!REGELN[o]&&!ent[o]){i.value=j.ipa;i.dispatchEvent(new Event('input'));i.select();return}
   const v=document.createElement('div');v.className='ipa-vorschlag';v.innerHTML='Vorschlag: <button class="klein">'+esc(j.ipa)+'</button>';d.appendChild(v);
   v.querySelector('button').onclick=()=>{i.value=j.ipa;i.dispatchEvent(new Event('input'));i.focus();if(SERVER)hoeren(o,zeile(o,a,j.ipa))}}).catch(()=>{});
  const nimm=nurWort=>{const p=i.value.trim();if(!p)return;if(!pruefen()){i.focus();return}if(p===gespeichert)delete ent[o];else ent[o]={a,p};zeigen();if(popArgs&&pop.dataset.o===o)oeffnen(...popArgs);   // gleich wie gespeichert = kein neuer Entscheid, nur hören · Feld bleibt (liegt neben pop-wort)
@@ -1108,7 +1122,8 @@ function feld(o,a,wert){   // 4.0 (F) · 4.1 (F W): Eingabe in der Station – �
 // 4.4.2 (I1, I2): Lautschrift prüfen – gleiche Regeln wie textvor.ipa_sauber / IPA_OK
 const IPA_OK=/^[a-zæçðøħŋœɐɑɒɓɔɕɖɗɘəɚɛɜɞɟɠɡɢɣɤɥɦɧɨɪɫɬɭɮɯɰɱɲɳɴɵɶɸɹɺɻɼɽɾʀʁʂʃʄʈʉʊʋʌʍʎʏʐʑʒʔʕʘʙʛʜʝʞʟʡʢʤʧθχβˈˌːˑ\u0329\u032f\u0303\u0361\u0306‿. ]$/;
 const ipaTeil=(v,a,fn)=>a==='i'?fn(v):v.replace(/(\{ipa:\s*)([^|}]*)/g,(m,k,x)=>k+fn(x));
-const ipaLive=(v,a)=>ipaTeil(v,a,x=>x.toLowerCase().replace(/:/g,'ː').replace(/'/g,'ˈ').replace(/,/g,'ˌ').replace(/ː{2,}/g,'ː').replace(/ˈ{2,}/g,'ˈ').replace(/ä/g,'ɛ').replace(/ö/g,'ø').replace(/ü/g,'y').replace(/Ä/g,'ɛ').replace(/Ö/g,'ø').replace(/Ü/g,'y'));   // 4.4.5 (U4): Umlaute   // 4.4.3 (I4): doppelt = einmal
+const KURZ={N:'ŋ',S:'ʃ',C:'ç',X:'x',R:'ʁ',E:'ə',I:'ɪ',O:'ɔ',U:'ʊ',A:'ɐ'};   // 4.5.3 (D): Grossbuchstabe = Laut
+const ipaLive=(v,a)=>ipaTeil(v,a,x=>x.replace(/[NSCXREIOUA]/g,c=>KURZ[c]).replace(/-/g,' ').toLowerCase().replace(/:/g,'ː').replace(/'/g,'ˈ').replace(/,/g,'ˌ').replace(/ː{2,}/g,'ː').replace(/ˈ{2,}/g,'ˈ').replace(/ä/g,'ɛ').replace(/ö/g,'ø').replace(/ü/g,'y').replace(/Ä/g,'ɛ').replace(/Ö/g,'ø').replace(/Ü/g,'y'));   // 4.4.5 (U4): Umlaute   // 4.4.3 (I4): doppelt = einmal
 function ipaFalsch(v,a){const f=new Set();ipaTeil(v,a,x=>{[...x.trim()].forEach(c=>{if(!IPA_OK.test(c))f.add(c)});return x});return [...f]}
 const ipaBereinigen=(v,a)=>ipaTeil(v,a,x=>[...x.toLowerCase()].filter(c=>IPA_OK.test(c)).join(''));
 function azFehler(o,t){const pw=document.getElementById('pop-wort');if(!pw||pop.dataset.o!==o)return;const alt=pw.querySelector('.az-fehler');if(alt)alt.remove();   // 4.4.2 (I3)
@@ -1118,14 +1133,27 @@ function azFehler(o,t){const pw=document.getElementById('pop-wort');if(!pw||pop.
 // 4.1 (I): IPA-Hilfe zum Wort – Betonung zum Anklicken, Laute pro Vokal
 const IPA_G=[['a','aː','æ','ɐ'],['e','eː','ɛ','ə'],['i','iː','ɪ'],['o','oː','ɔ'],['u','uː','ʊ'],['ɛ','ɛː','æ'],['ø','øː','œ'],['y','yː','ʏ']],IPA_V=/[aeiouyæɛəɪɔʊœʏɐø]ː?/g;
 const IPA_T={a:'kurz',aː:'lang',æ:'wie ä',ɐ:'dunkles a',e:'geschlossen',eː:'lang',ɛ:'offen',ə:'dumpf',i:'kurz',iː:'lang',ɪ:'offen',o:'kurz',oː:'lang',ɔ:'offen',u:'kurz',uː:'lang',ʊ:'offen',ɛː:'lang',ø:'ö',øː:'ö lang',œ:'ö offen',y:'ü',yː:'ü lang',ʏ:'ü offen'};
-function ipaHilfe(v){v=v.trim().toLowerCase().replace(/ä/g,'ɛ').replace(/ö/g,'ø').replace(/ü/g,'y');if(!v||/\s/.test(v))return '';
- const ohne=v.replace(/ˈ/g,''),vs=[...ohne.matchAll(IPA_V)];if(!vs.length)return '';
- const kn=x=>esc(x),bt=vs.map((m,k)=>{let p=m.index;if(k&&p>0&&!/[aeiouyæɛəɪɔʊœʏɐøː]/.test(ohne[p-1]))p--;if(!k)p=0;const t=ohne.slice(0,p)+'ˈ'+ohne.slice(p);
-  return '<button data-v="'+kn(t)+'"'+(t===v?' class="an"':'')+'>'+kn(t)+'</button>'}).slice(0,4).join('');
- const ls=[...v.matchAll(IPA_V)].map((m,k)=>{const g=IPA_G.find(g=>g.includes(m[0]))||IPA_G.find(g=>g.includes(m[0][0]))||[m[0]];
-  return '<span class="iv"><b>'+kn(v.slice(0,m.index))+'<u>'+kn(m[0])+'</u>'+kn(v.slice(m.index+m[0].length))+'</b> '+g.map(x=>'<button data-v="'+kn(v.slice(0,m.index)+x+v.slice(m.index+m[0].length))+'"'+(x===m[0]?' class="an"':'')+' title="'+(IPA_T[x]||'')+'">'+kn(x)+' <i>'+(IPA_T[x]||'')+'</i></button>').join('')+'</span>'}).join('');
+const IPA_K=[['ŋ','ng'],['ʃ'],['ç','x'],['ʁ','r','ɐ'],['ts','z']],IPA_KB={sch:['sch','ʃ'],ch:['ch','ç','x']};   // 4.5.3 (I3): Mitlaute tauschen
+const IPA_KT={ŋ:'wie Ding',ng:'n + g',ʃ:'wie Schule',sch:'Buchstaben',ç:'wie ich',x:'wie ach',ch:'Buchstaben',ʁ:'wie rot',r:'gerollt',ɐ:'wie Vater',ts:'wie Zeit',z:'wie Sonne'};
+function ipaHilfe(v){v=v.trim().toLowerCase().replace(/ä/g,'ɛ').replace(/ö/g,'ø').replace(/ü/g,'y');if(!v)return '';
+ const ws=v.split(/\s+/);if(ws.length===1)return ipaHilfe1(v,'','');   // 4.5.3 (I4): mehrere Wörter = Hilfe pro Wort
+ return ws.map((w,k)=>{const h=ipaHilfe1(w,ws.slice(0,k).join(' ')+(k?' ':''),(k<ws.length-1?' ':'')+ws.slice(k+1).join(' '));
+  return h?'<div class="ipa-wort"><small>'+esc(w)+'</small>'+h+'</div>':''}).join('')}
+function ipaHilfe1(v,vor,nach){const ohne=v.replace(/ˈ/g,''),vs=[...ohne.matchAll(IPA_V)];if(!vs.length)return '';
+ const kn=x=>esc(x),dv=x=>kn(vor+x+nach),bt=vs.map((m,k)=>{let p=m.index;if(k&&p>0&&!/[aeiouyæɛəɪɔʊœʏɐøː]/.test(ohne[p-1]))p--;if(!k)p=0;const t=ohne.slice(0,p)+'ˈ'+ohne.slice(p);
+  return '<button data-v="'+dv(t)+'"'+(t===v?' class="an"':'')+'>'+kn(t)+'</button>'}).slice(0,4).join('');
+ const zeile_=(m,g,T)=>'<span class="iv"><b>'+kn(v.slice(0,m.index))+'<u>'+kn(m[0])+'</u>'+kn(v.slice(m.index+m[0].length))+'</b> '+g.map(x=>'<button data-v="'+dv(v.slice(0,m.index)+x+v.slice(m.index+m[0].length))+'"'+(x===m[0]?' class="an"':'')+' title="'+(T[x]||'')+'">'+kn(x)+' <i>'+(T[x]||'')+'</i></button>').join('')+'</span>';
+ const ls=[...v.matchAll(IPA_V)].map(m=>zeile_(m,IPA_G.find(g=>g.includes(m[0]))||IPA_G.find(g=>g.includes(m[0][0]))||[m[0]],IPA_T));
+ const ks=[...v.matchAll(/sch|ch|ng|ŋ|ʃ|ç|x|ʁ|r|ts|z/g)].map(m=>zeile_(m,IPA_KB[m[0]]||IPA_K.find(g=>g.includes(m[0])),IPA_KT));
  let auf=false;try{auf=localStorage.getItem('hp-laute')==='1'}catch(e){}   // 4.4.6: Laute einklappbar (spart Platz)
- return '<div><small>Betonung:</small> '+bt+'</div><details class="laute"'+(auf?' open':'')+' ontoggle="try{localStorage.setItem(\'hp-laute\',this.open?\'1\':\'0\')}catch(e){}"><summary><small>Laute tauschen ('+vs.length+')</small></summary>'+ls+'</details>'}
+ return '<div><small>Betonung:</small> '+bt+'</div><details class="laute"'+(auf?' open':'')+' ontoggle="try{localStorage.setItem(\'hp-laute\',this.open?\'1\':\'0\')}catch(e){}"><summary><small>Laute tauschen ('+(ls.length+ks.length)+')</small></summary>'+ls.join('')+ks.join('')+'</details>'}
+// 4.5.3 (B): ⌨ alle Laute – erweitert, wenn die Hilfe zum Wort nicht reicht; Klick setzt den Laut beim Cursor ein
+const TASTEN=[['Zeichen',[['ˈ','Betonung'],['ˌ','Neben­betonung'],['ː','lang'],[' ','Wortgrenze']]],
+ ['Mitlaute',[['ŋ','Ding'],['ʃ','Schule'],['ʒ','Garage'],['ç','ich'],['x','ach'],['ʁ','rot'],['r','gerollt'],['ts','Zeit'],['pf','Pfau'],['tʃ','Matsch'],['v','Wald'],['z','Sonne'],['j','ja'],['ʔ','Ver-ein']]],
+ ['Selbstlaute',[['iː','Biene'],['ɪ','Bild'],['eː','See'],['ɛ','Bett'],['ɛː','Käse'],['ə','Liebe'],['ɐ','Vater'],['aː','Tal'],['a','Hand'],['oː','Boot'],['ɔ','Sonne'],['uː','Hut'],['ʊ','Bund'],['yː','Tüte'],['ʏ','Hütte'],['øː','Höhle'],['œ','Hölle']]],
+ ['Doppellaute',[['aɪ̯','Ei'],['aʊ̯','Haus'],['ɔʏ̯','neu']]]];
+function tastatur(){return TASTEN.map(([g,ls])=>'<div class="tg"><small>'+g+'</small>'+ls.map(([l,b])=>'<button data-l="'+l+'" title="'+b+'">'+(l===' '?'␣':esc(l))+' <i>'+b+'</i></button>').join('')+'</div>').join('')
+ +'<small class="t-kurz">Tippen: N ŋ · S ʃ · C ç · X x · R ʁ · E ə · I ɪ · O ɔ · U ʊ · A ɐ · - = zwei Wörter</small>'}
 function wortFuer(o){const passt=x=>x&&o.toLowerCase().includes(x.textContent.toLowerCase());
  const anfang=w=>{const t=teile(o),ws=w.closest('p')?[...w.closest('p').querySelectorAll('.w')]:[w],i=ws.indexOf(w);   // 4.1: bei «Trance Healing» den Satz ab «Trance»
   for(let k=i;k>=0&&k>=i-t.length;k--)if(ws[k].textContent.toLowerCase()===t[0].toLowerCase())return ws[k];return w};

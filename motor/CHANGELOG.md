@@ -3,6 +3,12 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.3 (Dezember 2026) – Hörprüfung: Lautschrift einfacher
+- IPA: Bindestrich wird Leerzeichen (zwei Wörter, z. B. «Informatik-Ausbildung»); Vorschlag von espeak pro Wort.
+- Betonung und «Laute tauschen» für jedes Wort einzeln; neu auch Mitlaute: ng → ŋ, sch → ʃ, ch → ç / x, r → ʁ / r / ɐ, z → ts.
+- «⌨ alle Laute» (erweitert): alle Laute mit Beispielwort, Klick setzt beim Cursor ein.
+- Tipp-Kürzel im IPA-Feld: N ŋ · S ʃ · C ç · X x · R ʁ · E ə · I ɪ · O ɔ · U ʊ · A ɐ.
+
 ## 4.5.2 (Dezember 2026) – Hörprüfung: eine Knopfzeile
 - Oben eine Zeile: ✎ · ▶ Wort · Sprache ▾ · ▶ Satz · ⏭ nächster (bricht bei schmaler Station um, Reihenfolge bleibt).
 - ✎-Feld und Fassungen ‹ › direkt darunter, dann Player, Vorhör-Hinweis und Regel, Stand, fertig/weiter.
