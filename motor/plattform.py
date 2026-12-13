@@ -15,7 +15,14 @@ _REGELN = [
     (re.compile(r"\bbash pc-einrichten/\w+-einrichten\.sh\b"), r".\\pc-einrichten\\win-einrichten.bat"),
     (re.compile(r"\bsh ([\w-]+)\.sh\b"), r".\\\1.bat"),
     (re.compile(r"\bpython3 (motor|setup|docs|test)/([\w-]+\.py)\b"), r"py \1\\\2"),
+    (re.compile(r'(?<![\w.-])(?:afplay|mpv) (?=[A-Za-z0-9_./~"])((?:\\ |[^\s\\])+)'), lambda m: _anhoeren(m.group(1))),   # 4.5.11: «Anhören»
 ]
+
+
+def _anhoeren(pfad):
+    """«afplay/mpv datei» → «start "" "datei"» (Windows öffnet den Standard-Player)."""
+    pfad = pfad.replace("\\ ", " ").strip('"').replace("/", "\\")
+    return 'start "" "%s"' % pfad
 
 
 def windows(text):

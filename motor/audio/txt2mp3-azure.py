@@ -13,6 +13,12 @@
 # Braucht: AZURE_SPEECH_KEY und AZURE_SPEECH_REGION (hoerbuch.py holt sie aus ~/.config/pureSATZ/azure.conf)
 import os, sys, glob, re, json, subprocess, zipfile, datetime, tempfile, shutil, hashlib
 from xml.sax.saxutils import escape
+try:                                                         # 4.5.11: Windows – Befehle in Meldungen für Windows
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import plattform as _pl  # noqa: E402
+    _pl.windows_befehle()                                    # Linux/Mac: tut nichts
+except ImportError:
+    pass
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import textvor                                  # Text zum Vorlesen + SSML-Bausteine (4.1: sprachen, pausen, TRENN)

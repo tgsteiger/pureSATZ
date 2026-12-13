@@ -21,6 +21,12 @@ import shutil
 import subprocess
 import sys
 import time
+try:                                                         # 4.5.11: Windows – Befehle in Meldungen für Windows
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import plattform as _pl  # noqa: E402
+    _pl.windows_befehle()                                    # Linux/Mac: tut nichts
+except ImportError:
+    pass
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 DATEN = os.environ.get("AUDIO_DIR") or os.getcwd()
@@ -829,8 +835,16 @@ def server(vor=False):
             ja = False
         if not ja:
             sys.exit(f"Hörprüfung läuft schon: http://localhost:{PORT}")
-        pids = subprocess.run(["lsof", "-ti", f"tcp:{PORT}"], capture_output=True, text=True).stdout.split() if shutil.which("lsof") else []
-        for p in pids:
+        if os.name == "nt":                                       # Windows: PID aus netstat, beenden mit taskkill
+            netz = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True, errors="replace").stdout
+            pids = sorted({t[-1] for t in map(str.split, netz.splitlines())     # Zustand sprachunabhängig: Gegenstelle :0
+                           if len(t) >= 5 and t[1].endswith(f":{PORT}") and t[2].endswith(":0") and t[-1].isdigit()})
+            for p in pids:
+                subprocess.run(["taskkill", "/PID", p, "/F"], capture_output=True)
+            pids = pids or ["-"]                                  # kein fuser-Versuch
+        else:
+            pids = subprocess.run(["lsof", "-ti", f"tcp:{PORT}"], capture_output=True, text=True).stdout.split() if shutil.which("lsof") else []
+        for p in (pids if os.name != "nt" else []):
             try:
                 os.kill(int(p), 15)
             except (ValueError, OSError):
@@ -845,7 +859,8 @@ def server(vor=False):
             except OSError:
                 continue
         else:
-            sys.exit(f"Port {PORT} bleibt belegt – im anderen Fenster Ctrl+C oder: lsof -ti tcp:{PORT} | xargs kill")
+            sys.exit(f"Port {PORT} bleibt belegt – im anderen Fenster Ctrl+C"
+                     + ("" if os.name == "nt" else f" oder: lsof -ti tcp:{PORT} | xargs kill"))
         print("✓ alte Hörprüfung beendet")
     url = f"http://localhost:{PORT}" + ("/?vor" if vor else "")
     print(f"{'Vorhören' if vor else 'Hörprüfung'}: {url}   (beenden: Tab schliessen oder Ctrl+C)")

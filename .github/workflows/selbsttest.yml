@@ -26,6 +26,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Testbuch anlegen und bauen
         run: python test/selbsttest.py
+      - name: Hörbuch ohne Azure (texte, Hörprüfung-Server, Port, beenden)
+        run: python test/hoerbuch-test.py
 
   epubcheck:
     runs-on: ubuntu-latest

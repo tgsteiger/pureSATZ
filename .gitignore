@@ -9,6 +9,7 @@ _bildcache/
 _druckbilder/
 _epub_tmp*/
 _tmp*.pdf
+_hilfe-sprung.html
 
 # Ausgaben, Sicherungen, alte Motoren
 ausgabe-*/

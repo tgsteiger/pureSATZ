@@ -350,6 +350,14 @@ def hilfe_zeigen(anker=""):
     if not os.path.exists(hilfe) or os.path.getmtime(hilfe) < max(map(os.path.getmtime, quellen), default=0):   # 4.5.10: alte Hilfe neu bauen
         print(" Hilfe ist älter als der Motor – baue sie neu …")
         subprocess.run([sys.executable, os.path.join(MOTOR, "bauen.py"), "hilfe"], cwd=BASE, env=dict(os.environ, HILFE_OEFFNEN="0"))
+    if os.name == "nt":                                 # Windows lässt «#Abschnitt» beim Öffnen einer Datei oft weg
+        import json
+        sprung = os.path.join(BASE, "_hilfe-sprung.html")
+        with open(sprung, "w", encoding="utf-8") as f:
+            f.write('<!doctype html><meta charset="utf-8"><script>location.replace("hilfe.html" + '
+                    + json.dumps("#" + anker if anker else "") + ')</script>')
+        os.startfile(sprung)                            # noqa
+        return
     import webbrowser
     webbrowser.open("file://" + hilfe + ("#" + anker if anker else ""))
 

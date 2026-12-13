@@ -7,6 +7,12 @@
 # Ergebnis im Ordner audio/: probe-<stimme>-t<tempo>.mp3 bzw. aussprache-<stimme>-t<tempo>.mp3 (z. B. probe-ollie-t-8.mp3)
 import os, re, sys, subprocess, tempfile
 from xml.sax.saxutils import escape
+try:                                                         # 4.5.11: Windows – Befehle in Meldungen für Windows
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import plattform as _pl  # noqa: E402
+    _pl.windows_befehle()                                    # Linux/Mac: tut nichts
+except ImportError:
+    pass
 
 DIR = os.path.dirname(os.path.abspath(__file__))              # Skripte (motor/audio)
 sys.path.insert(0, DIR)

@@ -17,6 +17,12 @@ import sys
 import tempfile
 import zipfile
 from datetime import datetime
+try:                                                         # 4.5.11: Windows – Befehle in Meldungen für Windows
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import plattform as _pl  # noqa: E402
+    _pl.windows_befehle()                                    # Linux/Mac: tut nichts
+except ImportError:
+    pass
 
 DATEN = os.environ.get("AUDIO_DIR") or os.getcwd()
 ZIEL = os.path.join(DATEN, "verkauf")

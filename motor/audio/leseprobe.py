@@ -17,6 +17,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
+try:                                                         # 4.5.11: Windows – Befehle in Meldungen für Windows
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import plattform as _pl  # noqa: E402
+    _pl.windows_befehle()                                    # Linux/Mac: tut nichts
+except ImportError:
+    pass
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paket as P                                            # konf, quelle, titel, dauer, ffmpeg, cover, angaben

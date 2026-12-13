@@ -1,6 +1,6 @@
 # KI-pureSATZ – Wiedereinstieg für Claude (ab pureSATZ 3.5)
 
-Stand: 13.12.2026 · Motor 4.4 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
+Stand: 13.12.2026 · Motor 4.5.11 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
 Regeln für die Zusammenarbeit (Sprache, «go», Befehle): `pureWORLD/CLAUDE-WIEDEREINSTIEGE.md` (privat).
 Buchinhalt: `buecher/<Buch>/KI-<Buch>.md` (z. B. KI-Leben123.md). Grosser Umbau: `claude-modernisierung-puresatz.md`.
 Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
@@ -31,6 +31,8 @@ Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
 
 ## Prüfen – nach JEDER Motor-Änderung
 1. Selbsttest (Cloud): `SELBSTTEST_OHNE_VENV=1 python3 test/selbsttest.py < /dev/null` → «SELBSTTEST IN ORDNUNG».
+   Hörbuch (4.5.11): `python3 test/hoerbuch-test.py` → «HÖRBUCH-TEST IN ORDNUNG» (ohne Azure/ffmpeg, auch in den Actions).
+   Windows: nur `os.name == "nt"`-Zweige; afplay/mpv/sh-Hinweise wandelt plattform.windows_befehle() um (auch motor/audio/*).
 2. Testbuch: `python3 test/alle-befehle.py <leerer-ordner>` mit altem und neuem Motor bauen. Jeder Befehl aus
    manuskript.py (NAMEN, FASSUNG) muss darin vorkommen – neue Befehle dort ergänzen.
 3. Bücher alt/neu: je eine Kopie mit altem und neuem Motor, `sh build.sh final`, dann

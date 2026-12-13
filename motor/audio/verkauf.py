@@ -23,6 +23,12 @@ import subprocess
 import sys
 import time
 import zipfile
+try:                                                         # 4.5.11: Windows – Befehle in Meldungen für Windows
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import plattform as _pl  # noqa: E402
+    _pl.windows_befehle()                                    # Linux/Mac: tut nichts
+except ImportError:
+    pass
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
@@ -289,7 +295,7 @@ def ablauf(J, H):
             fehler = 0
             for n, vorlage, p in auftraege:
                 print(f"  ↑ {n}", flush=True)
-                fehler += subprocess.run(vorlage.replace("{datei}", shlex.quote(p)), shell=True, cwd=J.daten).returncode != 0
+                fehler += subprocess.run(vorlage.replace("{datei}", subprocess.list2cmdline([p]) if os.name == "nt" else shlex.quote(p)), shell=True, cwd=J.daten).returncode != 0
             hoch = "ja" if not fehler else f"{fehler} Fehler – Meldung oben"
     J.log(f"Hochladen: {hoch}")
     J.fertig("Hochladen", t0)
