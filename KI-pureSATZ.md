@@ -148,6 +148,11 @@ dann `sh release.sh` (git push, alle Bücher `update.sh lokal ja`) und in Leben1
   `abhoeren.py laenge`. Leben123: Wortverhältnis sonst 0.98–1.05 (Teil-Titel bis 1.5 wegen Regeln).
   4.4.1: vsGut() (↵, Knopf .vs-ok «✓ gut, fertig»): speichert offenes ent, löscht VD-Einträge mit Art, deren Wörter o decken (alle Kapitel),
   /gut bzw. rgGut für die Regel. GEAENDERT = in der Sitzung korrigierte o (vsKorrigiert nach Autospeichern). VS_START = Basis für #wo-fort.
+  4.4.2: textvor.ipa_sauber()/IPA_OK/_ipa(): {ipa:} aufräumen, ungültig → Wort ohne <phoneme> (sonst bricht Azure das Kapitel ab).
+  JS gleiche Regeln: ipaLive (beim Tippen), ipaFalsch → .ipa-warn (✓ bereinigen, ohne IPA), nimm()/▶ sperren; azFehler(o,t) bei !r.ok in hoeren/satz
+  (data-a x = wie vorher, l = Regel weg). Leben123 hatte 3 ungültige: ',guːmeli' "D'aneli" 'kuːuːh-draht-zaun'.
+  4.4.3: festLeiste() in #st-fest (pop-unten, nur EINFACH; data-a x/l, .vs-ok disabled ohne Stelle), aufgerufen am Ende von oeffnen().
+  AKT_VS (vsZeigen) + vsAkt() → vsGut auch bei Nachbarwort. ipaLive: ːː → ː; ipaHilfe(ipaBereinigen(...)).
   T (13.12.): «Teil 5» → Regel «Teil 5 = Fünfter Teil» (aussprache-ollie.txt) – Ton sagt «Fünfter Teil», Text zeigt «Teil 5».
 - 4.0 Tastenregel: q = eine Ebene zurück (untermenue, hoerbuch_schritt, Fragen), nur im Hauptmenü q = beenden? [j/N]; z bleibt stilles Alias; Geschichten-Kürzel sperren z und q. Popup: Esc/q = zu().
 - Menü hb: Kürzel-Mapping am Anfang von hoerbuch_schritt (alte Tasten bleiben). update.py vergleicht bei gleicher Nummer Dateien.

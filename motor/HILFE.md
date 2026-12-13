@@ -1229,6 +1229,8 @@ gestrichelt = noch nicht ganz gehört. Klick = zur ersten offenen Stelle.
 Ab 4.4 ist das Abhören mit Whisper aus (Ollie spricht gut, Whisper meldete fast nur Pseudofehler). Einschalten:
 `hb` → `m` → `ab`. Statt Whisper prüft der Schlusslauf die Länge: fehlen im Ton Wörter (abgeschnitten) oder ist
 am Schluss lange Stille, meldet er das Kapitel (`sh hb.sh abhoeren laenge` = nur diese Prüfung).
+Lautschrift (ab 4.4.2): «:» wird zu «ː»; ungültige Zeichen zeigt das Feld rot (✓ bereinigen · ohne IPA); spricht Azure
+nicht, stehen in der Station «↶ wie vorher» und «🗑 normales Wort» – so kommt man immer zurück.
 
 **0 · Einmalig** – Azure-Schlüssel eingeben (`hb` → `az`) und prüfen (`hb` → `c`), siehe «Einrichten».
 Für den Verkauf das Hörbuch mit dem bezahlten Azure-Tarif erstellen: zweiter Schlüssel (`hb` → `az` → `2`), dann

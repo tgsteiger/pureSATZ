@@ -3,6 +3,22 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.4.3 (Dezember 2026) – Station: feste Leiste unten, IPA-Hilfe prüft mit
+- Station unten immer gleich: «↶ wie vorher» · «🗑 normales Wort» · «✓ gut, fertig» · «→ weiter» – was gerade
+  nichts tut, ist grau statt weg. Oben nur noch die Werkzeuge (▶ neu, ▶ Wort, ✎, Sprachen, IPA).
+- «✓ gut, fertig» (↵) gilt für die Stelle, an der du bist – auch wenn du ein Wort daneben angeklickt hast.
+- IPA: doppeltes «ːː» wird zu «ː», die Vorschläge (Betonung, Laute) kommen aus der bereinigten Lautschrift,
+  ein Klick auf einen Vorschlag spielt nur ab, wenn die Lautschrift gültig ist.
+
+## 4.4.2 (Dezember 2026) – Lautschrift sicher: kein Stummschalten mehr
+- ✎/IPA-Feld: «:» wird beim Tippen zu «ː», «'» zu «ˈ», «,» zu «ˌ». Ungültige Zeichen (z. B. «-», Grossbuchstaben, Ziffern)
+  → roter Hinweis «kein gültiges IPA» mit «✓ bereinigen» und «ohne IPA: Wort»; OK übernimmt erst, wenn es gültig ist.
+- Liefert Azure keinen Ton, steht in der Station «✖ Azure kann das nicht sprechen» mit «↶ wie vorher» (eigene Änderung
+  zurück) und «🗑 normales Wort» (Regel weg) – statt einem stummen Player.
+- Vertonen: ungültige Lautschrift in der Aussprache-Liste bricht kein Kapitel mehr ab – sie wird aufgeräumt
+  (: ' , klein, ohne -), sonst wird das Wort normal gesprochen.
+- Getestet mit 120 zufälligen Klicks und Tasten in der Hörprüfung: keine Fehler.
+
 ## 4.4.1 (Dezember 2026) – Hörprüfung: «✓ gut, fertig»
 - Station: «✓ gut, fertig» (↵) statt «✓ Satz ok» – Markierung weg (auch alle anderen Stellen desselben Wortes im Buch),
   Regel in der Wortliste als gut abgehakt, weiter zur nächsten Stelle.
