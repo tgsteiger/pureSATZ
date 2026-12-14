@@ -741,6 +741,7 @@ def hoerbuch_schritt(H, audio, hb):
                     for f in glob.glob(os.path.join(audio, "txt-md", "*.txt"))) if mp3_ else 0
     except (Exception, SystemExit):
         mp3_, n_mp3 = False, 0
+    voll_ = mp3_ and (um == "probe" or n_mp3 >= len(glob.glob(os.path.join(audio, "txt-md", "*.txt"))))   # 4.5.21: vor «empf» (4.5.20 Fehler)
     try:                                              # 4.2 (V): Vorhören – gehörte Kapitel
         v_kap, v_alle, v_schlecht = fremd.vor_stand() if mp3_ else (0, 0, 0)
     except (Exception, SystemExit):
@@ -758,7 +759,6 @@ def hoerbuch_schritt(H, audio, hb):
     datum = lambda muster: (lambda l: time.strftime("%d.%m.", time.localtime(max(map(os.path.getmtime, l)))) if l else "")(
         glob.glob(os.path.join(audio, muster)))
     n_kap = len(glob.glob(os.path.join(audio, "txt-md", "*.txt")))
-    voll_ = mp3_ and (um == "probe" or n_mp3 >= n_kap)       # 4.5.20 (Q2): Buch = alle Kapitel vertont
     zip_ = datum(os.path.join("verkauf", "*Hoerbuch*.zip"))
     weg = [("1", "Texte aus dem Buch", f"{n_kap} Kapitel · {datum(os.path.join('txt-md', '*.txt'))}" if texte_ else "noch keine",
             texte_, "holt die Kapitel aus dem Buch – nur Geändertes; nach Buch-Änderungen wieder"),

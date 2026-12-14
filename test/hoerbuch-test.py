@@ -172,6 +172,14 @@ def main():
         ok(".\\hb.bat komplett" in aus, "sh hb.sh → .\\hb.bat")
         if os.name == "nt":
             ok("tail -30" not in aus and "02.01*" not in aus, "Windows-Hilfe ohne tail und * (W6)")
+        print("\n8 Menü hb zeigt den Weg (4.5.21 – Fehler in 4.5.20 fiel keinem Test auf)")
+        r = subprocess.run([sys.executable, os.path.join("motor", "menu.py")], cwd=buch, input="hb\nq\n\nj\n",
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV, timeout=120)
+        aus = r.stdout + r.stderr
+        ok("Hörbuch: der Weg" in aus and "Traceback" not in aus, "Menü hb ohne Fehler")
+        ok("alles vertont (Buch)" in aus, "Schritt 2: «alles vertont (Buch)»")
+        if "Traceback" in aus:
+            print(aus[aus.find("Traceback"):][:1500])
         print("\n7 Fremdwörter mit spylls (Windows ohne hunspell, 4.5.14)")
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "spylls"], env=ENV)
         mini = os.path.join(tmp, "mini")
