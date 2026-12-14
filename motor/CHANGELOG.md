@@ -3,6 +3,12 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.22 (Dezember 2026) – Abstürze bleiben sichtbar
+- Stürzt das Menü ab, kommt die Meldung zusätzlich in `fehler.log` im Buchordner (Zeit, Version, System; neueste oben, höchstens 20).
+  Windows: das Fenster bleibt offen («↵ = Fenster schliessen»). Neue Bücher: menu.bat hält bei einem Fehler an (pause), fehler.log in .gitignore.
+- Menü: `u update` steht in der Zeile «Weiteres» jetzt vorne.
+- Hilfe «Wenn etwas klemmt»: Menü stürzt ab → fehler.log.
+
 ## 4.5.21 (Dezember 2026) – Fehler im Hörbuch-Menü behoben
 - `hb` brach in 4.5.20 mit «UnboundLocalError: voll_» ab (alle Systeme). Behoben; der Hörbuch-Test öffnet jetzt auch das Menü `hb`.
 

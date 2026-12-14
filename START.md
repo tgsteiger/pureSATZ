@@ -179,6 +179,7 @@ sh menu.sh            # dann hb – Enter folgt dem Weg 1–6
 | Meine Änderung ist wieder weg | Editor: «Auto save» aus. Beim Hinweis «Datei geändert» neu laden. Ändert eine KI oder ein Skript die Datei, sie vorher im Editor schliessen. Ältere Fassungen liegen in `md-history/`. |
 | Abstand oder neue Seite wirkt nicht | Steht der Befehl innerhalb eines `@DECORATE-REST`- oder `@UC-BLOCK`-Bereichs? Dann nach das `@END` setzen. |
 | Farben am Bildschirm unsicher | Am Probedruck auf Papier beurteilen, nicht am Bildschirm. |
+| Menü stürzt ab, Fenster ist weg | Die Meldung steht in `fehler.log` im Buchordner (neueste oben). Unter Windows bleibt das Fenster offen («↵ = Fenster schliessen»). Diese Meldung einer KI zeigen oder weitergeben. |
 | Etwas anderes | Die Meldung kopieren und in die Suche oben eingeben (im Menü: `hf wort`), oder einer KI zeigen (mit `hilfe-ki.md`). |
 
 ## 6. Fahrplan: vom Manuskript zum fertigen Buch

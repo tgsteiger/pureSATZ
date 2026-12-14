@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.5.21
+# pureSATZ Hilfe · pureSATZ · Motor 4.5.22
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -156,6 +156,7 @@ Druckerei meldet «nicht eingebettete Schriften» | Motor aktualisieren und neu 
 Meine Änderung ist wieder weg | Editor: «Auto save» aus. Beim Hinweis «Datei geändert» neu laden. Ändert eine KI oder ein Skript die Datei, sie vorher im Editor schliessen. Ältere Fassungen liegen in `md-history/`.
 Abstand oder neue Seite wirkt nicht | Steht der Befehl innerhalb eines `@DECORATE-REST`- oder `@UC-BLOCK`-Bereichs? Dann nach das `@END` setzen.
 Farben am Bildschirm unsicher | Am Probedruck auf Papier beurteilen, nicht am Bildschirm.
+Menü stürzt ab, Fenster ist weg | Die Meldung steht in `fehler.log` im Buchordner (neueste oben). Unter Windows bleibt das Fenster offen («↵ = Fenster schliessen»). Diese Meldung einer KI zeigen oder weitergeben.
 Etwas anderes | Die Meldung kopieren und in die Suche oben eingeben (im Menü: `hf wort`), oder einer KI zeigen (mit `hilfe-ki.md`).
 
 ## 6. Fahrplan: vom Manuskript zum fertigen Buch

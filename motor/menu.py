@@ -1469,7 +1469,7 @@ def zeige():
                             ("sm", "Stand merken"), ("a", "änderungen (a|ä)"), ("zh", "Stand zurückholen …")]),
                ("Weitergeben", [("c", "check / gegenlesen …"), ("lp", "Leseprobe    ko Korrektur"),
                                 ("np", "nur Lese-PDF ne nur E-Book")])]
-    spalten_zeigen(spalten, "sy sync · ss neues Gerät (u+sy+s) · u update" + (" (ul lokal)" if LOKAL else "")
+    spalten_zeigen(spalten, "u update" + (" (ul lokal)" if LOKAL else "") + " · sy sync · ss neues Gerät (u+sy+s)"   # 4.5.22: u vorne
                    + " · cl aufräumen … · n neu · $ Terminal · : Befehle · h hilfe · hf finden",
                    fliessend=True)
     if os.path.exists(ALLE):
@@ -1869,6 +1869,29 @@ if __name__ == "__main__":
         main()
     except KeyboardInterrupt:
         print()
+    except Exception:                                   # 4.5.22 (F1): Absturz → fehler.log im Buch, Windows-Fenster bleibt offen
+        import traceback
+        text = traceback.format_exc()
+        sys.stderr.write(text)
+        log = os.path.join(BASE, "fehler.log")
+        try:
+            version = open(os.path.join(MOTOR, "VERSION"), encoding="utf-8").read().strip()
+        except OSError:
+            version = "?"
+        try:
+            alt = open(log, encoding="utf-8").read().split("\n=== ") if os.path.exists(log) else []
+            neu = f"=== {time.strftime('%Y-%m-%d %H:%M:%S')} · pureSATZ {version} · {sys.platform} · Python {sys.version.split()[0]}\n{text}"
+            with open(log, "w", encoding="utf-8") as f:
+                f.write("\n=== ".join([neu] + [a.removeprefix("=== ") for a in alt if a.strip()][:19]))   # neueste oben, höchstens 20
+            print(f"\n✗ pureSATZ ist abgestürzt – Meldung gespeichert in {log}")
+        except OSError:
+            print("\n✗ pureSATZ ist abgestürzt (fehler.log liess sich nicht schreiben)")
+        if WIN:
+            try:
+                input("  ↵ = Fenster schliessen ")
+            except (EOFError, KeyboardInterrupt):
+                pass
+        sys.exit(1)
     finally:
         if FARBIG:
             sys.stdout.write("\033]112\007")            # Cursorfarbe zurück

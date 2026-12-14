@@ -38,3 +38,4 @@ audio/*.bak
 audio/_fremd-*
 audio/_stimmen.txt
 hilfe-suche.html
+fehler.log
