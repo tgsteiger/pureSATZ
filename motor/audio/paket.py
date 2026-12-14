@@ -158,6 +158,11 @@ def paket_eins(arg, kbit):
         open(os.path.join(tmp, "playlist.wpl"), "w", encoding="utf-8").write(
             '<?wpl version="1.0"?>\n<smil>\n  <head><title>' + xesc(a["album"]) + '</title></head>\n  <body>\n    <seq>\n'
             + "".join(f'      <media src="MP3\\{xesc(f)}"/>\n' for f in dateien) + "    </seq>\n  </body>\n</smil>\n")
+        with open(os.path.join(tmp, "MP3", "playlist.m3u8"), "w", encoding="utf-8") as f:     # 4.5.29 (W1): auch im Ordner MP3,
+            f.write("\n".join(z.replace("MP3/", "", 1) for z in m3u) + "\n")                 # nur Dateinamen
+        open(os.path.join(tmp, "MP3", "playlist.wpl"), "w", encoding="utf-8").write(
+            '<?wpl version="1.0"?>\n<smil>\n  <head><title>' + xesc(a["album"]) + '</title></head>\n  <body>\n    <seq>\n'
+            + "".join(f'      <media src="{xesc(f)}"/>\n' for f in dateien) + "    </seq>\n  </body>\n</smil>\n")
         m4b_name = ""
         if nameteil == "Standard":                                    # 4.5.29 (C4): ganzes Hörbuch als eine Datei mit Kapiteln
             liste, meta = os.path.join(tmp, "_liste.txt"), os.path.join(tmp, "_kapitel.txt")
@@ -186,6 +191,7 @@ def paket_eins(arg, kbit):
                "                  Handy: Hörbuch-App, Windows/Linux: VLC (Kapitel unter «Wiedergabe»)\n" if m4b_name else "")
             + "  MP3/            jedes Kapitel einzeln, nummeriert – für jeden Player, Handy und Computer\n"
             "                  Windows: im Ordner MP3 alle Dateien markieren (Ctrl+A) und ↵ – spielt alles der Reihe nach\n"
+            "                  dort liegen auch playlist.m3u8 und playlist.wpl – einfach doppelklicken\n"
             "  playlist.m3u8   alle Kapitel der Reihe nach (VLC, Mac, Linux, Handy)\n"
             "  playlist.wpl    dasselbe für den Windows Media Player\n\n"
             "Gelesen von einer KI-Stimme.\n"
