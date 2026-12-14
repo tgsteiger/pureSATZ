@@ -3,6 +3,10 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.25 (Dezember 2026) – Vorhören-Schluss sichtbar, Windows-Menü nach u
+- Der grüne Balken «✓ Vorhören fertig» aus 4.5.24 war da, aber im Vorhören ausgeblendet (CSS). Jetzt sichtbar.
+- Windows: nach `u` warten alte Menüs nicht mehr auf Ctrl+C – vorher fragten beim Abbrechen alle gleichzeitig «Menü beenden?».
+
 ## 4.5.24 (Dezember 2026) – Vorhören: klarer Schluss
 - Vorhören: sind alle Kapitel mit Ton gehört, bleibt oben ein grüner Balken «✓ Vorhören fertig – 16 / 16 Kapitel gehört · 2 Stellen → im Menü 4 Hörprüfung»
   mit Knopf «⏹ fertig, schliessen» (speichert, beendet den Server, Seite sagt, wie es weitergeht).

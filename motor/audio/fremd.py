@@ -1019,7 +1019,7 @@ button.ab-play{font-size:12px;white-space:nowrap} #ab td{vertical-align:top}
 .w.vs1{background:#e67e2233;box-shadow:inset 0 -3px #e67e22} .w.vs2{background:#c0392b33;box-shadow:inset 0 -3px #c0392b}
 .w.vs-a::before{content:'⚠';font-size:11px;color:#c0392b;vertical-align:super;margin-right:1px}
 body.vor{max-width:820px;margin:0 auto;padding-top:110px} body.vor>:not(#oben):not(.buch):not(script):not(#vpop){display:none!important}
-body.vor #oben>:not(#vbar):not(#wo):not(#kap-sprung):not(#teile){display:none} body.vor #wo-ok,body.vor #wo-fort{display:none!important}
+body.vor #oben>:not(#vbar):not(#wo):not(#kap-sprung):not(#teile):not(#v-fertig){display:none} body.vor #wo-ok,body.vor #wo-fort{display:none!important}
 body.vor mark.ab{background:none!important;border-bottom:none!important;outline:none!important} body.vor .buch h3 button,body.vor .buch h3 small{display:none}
 body.vor .w.gh{opacity:.55} body.vor .buch p{font-size:18px}
 #vbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px} #vbar b{margin:0 4px 0 0} #vbar #mit{display:flex!important;align-items:center;gap:6px;flex:1;min-width:220px;max-width:360px}

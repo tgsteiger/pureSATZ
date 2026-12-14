@@ -56,6 +56,14 @@ class Beenden(Exception):
     """z im Hauptmenü (oder q, Strg+C): Menü ganz beenden (nach Rückfrage)."""
 
 
+def neues_menue():
+    """4.5.25 (U1): Windows – neues Menü (nach u / neuem Motor) als Kind starten; das alte wartet still und ignoriert
+    Ctrl+C, sonst fragen beim Abbrechen alle alten Menüs gleichzeitig «Menü beenden?»."""
+    import signal
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    return subprocess.call([sys.executable, os.path.abspath(__file__)])
+
+
 def beenden_frage():
     """Vor dem Beenden fragen; Enter = nein (ein q zu viel schadet nicht)."""
     try:
@@ -1822,13 +1830,13 @@ def main():
                 if open(os.path.join(MOTOR, "VERSION"), encoding="utf-8").read().strip() != vorher:
                     einstellungen(speichern=True)                       # neuer Motor: Menü neu laden
                     if WIN:
-                        sys.exit(subprocess.call([sys.executable, os.path.abspath(__file__)]))
+                        sys.exit(neues_menue())
                     os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)])
             elif w in ("u", "ul"):
                 if skript("update", *(["lokal"] if w == "ul" else [])) == 0:
                     einstellungen(speichern=True)
                     if WIN:                                                  # neues Menü laden
-                        sys.exit(subprocess.call([sys.executable, os.path.abspath(__file__)]))
+                        sys.exit(neues_menue())
                     os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)])
             elif w == "!":
                 ton = not ton
