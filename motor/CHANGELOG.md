@@ -3,6 +3,12 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.23 (Dezember 2026) – Farben unter Windows, aktive Wahl in [ ]
+- Menü hb: unten und unter «m mehr» steht die aktive Wahl in eckigen Klammern – `fs [F0] ↔ S0` · `pb [Buch] ↔ Probe` · `ab [aus] ↔ an` –
+  auch wo das Terminal keine Farben zeigt (Windows). Reihenfolge fest: Buch vor Probe.
+- Windows 10/11: Farben im Menü wie auf Linux und Mac (Titel, ✓, ▶, aktive Wahl gold). Altes Windows: wie bisher ohne Farben.
+- Kopfzeile im Hörbuch-Menü: Buch bzw. Probe gold wie F0/S0.
+
 ## 4.5.22 (Dezember 2026) – Abstürze bleiben sichtbar
 - Stürzt das Menü ab, kommt die Meldung zusätzlich in `fehler.log` im Buchordner (Zeit, Version, System; neueste oben, höchstens 20).
   Windows: das Fenster bleibt offen («↵ = Fenster schliessen»). Neue Bücher: menu.bat hält bei einem Fehler an (pause), fehler.log in .gitignore.

@@ -29,7 +29,18 @@ if sys.platform == "darwin":                                   # Mac: Homebrew, 
     os.environ["PATH"] = os.pathsep.join([d for d in ("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin")
                                           if os.path.isdir(d) and d not in os.environ.get("PATH", "").split(os.pathsep)]
                                          + [os.environ.get("PATH", "")])
-FARBIG = not WIN and sys.stdout.isatty()                           # Farben/fett nur im echten Terminal (Linux/Mac)
+def _windows_farben():
+    """4.5.23 (K1): Windows 10/11 – Farben im Konsolenfenster einschalten (VT). False = altes Windows, bleibt ohne Farben."""
+    try:
+        import ctypes
+        k = ctypes.windll.kernel32
+        h, m = k.GetStdHandle(-11), ctypes.c_uint32()
+        return bool(k.GetConsoleMode(h, ctypes.byref(m)) and k.SetConsoleMode(h, m.value | 0x0004))
+    except Exception:
+        return False
+
+
+FARBIG = sys.stdout.isatty() and (not WIN or _windows_farben())     # Farben/fett nur im echten Terminal (Windows ab 4.5.23)
 FETT = (lambda t: f"\033[1;38;5;178m{t}\033[0m") if FARBIG else (lambda t: t)   # Bereich / Titel: fett, Gold
 HELL = (lambda t: f"\033[1;97m{t}\033[0m") if FARBIG else (lambda t: t)          # Buchname: fett, weiss
 GRAU = (lambda t: f"\033[38;5;244m{t}\033[0m") if FARBIG else (lambda t: t)      # Trennlinien: gedämpft
@@ -721,10 +732,15 @@ def hoerbuch_schritt(H, audio, hb):
         warten = len(fremd.kapitel_alter_ton()) if glob.glob(os.path.join(audio, "txt-md", "*.txt")) else 0
     except (Exception, SystemExit):
         warten = 0
-    gold = FETT if FARBIG else (lambda t: f"[{t}]")    # aktive Azure-Stufe: gold (ohne Farben in Klammern)
+    gold = lambda t: FETT(f"[{t}]")                    # 4.5.23: aktive Wahl immer in [ ] (Windows zeigt das Gold oft nicht), mit Farbe zusätzlich gold
     k_ = kopf("Hörbuch", f"{name} · {c.get('AZURE_RATE', '')} · {c.get('MP3_KBIT', '128')} kbit · {um.capitalize()} · {st}")
     i_ = k_.rfind(f" {st} ")                          # erst nach dem Ausrichten färben (Farbcodes haben keine Breite)
-    print("\n" + (k_[:i_ + 1] + FETT(st) + k_[i_ + 1 + len(st):] if FARBIG and i_ > 0 else k_))
+    if FARBIG and i_ > 0:
+        k_ = k_[:i_ + 1] + FETT(st) + k_[i_ + 1 + len(st):]
+        j_ = k_.rfind(f" {um.capitalize()} ", 0, i_ + 1)  # 4.5.23 (K2): Buch / Probe auch gold
+        if j_ > 0:
+            k_ = k_[:j_ + 1] + FETT(um.capitalize()) + k_[j_ + 1 + len(um):]
+    print("\n" + k_)
     # 3.9.30 (M1–M4): Einrichtung nur solange nötig, dann der Weg 1–6 mit Empfehlung (↵), alles andere unter «m mehr»
     e_ = einrichtung(H, audio, c)
     texte_ = bool(glob.glob(os.path.join(audio, "txt-md", "*.txt")))
@@ -783,8 +799,9 @@ def hoerbuch_schritt(H, audio, hb):
         print("       " + GRAU(was))
     print("  " + GRAU("Ausprobieren ist sicher: jeder Schritt fragt zuerst, q = zurück."))
     print(" " + GRAU("─" * 61))
-    print(f"  {FETT('m')} mehr …   {FETT('fs')} {st} ↔ {'S0' if st == 'F0' else 'F0'}   "       # 4.5.20 (Q4): Version sichtbar
-          f"{FETT('pb')} {um.capitalize()} ↔ {'Buch' if um == 'probe' else 'Probe'}   {FETT('h')} hilfe   {FETT('q')} zurück")
+    print(f"  {FETT('m')} mehr …   {FETT('fs')} " + " ↔ ".join(gold(t) if t == st else t for t in ("F0", "S0"))   # 4.5.23: [aktiv]
+          + f"   {FETT('pb')} " + " ↔ ".join(gold(t) if t.lower() == um else t for t in ("Buch", "Probe"))
+          + f"   {FETT('h')} hilfe   {FETT('q')} zurück")
     k = frage(f" Wahl [↵ = {empf}]: ").lower().strip() or empf
     if k == "m":                                      # alle Einzelschritte wie bisher
         spalten_zeigen([("1 Texte", [("vt", "Texte aus dem Buch")]),                      # 4.5.7 (M1): nach dem Weg 1–6
@@ -796,7 +813,7 @@ def hoerbuch_schritt(H, audio, hb):
                         ("6 Verkauf (S0)", [("sv", "alles automatisch"), ("pa", "Paket: Standard + HiFi"),
                                             ("pr", "Hörprobe (verkauf/)"), ("pl", "Hörprobe = Leseprobe")])],
                        "fs Stufe " + " ↔ ".join(gold(t) if t == st else t for t in ("F0", "S0"))
-                       + " · pb Version " + " ↔ ".join(gold(t) if t.lower() == um else t for t in ("Probe", "Buch"))
+                       + " · pb Version " + " ↔ ".join(gold(t) if t.lower() == um else t for t in ("Buch", "Probe"))
                        + " · ab Whisper " + " ↔ ".join(gold(t) if (t == "an") == ab_an else t for t in ("aus", "an"))
                        + " · ei Einstellungen · az Azure-Schlüssel · wl Wortliste … · c Programme prüfen"
                        + " · $ Terminal in audio/ · o Ordner audio/ · h hilfe · ↵ zurück")   # M2: hk und va nicht mehr gezeigt (Tasten gehen weiter)
