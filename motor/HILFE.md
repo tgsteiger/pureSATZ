@@ -1692,6 +1692,13 @@ gleichzeitig (neue Stellen = Halt) → Hörbuch Standard + HiFi → Hörprobe MP
 hochladen nach Frage. Bricht er ab, macht nochmals `d` dort weiter. Der Rechner schläft nicht ein; die Dauer jedes
 Schritts steht in `audio/verkauf/monsterjob.log`. Hochladen: in `audio.conf` je ein Befehl, `{datei}` = Pfad, z. B.
 `HOCHLADEN_STANDARD="sh ../../../dersinn-web/dl-server/dl-hochladen.sh dls hoerbuch {datei}"` (auch `_HIFI`, `_HOERPROBE`).
+Ohne Eintrag wird nichts hochgeladen – alles bleibt in `audio/verkauf/`.
+
+**F0-Probelauf (ab 4.5.26):** `hb` → `6` fragt zuerst «↵ = S0 · f = F0-Probelauf» (ohne S0-Schlüssel ist f die Empfehlung;
+`sh hb.sh verkauf f0`). Der Probelauf macht dieselben Schritte gratis mit F0 – vertonen, was fehlt, Pakete, Hörprobe,
+Shop-Bilder – und legt alles nach `audio/verkauf/probelauf-f0/`. Kein S0, keine Kostenfrage, kein Hochladen, die
+Azure-Einstellung bleibt. Zum Ausprobieren auf jedem Computer; verkaufen nur die Fassung mit S0. Whisper-Abhören läuft
+in beiden Fällen nur, wenn es eingeschaltet ist (`hb` → `m` → `ab`).
 
 Für den eigenen Shop, als Geschenk oder zum Download. Zuerst Texte aktuell (`t`) und alles vertont (`v`) –
 oder den Weg 1–6 im Menü `hb` (siehe «Dein Hörbuch bauen» unter Erste Schritte). Die Original-MP3s bleiben unverändert. Fehlt zu einem Text die MP3, bricht

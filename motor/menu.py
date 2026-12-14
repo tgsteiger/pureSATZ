@@ -798,8 +798,8 @@ def hoerbuch_schritt(H, audio, hb):
             if not ab_an else "im Browser: Schlechtes zuerst, falsche Wörter korrigieren – speichert selbst"),
            ("5", "Schlusslauf", ROT(f"{warten} Kapitel warten") if warten else ("nichts wartet" if mp3_ else "nach 4"),
             mp3_ and not warten, "alle gespeicherten Korrekturen auf einmal neu vertonen" + (" + abhören" if ab_an else " + Längenprüfung") + (" – danach wieder 4" if offen or v_schlecht else " – danach 6 Verkauf")),
-           ("6", "Verkauf (S0, bezahlt)", f"zuletzt {zip_}" if zip_ else "noch nicht", False,
-            "Endfassung mit S0 · Pakete · Hörprobe · hochladen – fragt vorher, kostet")]
+           ("6", "Verkauf (S0 · F0-Probe)", f"zuletzt {zip_}" if zip_ else "noch nicht", False,     # 4.5.26 (S3)
+            "S0: Endfassung · Pakete · Hörprobe · hochladen – kostet · f = F0-Probelauf gratis → verkauf/probelauf-f0/")]
     print(" " + GRAU("── Hörbuch: der Weg ") + GRAU("─" * 41))
     for t_, titel, stand, fertig, was in weg:
         zeichen = FETT("▶") if t_ == empf else GRUEN("✓") if fertig else GRAU("○")

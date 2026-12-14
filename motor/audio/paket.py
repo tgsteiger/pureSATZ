@@ -25,7 +25,7 @@ except ImportError:
     pass
 
 DATEN = os.environ.get("AUDIO_DIR") or os.getcwd()
-ZIEL = os.path.join(DATEN, "verkauf")
+ZIEL = os.environ.get("HB_VERKAUF_ZIEL") or os.path.join(DATEN, "verkauf")   # 4.5.26: F0-Probelauf → verkauf/probelauf-f0
 
 
 def konf():

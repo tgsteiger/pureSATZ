@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.26 (Dezember 2026) – Hörbuch: Schritt 6 auch als F0-Probelauf
+- `hb` → `6` fragt zuerst «↵ = S0 · f = F0-Probelauf» (ohne S0-Schlüssel ist f die Empfehlung; `sh hb.sh verkauf f0`).
+  Der Probelauf macht alles gratis mit F0 (vertonen, was fehlt · Pakete · Hörprobe · Shop-Bilder) und legt es nach
+  `audio/verkauf/probelauf-f0/` – ohne S0, ohne Kostenfrage, ohne Hochladen; die Azure-Einstellung bleibt.
+- Verkauf verlangt das Whisper-Abhören nur noch, wenn es eingeschaltet ist (Standard aus seit 4.4).
+- Menü: 6 heisst «Verkauf (S0 · F0-Probe)»; Hilfe «Weitergeben» erklärt den Probelauf.
+
 ## 4.5.25 (Dezember 2026) – Vorhören-Schluss sichtbar, Windows-Menü nach u
 - Der grüne Balken «✓ Vorhören fertig» aus 4.5.24 war da, aber im Vorhören ausgeblendet (CSS). Jetzt sichtbar.
 - Windows: nach `u` warten alte Menüs nicht mehr auf Ctrl+C – vorher fragten beim Abbrechen alle gleichzeitig «Menü beenden?».

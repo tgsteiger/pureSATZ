@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.5.25
+# pureSATZ Hilfe · pureSATZ · Motor 4.5.26
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1544,7 +1544,9 @@ MP3, Texte und ZIPs kommen nicht zu GitHub.
 
 ## Hörbuch: Weitergeben (Paket und Hörprobe)
 
-Verkauf in einem Rutsch (3.9.14): `hb` → `sv` (`sh hb.sh verkauf`). Startet nur, wenn F0 fertig ist (alles vertont und abgehört, Hörprüfung leer, Leseprobe und S0-Schlüssel da), dann: S0 mit Kosten-Frage → vertonen und abhören gleichzeitig (neue Stellen = Halt) → Hörbuch Standard + HiFi → Hörprobe MP3 + M4B + ZIP → Shop-Bilder → hochladen nach Frage. Bricht er ab, macht nochmals `d` dort weiter. Der Rechner schläft nicht ein; die Dauer jedes Schritts steht in `audio/verkauf/monsterjob.log`. Hochladen: in `audio.conf` je ein Befehl, `{datei}` = Pfad, z. B. `HOCHLADEN_STANDARD="sh ../../../dersinn-web/dl-server/dl-hochladen.sh dls hoerbuch {datei}"` (auch `_HIFI`, `_HOERPROBE`).
+Verkauf in einem Rutsch (3.9.14): `hb` → `sv` (`sh hb.sh verkauf`). Startet nur, wenn F0 fertig ist (alles vertont und abgehört, Hörprüfung leer, Leseprobe und S0-Schlüssel da), dann: S0 mit Kosten-Frage → vertonen und abhören gleichzeitig (neue Stellen = Halt) → Hörbuch Standard + HiFi → Hörprobe MP3 + M4B + ZIP → Shop-Bilder → hochladen nach Frage. Bricht er ab, macht nochmals `d` dort weiter. Der Rechner schläft nicht ein; die Dauer jedes Schritts steht in `audio/verkauf/monsterjob.log`. Hochladen: in `audio.conf` je ein Befehl, `{datei}` = Pfad, z. B. `HOCHLADEN_STANDARD="sh ../../../dersinn-web/dl-server/dl-hochladen.sh dls hoerbuch {datei}"` (auch `_HIFI`, `_HOERPROBE`). Ohne Eintrag wird nichts hochgeladen – alles bleibt in `audio/verkauf/`.
+
+F0-Probelauf (ab 4.5.26): `hb` → `6` fragt zuerst «↵ = S0 · f = F0-Probelauf» (ohne S0-Schlüssel ist f die Empfehlung; `sh hb.sh verkauf f0`). Der Probelauf macht dieselben Schritte gratis mit F0 – vertonen, was fehlt, Pakete, Hörprobe, Shop-Bilder – und legt alles nach `audio/verkauf/probelauf-f0/`. Kein S0, keine Kostenfrage, kein Hochladen, die Azure-Einstellung bleibt. Zum Ausprobieren auf jedem Computer; verkaufen nur die Fassung mit S0. Whisper-Abhören läuft in beiden Fällen nur, wenn es eingeschaltet ist (`hb` → `m` → `ab`).
 
 Für den eigenen Shop, als Geschenk oder zum Download. Zuerst Texte aktuell (`t`) und alles vertont (`v`) – oder den Weg 1–6 im Menü `hb` (siehe «Dein Hörbuch bauen» unter Erste Schritte). Die Original-MP3s bleiben unverändert. Fehlt zu einem Text die MP3, bricht `paket` ab («zuerst vertonen»); MP3s ohne Text (alte Kapitel) kommen nicht ins Paket.
 

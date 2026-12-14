@@ -11,6 +11,8 @@ Ablauf – hält beim ersten Problem an; nochmals starten = macht dort weiter (F
   6 Hochladen  nur nach Frage – HOCHLADEN_STANDARD / _HIFI / _HOERPROBE in audio.conf ({datei} = Pfad der Datei)
 Der Rechner schläft dabei nicht ein (Mac: caffeinate, Linux: systemd-inhibit). Zeiten: audio/verkauf/monsterjob.log
 Danach bleibt Azure auf S0 (spätere Änderungen sind dann auch verkaufbar).
+F0-Probelauf (4.5.26, sh hb.sh verkauf f0 · Menü: 6 → f): dieselben Schritte gratis mit F0, alles nach verkauf/probelauf-f0/,
+ohne S0, ohne Kostenfrage, ohne Hochladen – zum Ausprobieren, nicht zum Verkaufen.
 """
 import datetime
 import glob
@@ -40,9 +42,10 @@ def dauer_text(s):
 
 
 class Job:
-    def __init__(self, H):
-        self.H, self.daten, self.base = H, H.DATEN, H.BASE
-        self.ziel = os.path.join(self.daten, "verkauf")
+    def __init__(self, H, probe=False):
+        self.H, self.daten, self.base, self.probe = H, H.DATEN, H.BASE, probe
+        self.ziel = os.path.join(self.daten, "verkauf", "probelauf-f0") if probe else os.path.join(self.daten, "verkauf")
+        os.environ["HB_VERKAUF_ZIEL"] = self.ziel             # paket.py, leseprobe.py schreiben hierhin
         os.makedirs(self.ziel, exist_ok=True)
         self.log_pfad = os.path.join(self.ziel, "monsterjob.log")
         self.start = time.time()
@@ -61,7 +64,7 @@ class Job:
         self.log(f"✓ {titel}: {dauer_text(time.time() - t0)}")
 
     def halt(self, text):
-        print("\n\033[1;31m✗ Halt:\033[0m " + text + "\n  Danach nochmals hb → sv – es geht hier weiter.")
+        print("\n\033[1;31m✗ Halt:\033[0m " + text + "\n  Danach nochmals hb → 6" + (" → f" if self.probe else "") + " – es geht hier weiter.")
         self.log(f"✗ Halt: {text} (nach {dauer_text(time.time() - self.start)})")
         return 1
 
@@ -151,9 +154,16 @@ def main(rest, H):
     os.environ["AUDIO_DIR"] = H.DATEN
     os.environ.pop("HB_NUR_KAPITEL", None)                  # Verkauf = immer das ganze Buch
     sys.path.insert(0, DIR)
-    J = Job(H)
-    print("Monsterjob Verkauf: S0 → vertonen + abhören → Pakete → Hörprobe → Bilder → hochladen (Ctrl+C = Pause)")
-    J.log("═══ Monsterjob Verkauf ═══")
+    probe = probe_wahl(rest)                                 # 4.5.26 (S1): S0 (Verkauf) oder F0-Probelauf
+    if probe is None:
+        return 0
+    J = Job(H, probe)
+    if probe:
+        print("F0-Probelauf (gratis): vertonen → Pakete → Hörprobe → Bilder → verkauf/probelauf-f0/ – nicht zum Verkaufen")
+        J.log("═══ F0-Probelauf ═══")
+    else:
+        print("Monsterjob Verkauf: S0 → vertonen + abhören → Pakete → Hörprobe → Bilder → hochladen (Ctrl+C = Pause)")
+        J.log("═══ Monsterjob Verkauf ═══")
     wach = wachhalten()
     try:
         return ablauf(J, H)
@@ -165,20 +175,47 @@ def main(rest, H):
             wach.terminate()
 
 
+def probe_wahl(rest):
+    """4.5.26 (S1): True = F0-Probelauf, False = Verkauf mit S0, None = zurück. Ohne S0-Schlüssel ist der Probelauf die Empfehlung."""
+    if any(a.lower() in ("f0", "f", "probe", "probelauf") for a in rest):
+        return True
+    if any(a.lower() == "s0" for a in rest):
+        return False
+    s0 = bool(os.environ.get("AZURE_SPEECH_KEY_S0"))
+    if not sys.stdin.isatty():
+        return not s0
+    print("Verkauf: S0 = Endfassung für den Verkauf (kostet) · f = F0-Probelauf (gratis, nach verkauf/probelauf-f0/, ohne Hochladen)")
+    if not s0:
+        print("  (noch kein S0-Schlüssel – zum Ausprobieren: f)")
+    try:
+        a = input(f"  [↵ = {'S0' if s0 else 'f'} · {'f' if s0 else 's'} · q = zurück]: ").strip().lower()
+    except EOFError:
+        a = ""
+    if a in ("q", "z", "n"):
+        return None
+    if a in ("f", "f0"):
+        return True
+    if a in ("s", "s0"):
+        return False
+    return not s0
+
+
 def ablauf(J, H):
     _, var = H.buch()
     conf = H.konf()
+    import abhoeren as A
+    ab_an = A.an()                                           # 4.5.26: Whisper-Abhören nur, wenn eingeschaltet (hb → m → ab)
 
     # ── 1 Prüfen (A1) ───────────────────────────────────────────────────────────────────────────────
     t0 = J.schritt("1/6 Prüfen")
     if H.texte():
         return J.halt("Texte aus dem Buch gingen nicht – Meldung oben.")
-    if not os.environ.get("AZURE_SPEECH_KEY_S0"):
-        return J.halt("Kein S0-Schlüssel – eingeben mit hb → az → 2.")
+    if not J.probe and not os.environ.get("AZURE_SPEECH_KEY_S0"):
+        return J.halt("Kein S0-Schlüssel – eingeben mit hb → az → 2 (oder zum Ausprobieren: 6 → f F0-Probelauf).")
     if not H.leseprobe_pdf():
         return J.halt("Keine Leseprobe – sh build.sh leseprobe (für die Hörprobe).")
     env = dict(H.umgebung(var), AUDIO_DIR=J.daten)
-    weiter = H.stufe_jetzt() == "S0"                         # schon begonnen (A7): nur noch weitermachen
+    weiter = not J.probe and H.stufe_jetzt() == "S0"         # schon begonnen (A7): nur noch weitermachen
     if not weiter:
         ordner, fehlt, geaendert, _, nicht = stand(H)
         offen = []
@@ -186,7 +223,7 @@ def ablauf(J, H):
             offen.append(f"{len(fehlt)} Kapitel noch nicht vertont (z. B. {fehlt[0]}) – hb → vp")
         if geaendert:
             offen.append(f"{len(geaendert)} Kapitel mit geändertem Text (z. B. {geaendert[0]}) – hb → vp")
-        if nicht and not fehlt:
+        if ab_an and nicht and not fehlt:
             offen.append(f"{len(nicht)} Kapitel noch nicht abgehört (z. B. {nicht[0]}) – hb → hk")
         n = stellen_neu(env) if ordner else 0
         if n:
@@ -194,29 +231,40 @@ def ablauf(J, H):
         if offen:
             print("F0 ist noch nicht fertig:\n" + "\n".join("  · " + x for x in offen))
             return J.halt("zuerst mit F0 fertig prüfen (gratis).")
-        print("✓ F0 fertig: alles vertont, abgehört, Hörprüfung leer · Leseprobe da · S0-Schlüssel da")
+        print("✓ F0 fertig: alles vertont" + (", abgehört" if ab_an else "") + ", Hörprüfung leer · Leseprobe da"
+              + ("" if J.probe else " · S0-Schlüssel da"))
     else:
         print("Weiter mit S0 (begonnen) – Fertiges bleibt.")
     J.fertig("Prüfen", t0)
 
     # ── 2 S0 (A2) ───────────────────────────────────────────────────────────────────────────────────
-    t0 = J.schritt("2/6 Azure S0 · Version Buch")
+    t0 = J.schritt("2/6 " + ("F0 (Probelauf)" if J.probe else "Azure S0") + " · Version Buch")
     if H.umfang_jetzt() != "buch":
         H.umfang(["buch"])
-    if not weiter:
+    if J.probe:                                              # Probelauf: Azure-Einstellung bleibt, gesprochen wird mit F0
+        H.schluessel_laden()
+        os.environ["AZURE_STUFE"] = "F0"
+        print("Azure F0 (gratis) – die Einstellung in audio.conf bleibt, wie sie ist.")
+    elif not weiter:
         H.stufe(["S0"])
-    if not H.kosten_frage():
+    if not J.probe and not H.kosten_frage():
         if not weiter:
             H.stufe(["F0"])
         return J.halt("nicht gestartet – Azure wieder auf F0.")
-    H.stufe_schluessel()
+    if not J.probe:
+        H.stufe_schluessel()
     env = dict(H.umgebung(var), AUDIO_DIR=J.daten)
-    J.fertig("S0", t0)
+    J.fertig("F0" if J.probe else "S0", t0)
 
     # ── 3 Vertonen + abhören (A3) ───────────────────────────────────────────────────────────────────
-    t0 = J.schritt("3/6 Vertonen (S0) + abhören")
+    t0 = J.schritt("3/6 Vertonen (" + ("F0" if J.probe else "S0") + ")" + (" + abhören" if ab_an else ""))
     _, fehlt, geaendert, f0, _ = stand(H)
-    if fehlt or geaendert or f0:
+    if J.probe:
+        f0 = []                                              # Probelauf: F0-Ton ist recht
+    if (fehlt or geaendert or f0) and not ab_an:             # ohne Whisper: nur vertonen
+        if subprocess.run([PY, os.path.join(DIR, "txt2mp3-azure.py"), "md"], cwd=J.daten, env=env).returncode:
+            return J.halt("Vertonen ging nicht – Meldung oben.")
+    elif fehlt or geaendert or f0:
         log = os.path.join(J.daten, "abhoeren.log")
         ab = subprocess.Popen([PY, os.path.join(DIR, "abhoeren.py"), "folgen"], cwd=J.daten,
                               stdout=open(log, "w", encoding="utf-8"), stderr=subprocess.STDOUT,
@@ -231,18 +279,22 @@ def ablauf(J, H):
             raise
         if rc:
             return J.halt("Vertonen ging nicht – Meldung oben.")
-    else:
-        print("Alles schon mit S0 vertont – nur noch abhören, was fehlt.")
+    elif ab_an:
+        print("Alles schon vertont – nur noch abhören, was fehlt.")
         subprocess.run([PY, os.path.join(DIR, "abhoeren.py")], cwd=J.daten, env=env)
+    else:
+        print("Alles schon vertont.")
     _, fehlt, _, f0, nicht = stand(H)
+    if J.probe:
+        f0 = []
     if fehlt or f0:
-        return J.halt(f"{len(fehlt) + len(f0)} Kapitel noch nicht mit S0 vertont.")
-    if nicht:
+        return J.halt(f"{len(fehlt) + len(f0)} Kapitel noch nicht " + ("vertont." if J.probe else "mit S0 vertont."))
+    if ab_an and nicht:
         return J.halt(f"{len(nicht)} Kapitel noch nicht abgehört.")
     n = stellen_neu(env)
     if n:
         return J.halt(f"{n} neue Stellen in der Hörprüfung – hb → hu (korrigieren oder ✓ passt).")
-    print("✓ Alles mit S0 vertont und abgehört · Hörprüfung leer")
+    print("✓ Alles " + ("vertont (F0)" if J.probe else "mit S0 vertont") + (" und abgehört" if ab_an else "") + " · Hörprüfung leer")
     J.fertig("Vertonen + abhören", t0)
 
     # ── 4 Pakete (A4) ───────────────────────────────────────────────────────────────────────────────
@@ -286,7 +338,10 @@ def ablauf(J, H):
                   ("HOCHLADEN_HOERPROBE", "Hörprobe ZIP"))]
     auftraege = [a for a in auftraege if a[1] and a[2]]
     hoch = "nein"
-    if not auftraege:
+    if J.probe:                                              # 4.5.26 (S2): F0-Ton nie hochladen
+        print("Probelauf: kein Hochladen (F0-Ton ist nicht zum Verkaufen).")
+        hoch = "nein (Probelauf)"
+    elif not auftraege:
         print("Nichts eingestellt – HOCHLADEN_STANDARD / _HIFI / _HOERPROBE in audio.conf ({datei} = Pfad).")
     else:
         for n, _, p in auftraege:
@@ -303,10 +358,13 @@ def ablauf(J, H):
     # ── Zusammenfassung (E5) ────────────────────────────────────────────────────────────────────────
     gesamt = dauer_text(time.time() - J.start)
     J.log(f"═══ fertig: {gesamt} ═══")
-    print(f"\n\033[1;32m✓ Monsterjob fertig\033[0m in {gesamt} · Azure bleibt auf S0 · Version Buch")
+    print(f"\n\033[1;32m✓ Probelauf F0 fertig\033[0m in {gesamt} – nicht zum Verkaufen · alles in {os.path.relpath(J.ziel, J.base)}"
+          "\n  Für den Verkauf: hb → 6 mit S0" if J.probe else
+          f"\n\033[1;32m✓ Monsterjob fertig\033[0m in {gesamt} · Azure bleibt auf S0 · Version Buch")
     for n, p in J.ergebnis:
         print(f"  {n:<17} {p}")
     print(f"  Hochladen:        {hoch}")
     print(f"  Zeiten:           {J.log_pfad}")
-    print("  Noch von Hand: Wix → Produkt Hörbuch «verfügbar»")
+    if not J.probe:
+        print("  Noch von Hand: Wix → Produkt Hörbuch «verfügbar»")
     return 0
