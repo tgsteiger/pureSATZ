@@ -1,4 +1,4 @@
-# pureSATZ Hilfe · pureSATZ · Motor 4.5.28
+# pureSATZ Hilfe · pureSATZ · Motor 4.5.29
 
 Für eine KI: Das ist die ganze Hilfe von pureSATZ (Satzsystem für Bücher aus Markdown) als Text. Beantworte Fragen dazu genau und sag, in welcher Datei was einzutragen ist. Ändere nur die Buchdateien (MD, Variablen, Umschlag, druck/, Stichworte, Tabellen, Geschichten), nie den Ordner motor/. Befehle für Linux/Mac; unter Windows wird «sh name.sh» zu «name.bat».
 
@@ -1557,7 +1557,7 @@ sh hb.sh hoerprobe 0201 2    # anderes Kapitel, 2 Minuten
 sh hb.sh hoerprobe vergleich # hoerprobe-96 / -128 / -192.mp3: dieselbe Stelle zum Vergleichen
 ```
 
-Im ZIP: `MP3/01 Ansage.mp3` … (jedes Kapitel, Mono, `PAKET_KBIT`, mit Titel, Tracknummer, Album, Autor, Genre «Hörbuch» und Cover) · eine M4B (AAC 96 kbit) mit Kapitelmarken (das ganze Hörbuch in einer Datei, für Handy und Hörbuch-Apps) · `playlist.m3u8` (UTF-8 – Umlaute gehen auch unter Windows) · `cover.jpg` · `LIESMICH.txt` (mit Hinweis «Gelesen von einer KI-Stimme»).
+Im ZIP: `MP3/01 Ansage.mp3` … (jedes Kapitel, Mono, `PAKET_KBIT`, mit Titel, Tracknummer, Album, Autor, Genre «Hörbuch» und Cover) · eine M4B (AAC 96 kbit) mit Kapitelmarken (das ganze Hörbuch in einer Datei, für Handy und Hörbuch-Apps) · `playlist.m3u8` (UTF-8) · `playlist.wpl` (Windows Media Player) · im Standard-Paket das ganze Hörbuch als `.m4b` (Kapitel, Cover) · `cover.jpg` · `LIESMICH.txt` (mit Hinweis «Gelesen von einer KI-Stimme»).
 
 In `audio.conf`: `PAKET_KBIT` (128 = Hörbuch-Standard, 96 = kleiner; zum Entscheiden `hb` → `pr` → `v`), `HOERPROBE` (Kürzel und Minuten, z. B. `0002 3` = Vorwort), `COVER_QUADRAT` (quadratisches Bild in `audio/`; leer = Umschlag vorne), `AZURE_ABSPANN` (wird bei `t` als letztes Kapitel `99.00.00_Abspann` angelegt).
 

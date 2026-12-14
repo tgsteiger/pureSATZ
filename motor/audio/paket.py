@@ -78,7 +78,8 @@ def cover(conf):
     for p in (c, os.environ.get("HB_COVER", "")):
         if p and os.path.exists(p):
             return p
-    return ""
+    shop = sorted(glob.glob(os.path.join(os.path.dirname(DATEN), "ausgabe-normal", "*_Shop-Hoerbuch.jpg")))
+    return shop[-1] if shop else ""                         # 4.5.29 (C1): Ersatz, wenn es keine Vorderseite gibt
 
 
 def angaben(conf):
@@ -135,6 +136,9 @@ def paket_eins(arg, kbit):
         os.makedirs(os.path.join(tmp, "MP3"))
         m3u, kapitel, t0 = ["#EXTM3U"], [], 0
         print(f"Paket «{nameteil}» aus {os.path.basename(src)}/ – {n} Kapitel, {beschrieb}, Mono" + (", mit Cover" if bild else ", ohne Cover"))
+        if not bild:                                       # 4.5.29 (C1)
+            print("  ⚠ ohne Cover – zuerst Buchdruck (f) bauen (gibt ausgabe-normal/…_Vorderseite.jpg) "
+                  "oder COVER_QUADRAT in audio.conf")
         for i, f in enumerate(mp3s, 1):
             t = titel(f)
             name = "%02d %s.mp3" % (i, re.sub(r'[/:*?<>|"]', "", t))        # ohne \ im f-String (Python 3.10/3.11)
@@ -149,14 +153,41 @@ def paket_eins(arg, kbit):
             print(f"\r  {i}/{n}", end="", flush=True)
         print()
         open(os.path.join(tmp, "playlist.m3u8"), "w", encoding="utf-8").write("\n".join(m3u) + "\n")   # 4.5.28 (P4): .m3u8 = UTF-8, auch Windows
+        from xml.sax.saxutils import escape as xesc                 # 4.5.29 (C2): Windows Media Player
+        dateien = sorted(os.listdir(os.path.join(tmp, "MP3")))
+        open(os.path.join(tmp, "playlist.wpl"), "w", encoding="utf-8").write(
+            '<?wpl version="1.0"?>\n<smil>\n  <head><title>' + xesc(a["album"]) + '</title></head>\n  <body>\n    <seq>\n'
+            + "".join(f'      <media src="MP3\\{xesc(f)}"/>\n' for f in dateien) + "    </seq>\n  </body>\n</smil>\n")
+        m4b_name = ""
+        if nameteil == "Standard":                                    # 4.5.29 (C4): ganzes Hörbuch als eine Datei mit Kapiteln
+            liste, meta = os.path.join(tmp, "_liste.txt"), os.path.join(tmp, "_kapitel.txt")
+            with open(liste, "w", encoding="utf-8") as f:
+                f.writelines("file '%s'\n" % p.replace("\\", "/").replace("'", "'\\''") for p in mp3s)
+            esc = lambda s: re.sub(r"([=;#\\\n])", r"\\\1", s)
+            with open(meta, "w", encoding="utf-8") as m:
+                m.write(f";FFMETADATA1\ntitle={esc(a['album'])}\nartist={esc(a['artist'])}\nalbum={esc(a['album'])}\n"
+                        f"album_artist={esc(a['artist'])}\ngenre=Hörbuch\ndate={a['jahr']}\ncomment=Gelesen von einer KI-Stimme\n")
+                for s, e, t in kapitel:
+                    m.write(f"[CHAPTER]\nTIMEBASE=1/1000\nSTART={int(s * 1000)}\nEND={int(e * 1000)}\ntitle={esc(t)}\n")
+            m4b_name = re.sub(r'[\\/:*?<>|"]', "", a["album"]) + ".m4b"
+            print("  Hörbuch als eine Datei mit Kapiteln (.m4b) …", flush=True)
+            ffmpeg("-f", "concat", "-safe", "0", "-i", liste, "-i", meta, *(["-i", bild] if bild else []), "-map", "0:a",
+                   *(["-map", "2:v", "-c:v", "mjpeg", "-disposition:v", "attached_pic"] if bild else []),
+                   "-map_metadata", "1", "-map_chapters", "1", "-c:a", "aac", "-b:a", "64k", "-ac", "1", "-f", "mp4",
+                   os.path.join(tmp, m4b_name))
         if bild:
             shutil.copy(bild, os.path.join(tmp, "cover.jpg"))
         lang = f"{int(t0 // 3600)} Std. {int(t0 % 3600 // 60)} Min."
         open(os.path.join(tmp, "LIESMICH.txt"), "w", encoding="utf-8").write(
             f"{a['album']} – Hörbuch\nVon {a['artist']} · {a['jahr']} · {n} Kapitel · {lang}\n\n"
             f"Inhalt ({beschrieb})\n"
-            "  MP3/            jedes Kapitel einzeln, nummeriert – für jeden Player, Handy und Computer\n"
-            "  playlist.m3u8   alle Kapitel in der richtigen Reihenfolge\n\n"
+            "Zuerst entpacken (Windows: Rechtsklick → «Alle extrahieren» · Mac: Doppelklick), dann:\n"
+            + (f"  {m4b_name:<15} das ganze Hörbuch in einer Datei mit Kapiteln und Cover – Mac: Apple Books/Musik,\n"
+               "                  Handy: Hörbuch-App, Windows/Linux: VLC (Kapitel unter «Wiedergabe»)\n" if m4b_name else "")
+            + "  MP3/            jedes Kapitel einzeln, nummeriert – für jeden Player, Handy und Computer\n"
+            "                  Windows: im Ordner MP3 alle Dateien markieren (Ctrl+A) und ↵ – spielt alles der Reihe nach\n"
+            "  playlist.m3u8   alle Kapitel der Reihe nach (VLC, Mac, Linux, Handy)\n"
+            "  playlist.wpl    dasselbe für den Windows Media Player\n\n"
             "Gelesen von einer KI-Stimme.\n"
             f"© {a['jahr']} {a['artist']}. Nur für den eigenen Gebrauch – bitte nicht weitergeben. Danke!\n")
         os.makedirs(ZIEL, exist_ok=True)

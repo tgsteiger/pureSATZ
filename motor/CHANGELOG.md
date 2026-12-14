@@ -3,6 +3,13 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.29 (Dezember 2026) – Hörbuch-Paket für alle Standard-Player
+- Paket Standard enthält das ganze Hörbuch zusätzlich als **eine .m4b** (Kapitel, Cover, Titel) – Mac: Apple Books/Musik,
+  Handy: Hörbuch-Apps, Windows/Linux: VLC.
+- Zusätzlich `playlist.wpl` für den Windows Media Player (neben `playlist.m3u8`).
+- LIESMICH: zuerst entpacken, welche Datei wofür; Windows: im Ordner MP3 alle markieren und ↵.
+- Ohne Vorderseite/COVER_QUADRAT: deutlicher Hinweis «⚠ ohne Cover»; Ersatz ist das Shop-Bild «Hörbuch», falls vorhanden.
+
 ## 4.5.28 (Dezember 2026) – Hörbuch-Paket: Playlist für alle Systeme, Teilbild nicht mehr vorgelesen
 - Paket: `playlist.m3u8` statt `playlist.m3u` – UTF-8, Umlaute gehen auch unter Windows (jede Systemsprache).
 - Teil-Überschriften mit Bild (`# Teil 2|Anhang|…|bild.jpg`): der Bildname kommt nicht mehr in Kapitelname, MP3-Name,
