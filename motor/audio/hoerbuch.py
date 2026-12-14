@@ -7,7 +7,7 @@ KURZ = """Hörbuch – Befehle im Ordner audio/ (sh hb.sh …):
 
   Alles in einem
     sh hb.sh komplett                 texte → vertonen → abhören → paket → hoerprobe (tempo=-5% geht auch)
-    sh hb.sh verkauf                  Monsterjob (3.9.14): S0 → vertonen + abhören → Pakete → Hörprobe → Bilder → hochladen
+    sh hb.sh verkauf                  Verkauf (3.9.14): S0 → vertonen + abhören → Pakete → Hörprobe → Bilder → hochladen
   Version (3.9.14)
     sh hb.sh umfang                   Probe ↔ Buch: Probe = nur die Kapitel der Leseprobe (vertonen, abhören, Hörprobe)
   Probieren

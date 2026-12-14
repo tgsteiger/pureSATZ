@@ -3,6 +3,9 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.31 (Dezember 2026) – Verkauf: Protokoll statt «Monsterjob»
+- Schritt 6 schreibt sein Protokoll nach `audio/verkauf/verkauf-protokoll.log` (vorher `monsterjob.log` – die alte Datei darf weg); Meldungen heissen «Verkauf».
+
 ## 4.5.30 (Dezember 2026) – Playlists auch im Ordner MP3
 - `playlist.m3u8` und `playlist.wpl` liegen zusätzlich im Ordner `MP3/`, nur mit Dateinamen – doppelklicken, ohne Ordnerwechsel.
 

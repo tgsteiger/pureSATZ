@@ -1690,7 +1690,7 @@ MP3, Texte und ZIPs kommen nicht zu GitHub.
 und abgehört, Hörprüfung leer, Leseprobe und S0-Schlüssel da), dann: S0 mit Kosten-Frage → vertonen und abhören
 gleichzeitig (neue Stellen = Halt) → Hörbuch Standard + HiFi → Hörprobe MP3 + M4B + ZIP → Shop-Bilder →
 hochladen nach Frage. Bricht er ab, macht nochmals `d` dort weiter. Der Rechner schläft nicht ein; die Dauer jedes
-Schritts steht in `audio/verkauf/monsterjob.log`. Hochladen: in `audio.conf` je ein Befehl, `{datei}` = Pfad, z. B.
+Schritts steht in `audio/verkauf/verkauf-protokoll.log`. Hochladen: in `audio.conf` je ein Befehl, `{datei}` = Pfad, z. B.
 `HOCHLADEN_STANDARD="sh ../../../dersinn-web/dl-server/dl-hochladen.sh dls hoerbuch {datei}"` (auch `_HIFI`, `_HOERPROBE`).
 Ohne Eintrag wird nichts hochgeladen – alles bleibt in `audio/verkauf/`.
 

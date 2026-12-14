@@ -995,7 +995,7 @@ def hoerbuch_schritt(H, audio, hb):
         H.umfang([])
     elif k == "d":                                    # 3.9.14: Monsterjob Verkauf (verkauf.py)
         print(" Verkauf in einem Rutsch: prüft F0 → S0 → vertonen + abhören → Pakete → Hörprobe → Bilder → hochladen.")
-        print(" Hält bei Problemen an; nochmals d = macht dort weiter. Zeiten: audio/verkauf/monsterjob.log")
+        print(" Hält bei Problemen an; nochmals d = macht dort weiter. Zeiten: audio/verkauf/verkauf-protokoll.log")
         if frage(" Kostet (S0) – wirklich starten? [j/N]: ").lower() in ("j", "ja", "y"):   # 3.9.31: nie mit zweimal ↵
             lauf(hb + ["verkauf"])
     elif k == "hv":                                   # 4.2 (V): Vorhören

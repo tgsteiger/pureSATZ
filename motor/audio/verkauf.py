@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-verkauf.py – Monsterjob (pureSATZ ab 3.9.14): fertiges Hörbuch für den Verkauf in einem Rutsch. Menü: hb → sv
+verkauf.py – Verkauf in einem Rutsch (pureSATZ ab 3.9.14): fertiges Hörbuch für den Verkauf in einem Rutsch. Menü: hb → sv
   sh hb.sh verkauf
 Ablauf – hält beim ersten Problem an; nochmals starten = macht dort weiter (Fertiges bleibt, Fingerabdruck):
   1 Prüfen     F0 fertig: alle Kapitel vertont und abgehört, Hörprüfung leer, Leseprobe da, S0-Schlüssel da
@@ -9,7 +9,7 @@ Ablauf – hält beim ersten Problem an; nochmals starten = macht dort weiter (F
   4 Pakete     Hörbuch Standard (vbr) + HiFi (192) · Hörprobe MP3 + M4B, dazu als ZIP
   5 Bilder     Shop-Bilder (sh build.sh mockup)
   6 Hochladen  nur nach Frage – HOCHLADEN_STANDARD / _HIFI / _HOERPROBE in audio.conf ({datei} = Pfad der Datei)
-Der Rechner schläft dabei nicht ein (Mac: caffeinate, Linux: systemd-inhibit). Zeiten: audio/verkauf/monsterjob.log
+Der Rechner schläft dabei nicht ein (Mac: caffeinate, Linux: systemd-inhibit). Zeiten: audio/verkauf/verkauf-protokoll.log
 Danach bleibt Azure auf S0 (spätere Änderungen sind dann auch verkaufbar).
 F0-Probelauf (4.5.26, sh hb.sh verkauf f0 · Menü: 6 → f): dieselben Schritte gratis mit F0, alles nach verkauf/probelauf-f0/,
 ohne S0, ohne Kostenfrage, ohne Hochladen – zum Ausprobieren, nicht zum Verkaufen.
@@ -47,7 +47,7 @@ class Job:
         self.ziel = os.path.join(self.daten, "verkauf", "probelauf-f0") if probe else os.path.join(self.daten, "verkauf")
         os.environ["HB_VERKAUF_ZIEL"] = self.ziel             # paket.py, leseprobe.py schreiben hierhin
         os.makedirs(self.ziel, exist_ok=True)
-        self.log_pfad = os.path.join(self.ziel, "monsterjob.log")
+        self.log_pfad = os.path.join(self.ziel, "verkauf-protokoll.log")   # 4.5.31: vorher monsterjob.log
         self.start = time.time()
         self.ergebnis = []                                   # (Text, voller Pfad)
 
@@ -189,8 +189,8 @@ def main(rest, H):
         print("F0-Probelauf (gratis): vertonen → Pakete → Hörprobe → Bilder → verkauf/probelauf-f0/ – nicht zum Verkaufen")
         J.log("═══ F0-Probelauf ═══")
     else:
-        print("Monsterjob Verkauf: S0 → vertonen + abhören → Pakete → Hörprobe → Bilder → hochladen (Ctrl+C = Pause)")
-        J.log("═══ Monsterjob Verkauf ═══")
+        print("Verkauf: S0 → vertonen + abhören → Pakete → Hörprobe → Bilder → hochladen (Ctrl+C = Pause)")
+        J.log("═══ Verkauf (S0) ═══")
     wach = wachhalten()
     try:
         return ablauf(J, H)
@@ -404,7 +404,7 @@ def ablauf(J, H):
     J.log(f"═══ fertig: {gesamt} ═══")
     print(f"\n\033[1;32m✓ Probelauf F0 fertig\033[0m in {gesamt} – nicht zum Verkaufen · alles in {os.path.relpath(J.ziel, J.base)}"
           "\n  Für den Verkauf: hb → 6 mit S0" if J.probe else
-          f"\n\033[1;32m✓ Monsterjob fertig\033[0m in {gesamt} · Azure bleibt auf S0 · Version Buch")
+          f"\n\033[1;32m✓ Verkauf fertig\033[0m in {gesamt} · Azure bleibt auf S0 · Version Buch")
     for n, p in J.ergebnis:
         print(f"  {n:<17} {p}")
     print(f"  Hochladen:        {hoch}")
