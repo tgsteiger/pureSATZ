@@ -3,6 +3,10 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.24 (Dezember 2026) – Vorhören: klarer Schluss
+- Vorhören: sind alle Kapitel mit Ton gehört, bleibt oben ein grüner Balken «✓ Vorhören fertig – 16 / 16 Kapitel gehört · 2 Stellen → im Menü 4 Hörprüfung»
+  mit Knopf «⏹ fertig, schliessen» (speichert, beendet den Server, Seite sagt, wie es weitergeht).
+
 ## 4.5.23 (Dezember 2026) – Farben unter Windows, aktive Wahl in [ ]
 - Menü hb: unten und unter «m mehr» steht die aktive Wahl in eckigen Klammern – `fs [F0] ↔ S0` · `pb [Buch] ↔ Probe` · `ab [aus] ↔ an` –
   auch wo das Terminal keine Farben zeigt (Windows). Reihenfolge fest: Buch vor Probe.

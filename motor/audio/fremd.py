@@ -1026,6 +1026,7 @@ body.vor .w.gh{opacity:.55} body.vor .buch p{font-size:18px}
 #vbar #mit audio{height:30px;width:100%} #vbar button{font-size:14px;padding:4px 10px} #vbar .v1{border-color:#e67e22;color:#e67e22;font-weight:bold} #vbar .v2{border-color:#c0392b;color:#c0392b;font-weight:bold}
 #vbar .v1.an{background:#e67e22;color:#fff} #vbar .v2.an{background:#c0392b;color:#fff} #vbar .tempo button{font-size:12px;padding:2px 7px} #v-stand{font-size:13px;opacity:.85} #vbar small{flex-basis:100%;opacity:.7}
 #v-meld{font-size:13px;color:var(--gold);font-weight:bold}
+#v-fertig{margin:6px 0 2px;padding:6px 10px;border-radius:6px;background:#2e7d321f;border:1px solid #2e7d32;color:#2e7d32;font-size:14px} #v-fertig button{margin-left:8px;background:#2e7d32;color:#fff;border-color:#2e7d32;font-weight:bold}   /* 4.5.24 (V5) */
 /* 4.3 (N): Teile-Leiste */ #teile{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px} #teile .tl{font-weight:bold;min-width:34px;padding:2px 6px;color:#fff;border:none;font-size:13px}
 #teile .ro{background:#c0392b} #teile .or{background:#e67e22} #teile .gr{background:#2e7d32}
 /* 4.4 (K1): hellgrün = gehört, ·Zahl = deine offenen Stellen · grau gestrichelt = noch nicht ganz gehört */
@@ -1684,7 +1685,15 @@ function vorSpur(i){const w=woerter[i];if(!w||w._i%1)return;const p=w.closest('p
 function kapGehoert(h){const p=h.nextElementSibling;return p&&p._n&&(VD.gehoert[h.dataset.kap]||[]).reduce((s,[x,y])=>s+y-x+1,0)>=.9*p._n}
 function vorStand(){const e=document.getElementById('v-stand');if(!e)return;const alle=[...document.querySelectorAll('.buch h3[data-kap]')],hs=alle.filter(h=>h.querySelector('button.play'));   // 4.5.20 (Q1): nur Kapitel mit Ton
  const n1=Object.values(VD.schlecht).flat().filter(x=>x[2]===1).length,n2=Object.values(VD.schlecht).flat().filter(x=>x[2]===2).length;
- e.textContent='gehört '+hs.filter(kapGehoert).length+' / '+hs.length+' Kapitel · '+n1+' schlecht · '+n2+' sehr schlecht'+(alle.length>hs.length?' · '+(alle.length-hs.length)+' noch ohne Ton (Probe – ganzes Buch: hb → pb)':'');teileZeigen()}
+ e.textContent='gehört '+hs.filter(kapGehoert).length+' / '+hs.length+' Kapitel · '+n1+' schlecht · '+n2+' sehr schlecht'+(alle.length>hs.length?' · '+(alle.length-hs.length)+' noch ohne Ton (Probe – ganzes Buch: hb → pb)':'');teileZeigen();vorFertig(hs,n1,n2)}
+function vorFertig(hs,n1,n2){let f=document.getElementById('v-fertig');const ok=hs.length&&hs.every(kapGehoert);   // 4.5.24 (V5): alles gehört → Balken bleibt
+ if(!ok){if(f)f.remove();return}
+ if(!f){document.getElementById('vbar').insertAdjacentHTML('afterend','<div id="v-fertig"></div>');f=document.getElementById('v-fertig')}
+ const n=n1+n2;f.innerHTML='<b>✓ Vorhören fertig</b> – '+hs.length+' / '+hs.length+' Kapitel gehört'+(n?' · '+n+(n===1?' Stelle':' Stellen')+' zum Korrigieren → im Menü <b>4 Hörprüfung</b>':' · nichts schlecht → im Menü weiter')
+  +(SERVER?' <button onclick="vorBeenden()">⏹ fertig, schliessen</button>':' · Tab schliessen')}
+async function vorBeenden(){try{if(SERVER){await fetch('/vorhoeren',{method:'POST',body:JSON.stringify(VD)});vdNeu=false;await fetch('/ende',{method:'POST',body:'{}'})}}catch(x){}
+ sp.pause();document.body.classList.add('beendet');document.body.insertAdjacentHTML('beforeend','<div class="ende"><h2>✓ Vorhören fertig</h2><p>Alles gespeichert. Du kannst diesen Tab schliessen (⌘W bzw. Ctrl+W).</p><p>Weiter im Terminal: Hörbuch-Menü → <b>4 Hörprüfung</b>.</p></div>');scrollTo(0,0);
+ document.title='Vorhören fertig';setTimeout(()=>{try{window.close()}catch(e){}},400)}
 function vMeld(t){const e=document.getElementById('v-meld');if(e){e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.textContent='',4000)}}
 function vorMarke(st){const w=(!sp.paused&&woerter[jetztI])||letztesWort;if(!w||!w.closest('.buch p')){vMeld('zuerst ▶ abspielen');return}
  let b=satzVonBis(w);if(!b)return;
