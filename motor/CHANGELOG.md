@@ -3,6 +3,11 @@
 pureSATZ ist das Satzsystem (der «Motor»), das aus Markdown-Dateien Buch, Umschlag und E-Book macht.
 Der Name erinnert an pureRACE, die Zeitmess-Software des Autors von 1994. Bis 2.9.4 hiess es «Motor Leeres Buch».
 
+## 4.5.27 (Dezember 2026) – Schritt 6: Ordner öffnen, nichts doppelt bauen
+- Am Schluss von Schritt 6 (S0 und Probelauf): «o = Ordner öffnen» – Explorer/Finder/Dateimanager auf audio/verkauf/….
+- Nochmals 6 ohne Änderungen: Pakete, Hörprobe und Shop-Bilder werden nicht neu gebaut («✓ Pakete aktuell»), solange sie
+  neuer sind als der neueste Ton, die Leseprobe, audio.conf und das Buch-PDF.
+
 ## 4.5.26 (Dezember 2026) – Hörbuch: Schritt 6 auch als F0-Probelauf
 - `hb` → `6` fragt zuerst «↵ = S0 · f = F0-Probelauf» (ohne S0-Schlüssel ist f die Empfehlung; `sh hb.sh verkauf f0`).
   Der Probelauf macht alles gratis mit F0 (vertonen, was fehlt · Pakete · Hörprobe · Shop-Bilder) und legt es nach

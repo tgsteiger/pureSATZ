@@ -145,6 +145,33 @@ def abhoeren_mitlesen(ab, log):
                 time.sleep(2)
 
 
+def stand_zeit(H, J):
+    """4.5.27 (O2): jüngste Quelle der Pakete – neueste Kapitel-MP3, Leseprobe-PDF, audio.conf."""
+    import fremd
+    o = fremd.mp3_ordner()
+    t = [os.path.getmtime(p) for p in glob.glob(os.path.join(o, "*.mp3"))] if o else []
+    lp = H.leseprobe_pdf(fragen=False)
+    t += [os.path.getmtime(p) for p in (lp, os.path.join(J.daten, "audio.conf")) if p and os.path.exists(p)]
+    return max(t) if t else time.time()
+
+
+def juengste(muster):
+    d = glob.glob(muster)
+    return max(d, key=os.path.getmtime) if d else ""
+
+
+def ordner_frage(J):
+    """4.5.27 (O1): am Schluss den Ablage-Ordner öffnen."""
+    if not sys.stdin.isatty():
+        return
+    try:
+        a = input(f"\n  o = Ordner öffnen ({os.path.relpath(J.ziel, J.base)}) · ↵ = weiter: ").strip().lower()
+    except EOFError:
+        return
+    if a == "o":
+        J.H.oeffnen(J.ziel)
+
+
 def neueste(muster, seit):
     d = [p for p in glob.glob(muster) if os.path.getmtime(p) >= seit - 1]
     return max(d, key=os.path.getmtime) if d else ""
@@ -300,34 +327,51 @@ def ablauf(J, H):
     # ── 4 Pakete (A4) ───────────────────────────────────────────────────────────────────────────────
     t0 = J.schritt("4/6 Pakete: Hörbuch Standard + HiFi · Hörprobe")
     seit = time.time()
-    if subprocess.run([PY, os.path.join(DIR, "paket.py"), "paket"], cwd=J.daten, env=env).returncode:
+    quelle, buch_ = stand_zeit(H, J), os.path.basename(J.base)
+    da = [(n, juengste(os.path.join(J.ziel, m))) for n, m in
+          (("Hörbuch Standard", "*-Hoerbuch-Standard_*.zip"), ("Hörbuch HiFi", "*-Hoerbuch-HiFi_*.zip"),
+           ("Hörprobe MP3", f"{buch_}-Hoerprobe.mp3"), ("Hörprobe ZIP", f"{buch_}-Hoerprobe_*.zip"))]
+    aktuell = all(p and os.path.getmtime(p) > quelle for n, p in da if n != "Hörbuch HiFi") and \
+        (not da[1][1] or os.path.getmtime(da[1][1]) > quelle)     # 4.5.27 (O2): nichts geändert → nichts neu bauen
+    if aktuell:
+        print("✓ Pakete aktuell – nichts geändert seit dem letzten Lauf (nichts neu gebaut).")
+        J.ergebnis += [(n, p) for n, p in da if p]
+        J.fertig("Pakete (aktuell)", t0)
+    elif subprocess.run([PY, os.path.join(DIR, "paket.py"), "paket"], cwd=J.daten, env=env).returncode:
         return J.halt("Paket ging nicht – Meldung oben.")
-    for teil, name in (("Standard", "Hörbuch Standard"), ("HiFi", "Hörbuch HiFi")):
-        z = neueste(os.path.join(J.ziel, f"*-Hoerbuch-{teil}_*.zip"), seit)
-        if z:
-            J.ergebnis.append((name, z))
-    if subprocess.run([PY, os.path.join(DIR, "leseprobe.py")], cwd=J.daten, env=env).returncode:
-        return J.halt("Hörprobe ging nicht – Meldung oben.")
-    buch = os.path.basename(J.base)
-    probe = [os.path.join(J.ziel, f"{buch}-Hoerprobe.{e}") for e in ("mp3", "m4b")]
-    probe = [p for p in probe if os.path.exists(p)]
-    if probe:
-        zp = os.path.join(J.ziel, f"{buch}-Hoerprobe_{datetime.datetime.now():%Y%m%d-%H%M}.zip")
-        with zipfile.ZipFile(zp, "w", zipfile.ZIP_STORED) as z:
-            for p in probe:
-                z.write(p, os.path.basename(p))
-        J.ergebnis += [("Hörprobe MP3", probe[0]), ("Hörprobe ZIP", zp)]
-    J.fertig("Pakete", t0)
+    if not aktuell:
+        for teil, name in (("Standard", "Hörbuch Standard"), ("HiFi", "Hörbuch HiFi")):
+            z = neueste(os.path.join(J.ziel, f"*-Hoerbuch-{teil}_*.zip"), seit)
+            if z:
+                J.ergebnis.append((name, z))
+        if subprocess.run([PY, os.path.join(DIR, "leseprobe.py")], cwd=J.daten, env=env).returncode:
+            return J.halt("Hörprobe ging nicht – Meldung oben.")
+        buch = os.path.basename(J.base)
+        probe = [os.path.join(J.ziel, f"{buch}-Hoerprobe.{e}") for e in ("mp3", "m4b")]
+        probe = [p for p in probe if os.path.exists(p)]
+        if probe:
+            zp = os.path.join(J.ziel, f"{buch}-Hoerprobe_{datetime.datetime.now():%Y%m%d-%H%M}.zip")
+            with zipfile.ZipFile(zp, "w", zipfile.ZIP_STORED) as z:
+                for p in probe:
+                    z.write(p, os.path.basename(p))
+            J.ergebnis += [("Hörprobe MP3", probe[0]), ("Hörprobe ZIP", zp)]
+        J.fertig("Pakete", t0)
 
     # ── 5 Bilder (A5) ───────────────────────────────────────────────────────────────────────────────
     t0 = J.schritt("5/6 Shop-Bilder")
     seit = time.time()
-    cmd = ["cmd", "/c", "build.bat", "mockup"] if os.name == "nt" else ["sh", "build.sh", "mockup"]
-    if subprocess.run(cmd, cwd=J.base).returncode:
-        print("Hinweis: Shop-Bilder gingen nicht – weiter ohne (später: sh build.sh mockup).")
-    for p in sorted(glob.glob(os.path.join(J.base, "ausgabe-normal", "*_Shop-Hoer*.jpg"))):
-        if os.path.getmtime(p) >= seit - 1:
-            J.ergebnis.append(("Shop-Bild", p))
+    bilder = sorted(glob.glob(os.path.join(J.base, "ausgabe-normal", "*_Shop-Hoer*.jpg")))
+    pdf_t = max([os.path.getmtime(p) for p in glob.glob(os.path.join(J.base, "ausgabe-normal", "*.pdf"))] or [0])
+    if aktuell and bilder and min(map(os.path.getmtime, bilder)) > max(quelle, pdf_t):   # 4.5.27 (O2)
+        print("✓ Shop-Bilder aktuell – nichts neu gebaut.")
+        J.ergebnis += [("Shop-Bild", p) for p in bilder]
+    else:
+        cmd = ["cmd", "/c", "build.bat", "mockup"] if os.name == "nt" else ["sh", "build.sh", "mockup"]
+        if subprocess.run(cmd, cwd=J.base).returncode:
+            print("Hinweis: Shop-Bilder gingen nicht – weiter ohne (später: sh build.sh mockup).")
+        for p in sorted(glob.glob(os.path.join(J.base, "ausgabe-normal", "*_Shop-Hoer*.jpg"))):
+            if os.path.getmtime(p) >= seit - 1:
+                J.ergebnis.append(("Shop-Bild", p))
     J.fertig("Bilder", t0)
 
     # ── 6 Hochladen (A6) ────────────────────────────────────────────────────────────────────────────
@@ -367,4 +411,5 @@ def ablauf(J, H):
     print(f"  Zeiten:           {J.log_pfad}")
     if not J.probe:
         print("  Noch von Hand: Wix → Produkt Hörbuch «verfügbar»")
+    ordner_frage(J)
     return 0
