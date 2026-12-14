@@ -3,7 +3,7 @@
 paket.py – Hörbuch weitergeben (pureSATZ ab 2.72): Paket und Hörprobe in audio/verkauf/.
 Aufruf über hoerbuch.py:  sh hb.sh paket [mp3-ordner]  ·  sh hb.sh hoerprobe [vergleich] [kapitel] [minuten]
 
-Paket = ZIP wie eine LP: nummerierte Kapitel-MP3s (Mono, alle Tags + Cover), playlist.m3u, cover.jpg, LIESMICH.txt.
+Paket = ZIP wie eine LP: nummerierte Kapitel-MP3s (Mono, alle Tags + Cover), playlist.m3u8, cover.jpg, LIESMICH.txt.
 PAKET_KBIT in audio.conf, mehrere = mehrere ZIPs (3.9.7, nach Hörtest): "vbr 192" → …-Hoerbuch-Standard.zip (MP3 VBR V5,
 ca. 70–80 kbit) + …-Hoerbuch-HiFi.zip (192 kbit). Keine M4B mehr. Die Original-MP3s bleiben unverändert.
 Hörprobe = Ansage + die ersten Minuten eines Kapitels, am Schluss ausgeblendet (HOERPROBE in audio.conf).
@@ -148,7 +148,7 @@ def paket_eins(arg, kbit):
             kapitel.append((t0, t0 + d, t)); t0 += d
             print(f"\r  {i}/{n}", end="", flush=True)
         print()
-        open(os.path.join(tmp, "playlist.m3u"), "w", encoding="utf-8").write("\n".join(m3u) + "\n")
+        open(os.path.join(tmp, "playlist.m3u8"), "w", encoding="utf-8").write("\n".join(m3u) + "\n")   # 4.5.28 (P4): .m3u8 = UTF-8, auch Windows
         if bild:
             shutil.copy(bild, os.path.join(tmp, "cover.jpg"))
         lang = f"{int(t0 // 3600)} Std. {int(t0 % 3600 // 60)} Min."
@@ -156,7 +156,7 @@ def paket_eins(arg, kbit):
             f"{a['album']} – Hörbuch\nVon {a['artist']} · {a['jahr']} · {n} Kapitel · {lang}\n\n"
             f"Inhalt ({beschrieb})\n"
             "  MP3/            jedes Kapitel einzeln, nummeriert – für jeden Player, Handy und Computer\n"
-            "  playlist.m3u    alle Kapitel in der richtigen Reihenfolge\n\n"
+            "  playlist.m3u8   alle Kapitel in der richtigen Reihenfolge\n\n"
             "Gelesen von einer KI-Stimme.\n"
             f"© {a['jahr']} {a['artist']}. Nur für den eigenen Gebrauch – bitte nicht weitergeben. Danke!\n")
         os.makedirs(ZIEL, exist_ok=True)

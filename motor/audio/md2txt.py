@@ -166,6 +166,7 @@ def umwandeln(md, ziel, tiefe=3, tabellen="lesen", platzhalter=""):
             t = re.sub(r" *#+ *$", "", t, count=1)
             t = ersetze(t)
             teile = [p.strip(" ") for p in t.split("|")] if t else []
+            teile = [p for p in teile if not re.fullmatch(r"[\w .-]+\.(jpe?g|png|gif|webp|svg|tiff?)", p, re.I)]   # 4.5.28 (P5): Teilbild ist kein Text
             t = ". ".join(p for p in teile if p)
             nm = " ".join(p for p in teile if p)
             intab = False
