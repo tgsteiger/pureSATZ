@@ -1,8 +1,8 @@
 # KI-pureSATZ – Wiedereinstieg für Claude (ab pureSATZ 3.5)
 
 Stand: 13.12.2026 · Motor 4.5.11 · Zu Beginn einer Sitzung lesen. Gilt für den Motor und alle Bücher.
-Regeln für die Zusammenarbeit (Sprache, «go», Befehle): `pureWORLD/CLAUDE-WIEDEREINSTIEGE.md` (privat).
-Buchinhalt: `buecher/<Buch>/KI-<Buch>.md` (z. B. KI-Leben123.md). Grosser Umbau: `claude-modernisierung-puresatz.md`.
+Regeln für die Zusammenarbeit (Sprache, «go», Befehle): `~/Nextcloud/pureWORLD/KI-START.md` (privat).
+Buchinhalt: `buecher/<Buch>/KI-<Buch>.md` (z. B. KI-Leben123.md). Grosser Umbau: `KI-anleitung-modernisieren.md`.
 Diese Datei ist öffentlich (GitHub) – nichts Persönliches hineinschreiben.
 
 ## Was und wo
